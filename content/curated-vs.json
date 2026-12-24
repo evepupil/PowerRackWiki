@@ -1,0 +1,47 @@
+[
+  {
+    "pair_slug": "rogue-rm-4-vs-rep-pr-5000-4-post",
+    "entity_type": "rack_model",
+    "left_slug": "rogue-rm-4",
+    "right_slug": "rep-pr-5000-4-post",
+    "title": "Rogue RM-4 Monster vs REP PR-5000",
+    "highlight_reason": "True 76.2mm imperial vs 75.0mm metric 1-inch ecosystem showdown including 50.8mm vs 50.0mm hole drift.",
+    "priority": 1
+  },
+  {
+    "pair_slug": "rogue-rml-490-vs-rep-pr-4000-4-post",
+    "entity_type": "rack_model",
+    "left_slug": "rogue-rml-490",
+    "right_slug": "rep-pr-4000-4-post",
+    "title": "Rogue RML-490 vs REP PR-4000",
+    "highlight_reason": "5/8-inch Westside bench-zone comparison between true 3x3 inch and metric 75x75mm frames.",
+    "priority": 2
+  },
+  {
+    "pair_slug": "rep-pr-5000-4-post-vs-atx-prx-810",
+    "entity_type": "rack_model",
+    "left_slug": "rep-pr-5000-4-post",
+    "right_slug": "atx-prx-810",
+    "title": "REP PR-5000 vs ATX PRX-810",
+    "highlight_reason": "Both use 75x75mm uprights on 50mm centers, but differ sharply on 1-inch (25.4mm) vs 21mm holes.",
+    "priority": 3
+  },
+  {
+    "pair_slug": "atx-prx-810-vs-eleiko-prestera-power-rack",
+    "entity_type": "rack_model",
+    "left_slug": "atx-prx-810",
+    "right_slug": "eleiko-prestera-power-rack",
+    "title": "ATX PRX-810 vs Eleiko Prestera",
+    "highlight_reason": "European flagship metric racks comparing 75x75mm/21mm German standards against 70x70mm/16mm Swedish architecture.",
+    "priority": 4
+  },
+  {
+    "pair_slug": "rogue-rm-4-vs-rogue-rml-490",
+    "entity_type": "rack_model",
+    "left_slug": "rogue-rm-4",
+    "right_slug": "rogue-rml-490",
+    "title": "Rogue RM-4 Monster vs Rogue RML-490 Monster Lite",
+    "highlight_reason": "1-inch hardware with keyhole side slots vs 5/8-inch hardware with Westside 1-inch bench-zone spacing.",
+    "priority": 5
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "name": "@powerrack/rack-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@powerrack/catalog": "workspace:*"
+  }
+}

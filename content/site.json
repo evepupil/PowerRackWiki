@@ -1,0 +1,14 @@
+{
+  "siteName": "PowerRackWiki",
+  "siteUrl": "https://powerrackwiki.com",
+  "workerName": "powerrack-wiki",
+  "defaultLocale": "en",
+  "locales": ["en", "de", "fr", "es", "ja", "zh"],
+  "defaultUnitSystem": "imperial",
+  "brandColors": {
+    "light": "#B91C1C",
+    "dark": "#F87171"
+  },
+  "staleSpecThresholdDays": 90,
+  "stalePriceThresholdDays": 30
+}

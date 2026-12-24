@@ -1,0 +1,38 @@
+[
+  {
+    "slug": "75mm-metric-vs-3x3-imperial-compatibility",
+    "title": "75x75mm Metric vs True 3x3 Inch (76.2mm) Power Rack Compatibility",
+    "summary": "Why a 1.2mm upright difference and 0.8mm per-hole spacing drift create one-way cross-brand attachment compatibility.",
+    "target_intent": "cross-brand-compatibility",
+    "related_rack_slugs": ["rogue-rm-4", "rep-pr-5000-4-post", "atx-prx-810"],
+    "related_attachment_slugs": ["rogue-monster-sandwich-j-cup", "rep-pr-5000-spotter-arms"],
+    "sections": [
+      {
+        "heading": "Why 1.2 mm Is One-Way",
+        "body": "True US 3x3 inch tubing measures 76.2mm, while metric racks marketed as 3x3 measure 75.0mm. A 76.2mm bracket slides over a 75.0mm post with +1.20mm clearance (easily shimmed with 0.45mm UHMW tape per side), whereas a tight 75.0mm bracket binds on a 76.2mm upright."
+      },
+      {
+        "heading": "Multi-Pin Hole Spacing Drift (50.8 mm vs 50.0 mm)",
+        "body": "Single-pin attachments ignore hole spacing, but a 2-pin spotter arm spanning 4 holes accumulates 4 x 0.8mm = 3.2mm of drift between imperial 2-inch (50.8mm) and metric 50.0mm uprights, causing the secondary pin to jam."
+      }
+    ]
+  },
+  {
+    "slug": "8ft-garage-ceiling-power-rack-guide",
+    "title": "8-Foot Garage Ceiling Power Rack & Overhead Press Clearance Guide",
+    "summary": "Calculate mat thickness, 86.6-inch Olympic barbell loading clearance, pull-up headroom, and standing OHP plate envelopes before ordering.",
+    "target_intent": "garage-space-planning",
+    "related_rack_slugs": ["rep-pr-5000-4-post", "rogue-rm-4", "atx-prx-810"],
+    "related_attachment_slugs": ["rogue-monster-safety-straps"],
+    "sections": [
+      {
+        "heading": "93-Inch vs 80-Inch Uprights Under a 96-Inch Ceiling",
+        "body": "Once you subtract 0.75 inch horse stall mats and ceiling joists or garage door rails, a 93-inch rack leaves under 2.5 inches of static headroom—making pull-ups impossible unless you invert the pull-up bar or drop to an 80-inch upright."
+      },
+      {
+        "heading": "Why Standard 7-Foot Bars Measure 86.6 Inches (2200 mm)",
+        "body": "In a 10-foot (120-inch) single-car garage bay, a 2200mm Olympic bar leaves only 16.7 inches per side for loading plates. Check side clearance before placing a rack off-center."
+      }
+    ]
+  }
+]

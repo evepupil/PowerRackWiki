@@ -1,0 +1,50 @@
+[
+  {
+    "term_id": "upright-size",
+    "term": "Upright Size (Tube Cross-Section)",
+    "short_definition": "Outer width and depth of the four vertical steel posts.",
+    "engineering_detail": "North American true imperial 3x3 inch tubing measures 76.2x76.2mm, whereas metric 3x3 tubing measures 75.0x75.0mm. Eleiko Prestera uses 70.0x70.0mm.",
+    "example_metric": "76.2 x 76.2 mm vs 75.0 x 75.0 mm",
+    "example_imperial": "3\" x 3\" vs 2.95\" x 2.95\""
+  },
+  {
+    "term_id": "steel-gauge",
+    "term": "Steel Gauge",
+    "short_definition": "US sheet steel wall thickness standard where lower numbers mean thicker steel.",
+    "engineering_detail": "Heavy-duty home and commercial racks standardize on 11-gauge steel (3.04mm wall thickness). Entry-level cages often use 12-gauge (2.66mm) or 14-gauge (1.90mm).",
+    "example_metric": "3.04 mm (11-gauge)",
+    "example_imperial": "0.120 in (11-gauge)"
+  },
+  {
+    "term_id": "hole-spacing",
+    "term": "Hole Spacing (Center-to-Center Pitch)",
+    "short_definition": "Vertical distance between centers of adjacent attachment holes.",
+    "engineering_detail": "Imperial racks use 2-inch (50.8mm) spacing and metric racks use 50.0mm. Westside spacing halves the pitch through the bench zone (25.4mm or 25.0mm) for fine J-cup height adjustments.",
+    "example_metric": "50.8 mm vs 50.0 mm",
+    "example_imperial": "2\" standard / 1\" Westside"
+  },
+  {
+    "term_id": "uhmw-shim",
+    "term": "UHMW Liner & Shim Tape",
+    "short_definition": "Ultra-high-molecular-weight polyethylene plastic used to protect upright powder coat and remove play.",
+    "engineering_detail": "When mounting a 76.2mm bracket on a 75.0mm upright (+1.20mm total play), applying 0.45mm adhesive UHMW tape to each inner cheek leaves a smooth 0.30mm slip fit.",
+    "example_metric": "0.45 mm per inner side",
+    "example_imperial": "0.018 in per inner side"
+  },
+  {
+    "term_id": "adapter-sleeve",
+    "term": "Pin Adapter Sleeve",
+    "short_definition": "Thick nylon or steel bushing that steps a smaller attachment pin up to a larger upright hole.",
+    "engineering_detail": "Commonly used to run 5/8-inch (15.875mm) single-pin accessories inside 1-inch (25.4mm) upright holes. Always verify load rating before using adapters on safety-critical attachments.",
+    "example_metric": "15.875 mm to 25.4 mm bushing",
+    "example_imperial": "5/8\" to 1\" sleeve"
+  },
+  {
+    "term_id": "ohp-clearance",
+    "term": "Standing Overhead Press (OHP) Clearance",
+    "short_definition": "Minimum ceiling height required to press a loaded Olympic barbell overhead while standing.",
+    "engineering_detail": "Calculated as 1.20 x lifter height plus plate radius (225mm / 8.85in for a standard 45lb/20kg bumper plate), compared against effective ceiling height after mat thickness and overhead beams.",
+    "example_metric": "1.20 x 1780 mm + 225 mm = 2361 mm",
+    "example_imperial": "1.20 x 70\" + 8.85\" = 92.85\""
+  }
+]

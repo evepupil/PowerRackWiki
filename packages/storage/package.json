@@ -1,0 +1,20 @@
+{
+  "name": "@powerrack/storage",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@powerrack/catalog": "workspace:*",
+    "better-sqlite3": "13.0.3",
+    "sharp": "0.35.4"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "9.6.0"
+  }
+}

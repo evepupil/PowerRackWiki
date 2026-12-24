@@ -1,0 +1,16 @@
+{
+  "name": "@powerrack/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@powerrack/build": "workspace:*",
+    "@powerrack/catalog": "workspace:*",
+    "@powerrack/rack-core": "workspace:*",
+    "@powerrack/storage": "workspace:*",
+    "wrangler": "4.144.0"
+  }
+}

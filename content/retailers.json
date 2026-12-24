@@ -1,0 +1,173 @@
+[
+  {
+    "id": "rogue-us",
+    "name": "Rogue Fitness",
+    "regions": ["NA"],
+    "domains": ["roguefitness.com", "www.roguefitness.com"],
+    "priority": 1,
+    "affiliate_param_name": "a_aid",
+    "affiliate_tag": "",
+    "brand_slugs": ["rogue-fitness"],
+    "disclosure_label": "Check price at Rogue Fitness"
+  },
+  {
+    "id": "rogue-eu",
+    "name": "Rogue Europe",
+    "regions": ["EU", "UK"],
+    "domains": ["rogueeurope.eu", "www.rogueeurope.eu"],
+    "priority": 1,
+    "affiliate_param_name": "a_aid",
+    "affiliate_tag": "",
+    "brand_slugs": ["rogue-fitness"],
+    "disclosure_label": "Check price at Rogue Europe"
+  },
+  {
+    "id": "titan-us",
+    "name": "Titan Fitness",
+    "regions": ["NA"],
+    "domains": ["titan.fitness", "www.titan.fitness"],
+    "priority": 2,
+    "affiliate_param_name": "utm_source",
+    "affiliate_tag": "",
+    "brand_slugs": ["titan-fitness"],
+    "disclosure_label": "Check price at Titan Fitness"
+  },
+  {
+    "id": "bells-of-steel-us",
+    "name": "Bells of Steel",
+    "regions": ["NA"],
+    "domains": ["bellsofsteel.us", "www.bellsofsteel.us", "bellsofsteel.com"],
+    "priority": 2,
+    "affiliate_param_name": "ref",
+    "affiliate_tag": "",
+    "brand_slugs": ["bells-of-steel"],
+    "disclosure_label": "Check price at Bells of Steel"
+  },
+  {
+    "id": "prx-us",
+    "name": "PRx Performance",
+    "regions": ["NA"],
+    "domains": ["prxperformance.com", "www.prxperformance.com"],
+    "priority": 2,
+    "affiliate_param_name": "ref",
+    "affiliate_tag": "",
+    "brand_slugs": ["prx-performance"],
+    "disclosure_label": "Check price at PRx Performance"
+  },
+  {
+    "id": "giant-lifting-us",
+    "name": "Giant Lifting",
+    "regions": ["NA"],
+    "domains": ["giantlifting.com", "www.giantlifting.com"],
+    "priority": 2,
+    "affiliate_param_name": "ref",
+    "affiliate_tag": "",
+    "brand_slugs": ["giant-lifting"],
+    "disclosure_label": "Check price at Giant Lifting"
+  },
+  {
+    "id": "mikolo-us",
+    "name": "Mikolo Fitness",
+    "regions": ["NA"],
+    "domains": ["gym-mikolo.com", "www.gym-mikolo.com"],
+    "priority": 3,
+    "affiliate_param_name": "ref",
+    "affiliate_tag": "",
+    "brand_slugs": ["mikolo"],
+    "disclosure_label": "Check price at Mikolo"
+  },
+  {
+    "id": "major-fitness-us",
+    "name": "Major Fitness",
+    "regions": ["NA"],
+    "domains": ["majorfitness.com", "www.majorfitness.com"],
+    "priority": 3,
+    "affiliate_param_name": "ref",
+    "affiliate_tag": "",
+    "brand_slugs": ["major-fitness"],
+    "disclosure_label": "Check price at Major Fitness"
+  },
+  {
+    "id": "strength-shop-eu",
+    "name": "Strength Shop EU",
+    "regions": ["EU"],
+    "domains": ["strengthshop.eu", "www.strengthshop.eu"],
+    "priority": 1,
+    "affiliate_param_name": "ref",
+    "affiliate_tag": "",
+    "brand_slugs": ["strength-shop"],
+    "disclosure_label": "Check price at Strength Shop EU"
+  },
+  {
+    "id": "strength-shop-uk",
+    "name": "Strength Shop UK",
+    "regions": ["UK"],
+    "domains": ["strengthshop.co.uk", "www.strengthshop.co.uk"],
+    "priority": 1,
+    "affiliate_param_name": "ref",
+    "affiliate_tag": "",
+    "brand_slugs": ["strength-shop"],
+    "disclosure_label": "Check price at Strength Shop UK"
+  },
+  {
+    "id": "megafitness-de",
+    "name": "Megafitness (ATX EU)",
+    "regions": ["EU"],
+    "domains": ["megafitness.shop", "www.megafitness.shop", "atxfitness.com", "www.atxfitness.com"],
+    "priority": 2,
+    "affiliate_param_name": "ref",
+    "affiliate_tag": "",
+    "brand_slugs": ["atx-fitness"],
+    "disclosure_label": "Check price at Megafitness"
+  },
+  {
+    "id": "amazon-us",
+    "name": "Amazon US",
+    "regions": ["NA"],
+    "domains": ["amazon.com", "www.amazon.com"],
+    "priority": 8,
+    "affiliate_param_name": "tag",
+    "affiliate_tag": "",
+    "disclosure_label": "Check price on Amazon US"
+  },
+  {
+    "id": "amazon-de",
+    "name": "Amazon DE",
+    "regions": ["EU"],
+    "domains": ["amazon.de", "www.amazon.de"],
+    "priority": 8,
+    "affiliate_param_name": "tag",
+    "affiliate_tag": "",
+    "disclosure_label": "Check price on Amazon DE"
+  },
+  {
+    "id": "amazon-uk",
+    "name": "Amazon UK",
+    "regions": ["UK"],
+    "domains": ["amazon.co.uk", "www.amazon.co.uk"],
+    "priority": 8,
+    "affiliate_param_name": "tag",
+    "affiliate_tag": "",
+    "disclosure_label": "Check price on Amazon UK"
+  },
+  {
+    "id": "amazon-jp",
+    "name": "Amazon JP",
+    "regions": ["JP"],
+    "domains": ["amazon.co.jp", "www.amazon.co.jp"],
+    "priority": 8,
+    "affiliate_param_name": "tag",
+    "affiliate_tag": "",
+    "disclosure_label": "Check price on Amazon JP"
+  },
+  {
+    "id": "official-direct",
+    "name": "Official Store",
+    "regions": ["NA", "EU", "UK", "JP"],
+    "domains": [],
+    "priority": 10,
+    "affiliate_param_name": "utm_source",
+    "affiliate_tag": "",
+    "disclosure_label": "Visit official product page"
+  }
+]
