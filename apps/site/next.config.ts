@@ -5,6 +5,11 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   images: { unoptimized: true },
   transpilePackages: ["@powerrack/catalog", "@powerrack/rack-core"],
+  turbopack: {
+    resolveAlias: {
+      "node:crypto": { browser: "./src/lib/browser-crypto-shim.ts" },
+    },
+  },
 };
 
 export default nextConfig;

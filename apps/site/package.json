@@ -3,11 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "lint": "eslint .",
-    "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "dev": "node ../../scripts/ensure-site-data.mjs && next dev",
+    "build": "node ../../scripts/ensure-site-data.mjs && next build && node ../../scripts/fix-export-segments.mjs out",
+    "lint": "node ../../scripts/ensure-site-data.mjs && eslint .",
+    "typecheck": "node ../../scripts/ensure-site-data.mjs && next typegen && tsc --noEmit",
+    "test": "node ../../scripts/ensure-site-data.mjs && vitest run"
   },
   "dependencies": {
     "@fontsource/figtree": "5.3.0",
