@@ -1,0 +1,550 @@
+"use client";
+
+import type { ReactNode } from "react";
+import type {
+  Attachment,
+  ConfidenceLevel,
+  Locale,
+  MissingFieldMeta,
+  MissingReason,
+  RackModel,
+  RackSeries,
+  SourceRecord,
+} from "@powerrack/catalog";
+
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Table,
+  TableBody,
+  TableCell,
+  TableRow,
+} from "@/components/ui";
+import { useUnits } from "@/lib/unit-context";
+
+import { getCatalogCopy } from "./catalog-copy";
+import { MissingTriStateBadge } from "./MissingTriStateBadge";
+import { SourceFootnotePopover } from "./SourceFootnotePopover";
+
+interface SpecRowItem {
+  readonly key: string;
+  readonly label: string;
+  readonly value: ReactNode;
+  readonly sourceUrl?: string | undefined;
+  readonly confidence?: ConfidenceLevel | undefined;
+  readonly verifiedAt?: string | undefined;
+  readonly excerpt?: string | undefined;
+}
+
+interface SpecGroup {
+  readonly title: string;
+  readonly rows: readonly SpecRowItem[];
+}
+
+export interface RackSpecTableProps {
+  readonly locale: Locale;
+  readonly model: RackModel;
+  readonly series: RackSeries;
+  readonly sources?: readonly SourceRecord[] | undefined;
+}
+
+export interface AttachmentSpecTableProps {
+  readonly locale: Locale;
+  readonly attachment: Attachment;
+  readonly sources?: readonly SourceRecord[] | undefined;
+}
+
+function findFieldSource(
+  sources: readonly SourceRecord[] | undefined,
+  fieldNames: readonly string[],
+): SourceRecord | undefined {
+  if (sources === undefined || sources.length === 0) {
+    return undefined;
+  }
+  for (const name of fieldNames) {
+    const found = sources.find((s) => s.field_name === name);
+    if (found !== undefined) {
+      return found;
+    }
+  }
+  return undefined;
+}
+
+function renderMissingOrValue(
+  locale: Locale,
+  value: ReactNode | null,
+  missingMeta: MissingFieldMeta | undefined,
+  fallbackReason: MissingReason = "undisclosed",
+): ReactNode {
+  if (value !== null) {
+    return value;
+  }
+  return <MissingTriStateBadge locale={locale} reason={missingMeta?.reason ?? fallbackReason} meta={missingMeta} />;
+}
+
+function SpecGroupsCard({ locale, groups }: { readonly locale: Locale; readonly groups: readonly SpecGroup[] }) {
+  const numberedGroups = groups.reduce<{
+    readonly counter: number;
+    readonly items: readonly {
+      readonly title: string;
+      readonly rows: readonly (SpecRowItem & { readonly footnoteIndex: number | undefined })[];
+    }[];
+  }>(
+    (acc, group) => {
+      let nextCounter = acc.counter;
+      const mappedRows = group.rows.map((row) => {
+        const hasSource = row.sourceUrl !== undefined && row.confidence !== undefined && row.verifiedAt !== undefined;
+        if (hasSource) {
+          nextCounter += 1;
+          return { ...row, footnoteIndex: nextCounter };
+        }
+        return { ...row, footnoteIndex: undefined };
+      });
+      return {
+        counter: nextCounter,
+        items: [...acc.items, { title: group.title, rows: mappedRows }],
+      };
+    },
+    { counter: 0, items: [] },
+  ).items;
+
+  return (
+    <div className="space-y-4">
+      {numberedGroups.map((group) => (
+        <Card key={group.title} className="overflow-hidden py-0">
+          <CardHeader className="border-b border-border bg-secondary/35 px-4 py-3 sm:px-5">
+            <CardTitle className="text-base leading-6 font-semibold">{group.title}</CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            <Table>
+              <TableBody>
+                {group.rows.map((row) => {
+                  const hasSource =
+                    row.sourceUrl !== undefined && row.confidence !== undefined && row.verifiedAt !== undefined;
+                  return (
+                    <TableRow key={row.key}>
+                      <TableCell className="w-[46%] py-3 pl-4 text-sm text-muted-foreground sm:w-[42%] sm:pl-5">
+                        <span className="inline-flex items-center">
+                          <span>{row.label}</span>
+                          {hasSource &&
+                          row.sourceUrl !== undefined &&
+                          row.confidence !== undefined &&
+                          row.verifiedAt !== undefined ? (
+                            <SourceFootnotePopover
+                              locale={locale}
+                              sourceUrl={row.sourceUrl}
+                              confidence={row.confidence}
+                              verifiedAt={row.verifiedAt}
+                              indexLabel={row.footnoteIndex}
+                              excerpt={row.excerpt}
+                            />
+                          ) : null}
+                        </span>
+                      </TableCell>
+                      <TableCell className="py-3 pr-4 text-sm font-medium text-foreground tabular-nums sm:pr-5">
+                        {row.value}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+export function RackSpecTable({ locale, model, series, sources }: RackSpecTableProps) {
+  const units = useUnits();
+  const copy = getCatalogCopy(locale);
+  const missing = model.missing_fields ?? {};
+
+  const resolveSrc = (
+    fields: readonly string[],
+    fallback: { url: string; confidence: ConfidenceLevel; date: string },
+  ) => {
+    const matched = findFieldSource(sources, fields);
+    if (matched !== undefined) {
+      return {
+        sourceUrl: matched.source_url,
+        confidence: matched.confidence,
+        verifiedAt: matched.checked_at,
+        excerpt: matched.excerpt ?? matched.raw_value,
+      };
+    }
+    return {
+      sourceUrl: fallback.url,
+      confidence: fallback.confidence,
+      verifiedAt: fallback.date,
+    };
+  };
+
+  const seriesFallback = { url: series.source_url, confidence: series.confidence, date: series.last_verified_at };
+  const modelFallback = { url: model.source_url, confidence: model.confidence, date: model.last_verified_at };
+
+  const groups: SpecGroup[] = [
+    {
+      title: copy.spec.groupPhysical,
+      rows: [
+        {
+          key: "tube_cross_section",
+          label: copy.spec.tubeCrossSection,
+          value: (
+            <span className="font-mono text-sm">
+              {units.formatTube(series.tube_front_mm, series.tube_side_mm, series.tube_width_nominal)}
+            </span>
+          ),
+          ...resolveSrc(["tube_front_mm", "tube_side_mm", "tube_size_mm"], seriesFallback),
+        },
+        {
+          key: "hole_diameter",
+          label: copy.spec.holeDiameter,
+          value: (
+            <span className="font-mono text-sm">
+              {units.formatHole(series.hole_diameter_mm)} ({series.hole_diameter_mm} mm)
+            </span>
+          ),
+          ...resolveSrc(["hole_diameter_mm"], seriesFallback),
+        },
+        {
+          key: "hole_clearance",
+          label: copy.spec.holeClearance,
+          value: <span className="font-mono text-sm">+{series.hole_clearance_mm.toFixed(2)} mm</span>,
+          ...resolveSrc(["hole_clearance_mm"], seriesFallback),
+        },
+        {
+          key: "hole_spacing_main",
+          label: copy.spec.holeSpacingMain,
+          value: (
+            <span className="font-mono text-sm">
+              {units.formatHoleSpacing(series.hole_spacing_main_mm, null)} ({series.hole_spacing_main_mm} mm)
+            </span>
+          ),
+          ...resolveSrc(["hole_spacing_main_mm"], seriesFallback),
+        },
+        {
+          key: "hole_spacing_bench",
+          label: copy.spec.holeSpacingBench,
+          value:
+            series.hole_spacing_bench_mm !== null ? (
+              <span className="font-mono text-sm">
+                {units.formatLength(series.hole_spacing_bench_mm)} ({series.hole_spacing_bench_mm} mm)
+              </span>
+            ) : (
+              <span className="text-muted-foreground">{copy.spec.uniformSpacing}</span>
+            ),
+          ...resolveSrc(["hole_spacing_bench_mm"], seriesFallback),
+        },
+        {
+          key: "hole_faces",
+          label: copy.spec.holeFaces,
+          value: series.hole_faces === 4 ? copy.common.fourSidedHoles : copy.common.twoSidedHoles,
+          ...resolveSrc(["hole_faces"], seriesFallback),
+        },
+        {
+          key: "keyhole_slots",
+          label: copy.spec.keyholeSlots,
+          value:
+            series.has_keyhole_slots && series.keyhole_pin_mm !== null ? (
+              <span className="font-mono text-sm">
+                {copy.common.yes} ({units.formatHole(series.keyhole_pin_mm)})
+              </span>
+            ) : (
+              <span className="text-muted-foreground">{copy.common.no}</span>
+            ),
+          ...resolveSrc(["has_keyhole_slots", "keyhole_pin_mm"], seriesFallback),
+        },
+        {
+          key: "steel_gauge",
+          label: copy.spec.steelGauge,
+          value: renderMissingOrValue(
+            locale,
+            series.steel_gauge !== undefined
+              ? `${series.steel_gauge}${series.wall_thickness_mm !== undefined ? ` (${String(series.wall_thickness_mm)} mm)` : ""}`
+              : series.wall_thickness_mm !== undefined
+                ? `${String(series.wall_thickness_mm)} mm`
+                : null,
+            missing["steel_gauge"],
+          ),
+          ...resolveSrc(["steel_gauge", "wall_thickness_mm"], seriesFallback),
+        },
+        {
+          key: "hardware_bolt",
+          label: copy.spec.hardwareBolt,
+          value: renderMissingOrValue(locale, series.hardware_bolt_nominal ?? null, missing["hardware_bolt_nominal"]),
+        },
+      ],
+    },
+    {
+      title: copy.spec.groupStructure,
+      rows: [
+        {
+          key: "structure_type",
+          label: copy.spec.structureType,
+          value: copy.structureTypes[model.structure_type],
+          ...resolveSrc(["structure_type"], modelFallback),
+        },
+        {
+          key: "inside_width",
+          label: copy.spec.insideWidth,
+          value: renderMissingOrValue(
+            locale,
+            model.inside_width_mm !== null ? units.formatLength(model.inside_width_mm) : null,
+            missing["inside_width_mm"],
+          ),
+          ...resolveSrc(["inside_width_mm"], modelFallback),
+        },
+        {
+          key: "outside_width",
+          label: copy.spec.outsideWidth,
+          value: renderMissingOrValue(
+            locale,
+            model.outside_width_mm !== null ? units.formatLength(model.outside_width_mm) : null,
+            missing["outside_width_mm"],
+          ),
+          ...resolveSrc(["outside_width_mm"], modelFallback),
+        },
+        {
+          key: "release_year",
+          label: copy.spec.releaseYear,
+          value: renderMissingOrValue(
+            locale,
+            model.release_year !== undefined && model.release_year !== null ? String(model.release_year) : null,
+            missing["release_year"],
+          ),
+        },
+      ],
+    },
+    {
+      title: copy.spec.groupLoadSafety,
+      rows: [
+        {
+          key: "weight_capacity",
+          label: copy.spec.weightCapacity,
+          value: renderMissingOrValue(
+            locale,
+            model.weight_capacity_kg !== null ? units.formatWeight(model.weight_capacity_kg) : null,
+            missing["weight_capacity_kg"],
+          ),
+          ...resolveSrc(["weight_capacity_kg"], modelFallback),
+        },
+        {
+          key: "anchor_required",
+          label: copy.spec.anchorRequired,
+          value: model.anchor_required ? (
+            <Badge variant="warn">{copy.common.anchorRequired}</Badge>
+          ) : (
+            <Badge variant="l1">{copy.common.freeStanding}</Badge>
+          ),
+          ...resolveSrc(["anchor_required"], modelFallback),
+        },
+      ],
+    },
+    {
+      title: copy.spec.groupCompatibility,
+      rows: [
+        {
+          key: "bottom_gusset",
+          label: copy.spec.bottomGusset,
+          value: model.has_bottom_gusset ? (
+            <span className="inline-flex flex-wrap items-center gap-1.5">
+              <Badge variant="warn">
+                {copy.spec.blockedBottomHoles}: {String(model.gusset_blocked_holes)}
+              </Badge>
+            </span>
+          ) : (
+            <span className="text-muted-foreground">{copy.spec.noneBlocked}</span>
+          ),
+          ...resolveSrc(["has_bottom_gusset", "gusset_blocked_holes"], modelFallback),
+        },
+        {
+          key: "proprietary_frame",
+          label: copy.spec.proprietaryFrame,
+          value: model.is_proprietary_frame ? (
+            <Badge variant="l4">{copy.common.proprietaryFrame}</Badge>
+          ) : (
+            <Badge variant="l1">{copy.common.yes}</Badge>
+          ),
+        },
+      ],
+    },
+  ];
+
+  return <SpecGroupsCard locale={locale} groups={groups} />;
+}
+
+export function AttachmentSpecTable({ locale, attachment, sources }: AttachmentSpecTableProps) {
+  const units = useUnits();
+  const copy = getCatalogCopy(locale);
+  const missing = attachment.missing_fields ?? {};
+
+  const fallback = {
+    url: attachment.source_url,
+    confidence: attachment.confidence,
+    date: attachment.last_verified_at,
+  };
+
+  const resolveSrc = (fields: readonly string[]) => {
+    const matched = findFieldSource(sources, fields);
+    if (matched !== undefined) {
+      return {
+        sourceUrl: matched.source_url,
+        confidence: matched.confidence,
+        verifiedAt: matched.checked_at,
+        excerpt: matched.excerpt ?? matched.raw_value,
+      };
+    }
+    return {
+      sourceUrl: fallback.url,
+      confidence: fallback.confidence,
+      verifiedAt: fallback.date,
+    };
+  };
+
+  const groups: SpecGroup[] = [
+    {
+      title: copy.spec.groupPhysical,
+      rows: [
+        {
+          key: "category",
+          label: copy.spec.category,
+          value: copy.attachmentCategories[attachment.category],
+        },
+        {
+          key: "mount_type",
+          label: copy.spec.mountType,
+          value: copy.mountTypes[attachment.mount_type],
+          ...resolveSrc(["mount_type"]),
+        },
+        {
+          key: "target_upright",
+          label: copy.spec.targetUpright,
+          value: renderMissingOrValue(
+            locale,
+            attachment.target_tube_front_mm !== null && attachment.target_tube_side_mm !== null ? (
+              <span className="font-mono text-sm">
+                {units.formatTube(
+                  attachment.target_tube_front_mm,
+                  attachment.target_tube_side_mm,
+                  attachment.target_tube_nominal,
+                )}
+              </span>
+            ) : null,
+            missing["target_tube_front_mm"],
+            attachment.mount_type === "pin_only" ? "not_applicable" : "undisclosed",
+          ),
+          ...resolveSrc(["target_tube_front_mm", "target_tube_side_mm"]),
+        },
+        {
+          key: "pin_diameter",
+          label: copy.spec.pinDiameter,
+          value: renderMissingOrValue(
+            locale,
+            attachment.pin_diameter_mm !== null ? (
+              <span className="font-mono text-sm">
+                {units.formatHole(attachment.pin_diameter_mm)} ({attachment.pin_diameter_mm} mm)
+              </span>
+            ) : null,
+            missing["pin_diameter_mm"],
+            attachment.pin_count === 0 ? "not_applicable" : "undisclosed",
+          ),
+          ...resolveSrc(["pin_diameter_mm"]),
+        },
+        {
+          key: "pin_count",
+          label: copy.spec.pinCount,
+          value: String(attachment.pin_count),
+          ...resolveSrc(["pin_count"]),
+        },
+        {
+          key: "pin_center_span",
+          label: copy.spec.pinCenterSpan,
+          value: renderMissingOrValue(
+            locale,
+            attachment.pin_center_span_mm !== null ? (
+              <span className="font-mono text-sm">
+                {units.formatLength(attachment.pin_center_span_mm)} ({attachment.pin_center_span_mm} mm)
+              </span>
+            ) : null,
+            missing["pin_center_span_mm"],
+            attachment.pin_count < 2 ? "not_applicable" : "undisclosed",
+          ),
+          ...resolveSrc(["pin_center_span_mm"]),
+        },
+        {
+          key: "target_inside_width",
+          label: copy.spec.targetInsideWidth,
+          value: renderMissingOrValue(
+            locale,
+            attachment.target_inside_width_mm !== null ? units.formatLength(attachment.target_inside_width_mm) : null,
+            missing["target_inside_width_mm"],
+            attachment.mount_type !== "span_crossmember" ? "not_applicable" : "undisclosed",
+          ),
+        },
+      ],
+    },
+    {
+      title: copy.spec.groupLoadSafety,
+      rows: [
+        {
+          key: "weight_capacity",
+          label: copy.spec.weightCapacity,
+          value: renderMissingOrValue(
+            locale,
+            attachment.weight_capacity_kg !== null ? units.formatWeight(attachment.weight_capacity_kg) : null,
+            missing["weight_capacity_kg"],
+          ),
+          ...resolveSrc(["weight_capacity_kg"]),
+        },
+        {
+          key: "safety_critical",
+          label: copy.spec.safetyCritical,
+          value: attachment.is_safety_critical ? (
+            <Badge variant="warn">{copy.common.yes}</Badge>
+          ) : (
+            <span className="text-muted-foreground">{copy.common.no}</span>
+          ),
+        },
+        {
+          key: "uhmw_lined",
+          label: copy.spec.uhmwLined,
+          value: attachment.uhmw_lined ? (
+            <Badge variant="l1">{copy.common.yes}</Badge>
+          ) : (
+            <span className="text-muted-foreground">{copy.common.no}</span>
+          ),
+        },
+        {
+          key: "requires_4_sided",
+          label: copy.spec.requires4Sided,
+          value: attachment.requires_4_sided_holes ? copy.common.yes : copy.common.no,
+        },
+        {
+          key: "single_pin_downgrade",
+          label: copy.spec.singlePinDowngrade,
+          value: attachment.downgrade_single_pin_ok ? copy.common.yes : copy.common.no,
+        },
+        {
+          key: "regions",
+          label: copy.spec.availableRegions,
+          value: (
+            <div className="flex flex-wrap gap-1.5">
+              {attachment.regions.map((region) => (
+                <Badge key={region} variant="secondary">
+                  {region}
+                </Badge>
+              ))}
+            </div>
+          ),
+        },
+      ],
+    },
+  ];
+
+  return <SpecGroupsCard locale={locale} groups={groups} />;
+}
