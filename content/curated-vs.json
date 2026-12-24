@@ -5,7 +5,7 @@
     "left_slug": "rogue-rm-4",
     "right_slug": "rep-pr-5000-4-post",
     "title": "Rogue RM-4 Monster vs REP PR-5000",
-    "highlight_reason": "True 76.2mm imperial vs 75.0mm metric 1-inch ecosystem showdown including 50.8mm vs 50.0mm hole drift.",
+    "highlight_reason": "Flagship 1-inch ecosystem showdown: true 76.2×76.2mm imperial uprights with 50.8mm spacing and keyhole slots vs metric 75×75mm uprights with 50mm spacing.",
     "priority": 1
   },
   {
@@ -14,26 +14,98 @@
     "left_slug": "rogue-rml-490",
     "right_slug": "rep-pr-4000-4-post",
     "title": "Rogue RML-490 vs REP PR-4000",
-    "highlight_reason": "5/8-inch Westside bench-zone comparison between true 3x3 inch and metric 75x75mm frames.",
+    "highlight_reason": "5/8-inch (15.875mm) Westside bench-zone clash: true 76.2×76.2mm frame with 1092.2mm inside width vs metric 75×75mm frame with 1041.4mm inside width.",
     "priority": 2
   },
   {
-    "pair_slug": "rep-pr-5000-4-post-vs-atx-prx-810",
+    "pair_slug": "bos-manticore-4-post-vs-rogue-rm-4",
     "entity_type": "rack_model",
-    "left_slug": "rep-pr-5000-4-post",
-    "right_slug": "atx-prx-810",
-    "title": "REP PR-5000 vs ATX PRX-810",
-    "highlight_reason": "Both use 75x75mm uprights on 50mm centers, but differ sharply on 1-inch (25.4mm) vs 21mm holes.",
+    "left_slug": "bos-manticore-4-post",
+    "right_slug": "rogue-rm-4",
+    "title": "Bells of Steel Manticore vs Rogue RM-4 Monster",
+    "highlight_reason": "Both share true 76.2×76.2mm tubing, 25.4mm (1\") holes, 50.8mm spacing, keyhole side slots, and 1092.2mm (43\") inside width for high cross-brand compatibility.",
     "priority": 3
   },
   {
-    "pair_slug": "atx-prx-810-vs-eleiko-prestera-power-rack",
+    "pair_slug": "bos-hydra-4-post-vs-rep-pr-4000-4-post",
+    "entity_type": "rack_model",
+    "left_slug": "bos-hydra-4-post",
+    "right_slug": "rep-pr-4000-4-post",
+    "title": "Bells of Steel Hydra vs REP PR-4000",
+    "highlight_reason": "True 76.2×76.2mm (3\"×3\") imperial Hydra vs metric 75×75mm PR-4000: both use 5/8\" (15.875mm) holes, creating a classic one-way 1.2mm bracket fit rule.",
+    "priority": 4
+  },
+  {
+    "pair_slug": "rogue-rml-490-vs-titan-x-3-flat-foot",
+    "entity_type": "rack_model",
+    "left_slug": "rogue-rml-490",
+    "right_slug": "titan-x-3-flat-foot",
+    "title": "Rogue RML-490 vs Titan X-3 Flat Foot",
+    "highlight_reason": "True 76.2mm/5/8\" bolt-down Monster Lite vs metric 75mm/11/16\" (17.4625mm) flat-foot X-3 with 3 bottom holes blocked by welded gussets.",
+    "priority": 5
+  },
+  {
+    "pair_slug": "rep-pr-5000-4-post-vs-bos-manticore-4-post",
+    "entity_type": "rack_model",
+    "left_slug": "rep-pr-5000-4-post",
+    "right_slug": "bos-manticore-4-post",
+    "title": "REP PR-5000 vs Bells of Steel Manticore",
+    "highlight_reason": "Metric 75×75mm / 50mm spacing (no keyhole) vs true 76.2×76.2mm / 50.8mm spacing (keyhole side slots): watch 0.8mm/hole drift on 2-pin attachments.",
+    "priority": 6
+  },
+  {
+    "pair_slug": "giant-axis-power-rack-vs-rep-pr-5000-4-post",
+    "entity_type": "rack_model",
+    "left_slug": "giant-axis-power-rack",
+    "right_slug": "rep-pr-5000-4-post",
+    "title": "Giant Lifting AXIS 3X vs REP PR-5000",
+    "highlight_reason": "Two metric 75×75mm / 50mm-pitch ecosystems: Giant uses 25mm holes and 1066.8mm inside width vs REP's 25.4mm (1\") holes and 1041.4mm inside width.",
+    "priority": 7
+  },
+  {
+    "pair_slug": "atx-prx-820-vs-eleiko-prestera-power-rack",
+    "entity_type": "rack_model",
+    "left_slug": "atx-prx-820",
+    "right_slug": "eleiko-prestera-power-rack",
+    "title": "ATX PRX-820 vs Eleiko Prestera",
+    "highlight_reason": "European flagship showdown: German 80×80mm / 21mm-hole (2000kg rated) architecture vs Swedish 70×70mm / 16mm-hole competition system.",
+    "priority": 8
+  },
+  {
+    "pair_slug": "atx-prx-810-vs-strength-shop-riot-mrr-75-standard",
     "entity_type": "rack_model",
     "left_slug": "atx-prx-810",
-    "right_slug": "eleiko-prestera-power-rack",
-    "title": "ATX PRX-810 vs Eleiko Prestera",
-    "highlight_reason": "European flagship metric racks comparing 75x75mm/21mm German standards against 70x70mm/16mm Swedish architecture.",
-    "priority": 4
+    "right_slug": "strength-shop-riot-mrr-75-standard",
+    "title": "ATX PRX-810 vs Strength Shop Riot MRR 75",
+    "highlight_reason": "Two EU heavyweights that do not share attachments: ATX 800 uses 80×80mm with proprietary 21mm holes vs Riot MRR 75 using 75×75mm with 17mm holes.",
+    "priority": 9
+  },
+  {
+    "pair_slug": "strength-shop-riot-mrr-75-standard-vs-rep-pr-4000-4-post",
+    "entity_type": "rack_model",
+    "left_slug": "strength-shop-riot-mrr-75-standard",
+    "right_slug": "rep-pr-4000-4-post",
+    "title": "Strength Shop Riot MRR 75 vs REP PR-4000",
+    "highlight_reason": "Both share 75×75mm tubing and 50/25mm spacing, but Riot uses 17mm holes (16mm pins) vs PR-4000's 15.875mm (5/8\") holes—one-way pin tolerance alert.",
+    "priority": 10
+  },
+  {
+    "pair_slug": "prx-profile-pro-v2-folding-vs-rogue-rml-3w",
+    "entity_type": "rack_model",
+    "left_slug": "prx-profile-pro-v2-folding",
+    "right_slug": "rogue-rml-3w",
+    "title": "PRx Profile PRO V2 vs Rogue RML-3W",
+    "highlight_reason": "Garage folding wall-rack battle: vertical gas-shock fold-up vs horizontal fold-back wings, both true 76.2×76.2mm with 5/8\" (15.875mm) Westside holes.",
+    "priority": 11
+  },
+  {
+    "pair_slug": "prx-profile-pro-v1-folding-vs-prx-profile-pro-v2-folding",
+    "entity_type": "rack_model",
+    "left_slug": "prx-profile-pro-v1-folding",
+    "right_slug": "prx-profile-pro-v2-folding",
+    "title": "PRx Profile PRO V1 (1\") vs V2 (5/8\")",
+    "highlight_reason": "Critical generation split (pre- vs post-Aug 2023): V1 uses 25.4mm (1\") holes on 50.8mm pitch, while V2 switches to 15.875mm (5/8\") with 25.4mm bench zone.",
+    "priority": 12
   },
   {
     "pair_slug": "rogue-rm-4-vs-rogue-rml-490",
@@ -41,7 +113,250 @@
     "left_slug": "rogue-rm-4",
     "right_slug": "rogue-rml-490",
     "title": "Rogue RM-4 Monster vs Rogue RML-490 Monster Lite",
-    "highlight_reason": "1-inch hardware with keyhole side slots vs 5/8-inch hardware with Westside 1-inch bench-zone spacing.",
-    "priority": 5
+    "highlight_reason": "1-inch (25.4mm) hardware with keyhole side slots vs 5/8-inch (15.875mm) hardware with Westside 1-inch bench-zone spacing on identical 76.2mm uprights.",
+    "priority": 13
+  },
+  {
+    "pair_slug": "rep-pr-5000-4-post-vs-rep-pr-4000-4-post",
+    "entity_type": "rack_model",
+    "left_slug": "rep-pr-5000-4-post",
+    "right_slug": "rep-pr-4000-4-post",
+    "title": "REP PR-5000 vs REP PR-4000",
+    "highlight_reason": "Same 75×75mm uprights and 1041.4mm (41\") inside width: choose 25.4mm (1\") uniform 50mm pitch for modularity or 5/8\" Westside bench spacing for fine J-cup steps.",
+    "priority": 14
+  },
+  {
+    "pair_slug": "rep-pr-5000-4-post-vs-titan-series-power-rack",
+    "entity_type": "rack_model",
+    "left_slug": "rep-pr-5000-4-post",
+    "right_slug": "titan-series-power-rack",
+    "title": "REP PR-5000 vs Titan TITAN Series",
+    "highlight_reason": "Metric 75×75mm / 1-inch showdown with subtle drift: REP uses 50mm hole centers vs Titan's imperial 50.8mm (2\") centers, causing 3.2mm drift across 4 holes.",
+    "priority": 15
+  },
+  {
+    "pair_slug": "titan-x-3-flat-foot-vs-rep-pr-4000-4-post",
+    "entity_type": "rack_model",
+    "left_slug": "titan-x-3-flat-foot",
+    "right_slug": "rep-pr-4000-4-post",
+    "title": "Titan X-3 Flat Foot vs REP PR-4000",
+    "highlight_reason": "Both use 75×75mm tubing, but Titan's 11/16\" (17.4625mm) holes on 50.8mm centers vs REP's 5/8\" (15.875mm) holes on 50mm centers affect 2-pin fit and gusset clearance.",
+    "priority": 16
+  },
+  {
+    "pair_slug": "titan-x-3-flat-foot-vs-rogue-rml-390f",
+    "entity_type": "rack_model",
+    "left_slug": "titan-x-3-flat-foot",
+    "right_slug": "rogue-rml-390f",
+    "title": "Titan X-3 Flat Foot vs Rogue RML-390F",
+    "highlight_reason": "Head-to-head flat-foot cages: both have welded bottom gussets blocking 3 lower holes, comparing metric 75mm/11/16\" vs true 76.2mm/5/8\" hardware.",
+    "priority": 17
+  },
+  {
+    "pair_slug": "force-usa-myrack-modular-vs-titan-t-3-power-rack",
+    "entity_type": "rack_model",
+    "left_slug": "force-usa-myrack-modular",
+    "right_slug": "titan-t-3-power-rack",
+    "title": "Force USA MyRack vs Titan T-3",
+    "highlight_reason": "Value garage-rack face-off: 60×60mm / 5/8\" modular MyRack vs 50.8×76.2mm (2\"×3\") / 11/16\" Titan T-3 with heavy-duty upright depth.",
+    "priority": 18
+  },
+  {
+    "pair_slug": "mikolo-k6-2-0-vs-major-fitness-f22-pro",
+    "entity_type": "rack_model",
+    "left_slug": "mikolo-k6-2-0",
+    "right_slug": "major-fitness-f22-pro",
+    "title": "Mikolo K6-2.0 vs Major Fitness F22 Pro",
+    "highlight_reason": "Budget all-in-one cable racks with 1\" holes and 50.8mm pitch: 50.8×50.8mm (2\"×2\") K6-2.0 vs 50.8×76.2mm (2\"×3\") 12-gauge F22 Pro.",
+    "priority": 19
+  },
+  {
+    "pair_slug": "force-usa-g6-vs-mikolo-m4-2-0",
+    "entity_type": "rack_model",
+    "left_slug": "force-usa-g6",
+    "right_slug": "mikolo-m4-2-0",
+    "title": "Force USA G6 vs Mikolo M4-2.0",
+    "highlight_reason": "All-in-one Smith functional trainers on 2\"×2\" tubing: G6 uses 5/8\" holes with Westside bench zone vs M4-2.0's 1\" holes on 2\" centers.",
+    "priority": 20
+  },
+  {
+    "pair_slug": "rep-pr-5000-4-post-vs-atx-prx-810",
+    "entity_type": "rack_model",
+    "left_slug": "rep-pr-5000-4-post",
+    "right_slug": "atx-prx-810",
+    "title": "REP PR-5000 vs ATX PRX-810",
+    "highlight_reason": "Metric pitch parity (50mm) does not mean cross-fit: REP PR-5000 is 75×75mm / 25.4mm holes vs ATX PRX-810 true 80×80mm / 21mm German heavy-duty uprights.",
+    "priority": 21
+  },
+  {
+    "pair_slug": "atx-prx-810-vs-eleiko-xf-80-power-rack",
+    "entity_type": "rack_model",
+    "left_slug": "atx-prx-810",
+    "right_slug": "eleiko-xf-80-power-rack",
+    "title": "ATX PRX-810 vs Eleiko XF 80",
+    "highlight_reason": "Rare 80×80mm / 50mm-pitch European duel: ATX uses 21mm holes (20mm pins) and 2000kg rating vs Eleiko XF 80's 16mm holes and 2400mm height.",
+    "priority": 22
+  },
+  {
+    "pair_slug": "atx-prx-750-vs-eleiko-prestera-power-rack",
+    "entity_type": "rack_model",
+    "left_slug": "atx-prx-750",
+    "right_slug": "eleiko-prestera-power-rack",
+    "title": "ATX PRX-750 vs Eleiko Prestera",
+    "highlight_reason": "Both share 70×70mm uprights and 50mm hole spacing, yet ATX's 21mm holes and Eleiko's 16mm holes keep their J-cups and spotters incompatible.",
+    "priority": 23
+  },
+  {
+    "pair_slug": "atx-prx-720-vs-atx-prx-810",
+    "entity_type": "rack_model",
+    "left_slug": "atx-prx-720",
+    "right_slug": "atx-prx-810",
+    "title": "ATX PRX-720 (70mm) vs ATX PRX-810 (80mm)",
+    "highlight_reason": "Shared 21mm ATX pins do not swap across series: PRX-720 uses 70×70mm tubing (800kg rated) vs PRX-810 80×80mm tubing (2000kg rated).",
+    "priority": 24
+  },
+  {
+    "pair_slug": "eleiko-prestera-power-rack-vs-eleiko-prestera-stainless-power-rack",
+    "entity_type": "rack_model",
+    "left_slug": "eleiko-prestera-power-rack",
+    "right_slug": "eleiko-prestera-stainless-power-rack",
+    "title": "Eleiko Prestera Powder Coat vs Stainless",
+    "highlight_reason": "Identical 70×70mm / 16mm Prestera geometry, except powder coat uses 50mm spacing while stainless upgrades to 25mm micro-spacing throughout.",
+    "priority": 25
+  },
+  {
+    "pair_slug": "strength-shop-riot-mrr-75-standard-vs-titan-x-3-flat-foot",
+    "entity_type": "rack_model",
+    "left_slug": "strength-shop-riot-mrr-75-standard",
+    "right_slug": "titan-x-3-flat-foot",
+    "title": "Strength Shop Riot MRR 75 vs Titan X-3 Flat Foot",
+    "highlight_reason": "EU vs US 75×75mm cousins: 17mm holes on 50/25mm metric pitch (1800–2300mm heights) vs 17.4625mm (11/16\") holes on 50.8/25.4mm imperial pitch.",
+    "priority": 26
+  },
+  {
+    "pair_slug": "strength-shop-riot-mrr-75-folding-wall-vs-rep-pr-4100-folding",
+    "entity_type": "rack_model",
+    "left_slug": "strength-shop-riot-mrr-75-folding-wall",
+    "right_slug": "rep-pr-4100-folding",
+    "title": "Strength Shop Riot MRR 75 Folding vs REP PR-4100",
+    "highlight_reason": "Space-saving 75×75mm wall-mounted folding racks: EU 17mm hole / 483.5mm shallow depth vs US 15.875mm (5/8\") / 546.1–1041.4mm options.",
+    "priority": 27
+  },
+  {
+    "pair_slug": "bos-hydra-flat-foot-vs-rogue-rml-390f",
+    "entity_type": "rack_model",
+    "left_slug": "bos-hydra-flat-foot",
+    "right_slug": "rogue-rml-390f",
+    "title": "Bells of Steel Hydra Flat Foot vs Rogue RML-390F",
+    "highlight_reason": "True 76.2×76.2mm / 5/8\" flat-foot rivalry: Hydra omits welded corner gussets for full bottom-hole access vs RML-390F's gusset blocking 3 holes.",
+    "priority": 28
+  },
+  {
+    "pair_slug": "rogue-r-3-vs-titan-t-3-power-rack",
+    "entity_type": "rack_model",
+    "left_slug": "rogue-r-3",
+    "right_slug": "titan-t-3-power-rack",
+    "title": "Rogue R-3 Infinity vs Titan T-3",
+    "highlight_reason": "Classic 2\"×3\" (50.8×76.2mm) Westside comparison: Rogue's 5/8\" (15.875mm) holes vs Titan's 11/16\" (17.4625mm) holes.",
+    "priority": 29
+  },
+  {
+    "pair_slug": "giant-axis-power-rack-vs-titan-series-power-rack",
+    "entity_type": "rack_model",
+    "left_slug": "giant-axis-power-rack",
+    "right_slug": "titan-series-power-rack",
+    "title": "Giant Lifting AXIS 3X vs Titan TITAN Series",
+    "highlight_reason": "Value 75×75mm heavy racks: Giant uses 25mm holes and 50mm centers (80\"/92\" options) vs Titan's 25.4mm (1\") holes, keyhole slots, and 50.8mm centers.",
+    "priority": 30
+  },
+  {
+    "pair_slug": "giant-wall-rack-2-0-3x-vs-prx-profile-pro-v2-folding",
+    "entity_type": "rack_model",
+    "left_slug": "giant-wall-rack-2-0-3x",
+    "right_slug": "prx-profile-pro-v2-folding",
+    "title": "Giant Wall Rack 2.0 (3X) vs PRx Profile PRO V2",
+    "highlight_reason": "Wall-mount garage decision: 75×75mm / 25mm-hole / 50mm-pitch horizontal swing-in vs true 76.2×76.2mm / 5/8\"-hole vertical gas-assist fold-up.",
+    "priority": 31
+  },
+  {
+    "pair_slug": "mikolo-p5-vs-bos-manticore-4-post",
+    "entity_type": "rack_model",
+    "left_slug": "mikolo-p5",
+    "right_slug": "bos-manticore-4-post",
+    "title": "Mikolo P5 vs Bells of Steel Manticore",
+    "highlight_reason": "True 76.2×76.2mm / 1\" / 50.8mm-pitch geometry at different tiers: P5's 12-gauge budget frame without keyholes vs Manticore's keyhole ecosystem.",
+    "priority": 32
+  },
+  {
+    "pair_slug": "major-fitness-f22-vs-major-fitness-f22-pro",
+    "entity_type": "rack_model",
+    "left_slug": "major-fitness-f22",
+    "right_slug": "major-fitness-f22-pro",
+    "title": "Major Fitness F22 vs F22 Pro",
+    "highlight_reason": "Critical spec jump on the same 50.8×76.2mm footprint: Standard 14-ga F22 has 14 holes at 100mm spacing vs Pro 12-ga's 31 holes at 50.8mm spacing.",
+    "priority": 33
+  },
+  {
+    "pair_slug": "mikolo-k6-1-0-vs-mikolo-k6-2-0",
+    "entity_type": "rack_model",
+    "left_slug": "mikolo-k6-1-0",
+    "right_slug": "mikolo-k6-2-0",
+    "title": "Mikolo K6-1.0 (4\" Pitch) vs K6-2.0 (2\" Pitch)",
+    "highlight_reason": "Generational hole-spacing upgrade on 50.8×50.8mm / 1\" uprights: K6-2.0 halves pitch from 101.6mm (4\") to 50.8mm (2\") for far better bench/squat setups.",
+    "priority": 34
+  },
+  {
+    "pair_slug": "rogue-rm-3w-vs-prx-profile-pro-v1-folding",
+    "entity_type": "rack_model",
+    "left_slug": "rogue-rm-3w",
+    "right_slug": "prx-profile-pro-v1-folding",
+    "title": "Rogue RM-3W vs PRx Profile PRO V1 (1\")",
+    "highlight_reason": "1-inch folding wall racks on true 76.2×76.2mm / 50.8mm spacing: RM-3W adds side keyhole slots while PRx folds vertically for tighter wall depth.",
+    "priority": 35
+  },
+  {
+    "pair_slug": "rogue-monster-sandwich-j-cup-vs-rep-pr-5000-sandwich-j-cups-2-0",
+    "entity_type": "attachment",
+    "left_slug": "rogue-monster-sandwich-j-cup",
+    "right_slug": "rep-pr-5000-sandwich-j-cups-2-0",
+    "title": "Rogue Monster Sandwich J-Cup vs REP PR-5000 Sandwich 2.0",
+    "highlight_reason": "Single-pin 1\" J-cup duel: Rogue's 76.2mm bracket fits REP 75mm uprights with +1.2mm play (shim with UHMW), while REP's 75mm bracket binds on Rogue 76.2mm posts.",
+    "priority": 36
+  },
+  {
+    "pair_slug": "rogue-monster-spotter-arms-2-vs-rep-pr-5000-spotter-arms",
+    "entity_type": "attachment",
+    "left_slug": "rogue-monster-spotter-arms-2",
+    "right_slug": "rep-pr-5000-spotter-arms",
+    "title": "Rogue Monster Spotter Arms 2.0 vs REP PR-5000 Spotter Arms 2.0",
+    "highlight_reason": "2-pin center span drift test: Rogue uses 203.2mm (8\") pin spacing vs REP's 200.0mm spacing—a 3.2mm mismatch that prevents cross-locking both pins.",
+    "priority": 37
+  },
+  {
+    "pair_slug": "rogue-ml-spotter-arms-vs-titan-x-3-quickslide-spotter-arms",
+    "entity_type": "attachment",
+    "left_slug": "rogue-ml-spotter-arms",
+    "right_slug": "titan-x-3-quickslide-spotter-arms",
+    "title": "Rogue SAML-24 Spotter Arms vs Titan X-3 QuickSlide Spotter Arms",
+    "highlight_reason": "Shared 203.2mm (8\") 2-pin center span, but check bracket width (76.2mm vs 75mm) and safety pin fit inside Titan's 17.4625mm (11/16\") holes.",
+    "priority": 38
+  },
+  {
+    "pair_slug": "bos-manticore-sandwich-j-cups-vs-rogue-monster-sandwich-j-cup",
+    "entity_type": "attachment",
+    "left_slug": "bos-manticore-sandwich-j-cups",
+    "right_slug": "rogue-monster-sandwich-j-cup",
+    "title": "Bells of Steel Manticore J-Cups vs Rogue Monster Sandwich J-Cups",
+    "highlight_reason": "Both built for true 76.2×76.2mm uprights with 25.4mm (1\") single pins—one of the cleanest cross-brand L1 exact-fit swaps in North America.",
+    "priority": 39
+  },
+  {
+    "pair_slug": "atx-800-j-hooks-vs-eleiko-prestera-j-cups",
+    "entity_type": "attachment",
+    "left_slug": "atx-800-j-hooks",
+    "right_slug": "eleiko-prestera-j-cups",
+    "title": "ATX 800 J-Hooks Type V vs Eleiko Prestera J-Cups",
+    "highlight_reason": "European flagship J-cup comparison: ATX 20mm pin / 80mm bracket vs Eleiko 16mm pin / 70mm bracket—zero interchangeability without dedicated racks.",
+    "priority": 40
   }
 ]

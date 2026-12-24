@@ -1,5 +1,5 @@
-import type { GenerationDiff, GenerationDiffField } from "../schema/bundle.js";
-import type { RackSeries } from "../schema/rack.js";
+import type { GenerationDiff, GenerationDiffField } from "../schema/bundle";
+import type { RackSeries } from "../schema/rack";
 
 /**
  * 对比同品牌同系列跨代物理规格差异（例如 PRx Profile PRO V1 1" → V2 5/8"）。

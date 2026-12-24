@@ -8,7 +8,7 @@ import {
   discoverCompatibleAttachments,
   evaluateCompatibility,
   recommendAlternatives,
-} from "./index.js";
+} from "./index";
 
 const DATE = "2026-12-24";
 

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { ConfidenceLevelSchema, HttpsUrlSchema, IsoDateSchema, SourceKindSchema } from "../missing/tri-state.js";
-import { SlugSchema } from "./brand.js";
+import { ConfidenceLevelSchema, HttpsUrlSchema, IsoDateSchema, SourceKindSchema } from "../missing/tri-state";
+import { SlugSchema } from "./brand";
 
 export const COMPATIBILITY_LEVELS = [
   "L1_exact_fit",

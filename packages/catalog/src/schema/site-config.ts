@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { LocaleSchema, RegionSchema, UnitSystemSchema } from "../i18n/locales.js";
-import { HttpsUrlSchema } from "../missing/tri-state.js";
-import { CountryCodeSchema, IngestModeSchema, SlugSchema } from "./brand.js";
+import { LocaleSchema, RegionSchema, UnitSystemSchema } from "../i18n/locales";
+import { HttpsUrlSchema } from "../missing/tri-state";
+import { CountryCodeSchema, IngestModeSchema, SlugSchema } from "./brand";
 
 export const SiteConfigSchema = z.object({
   siteName: z.string().min(1),

@@ -1,4 +1,4 @@
-import { inchesToMm, lbToKg, roundTo } from "./convert.js";
+import { inchesToMm, lbToKg, roundTo } from "./convert";
 
 export interface ParsedTubeDimensions {
   readonly front_mm: number;

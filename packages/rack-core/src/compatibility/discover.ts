@@ -14,7 +14,7 @@ import {
   evaluateCompatibility,
   type CompatibilityResult,
   type EvaluateCompatibilityOptions,
-} from "./evaluate.js";
+} from "./evaluate";
 
 export interface DiscoverAttachmentsFilter {
   readonly categories?: readonly AttachmentCategory[];

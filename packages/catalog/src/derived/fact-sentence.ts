@@ -1,8 +1,8 @@
-import type { UnitSystem } from "../i18n/locales.js";
-import type { Attachment } from "../schema/attachment.js";
-import type { Brand } from "../schema/brand.js";
-import type { RackModel, RackSeries, RackVariant } from "../schema/rack.js";
-import { formatHoleDiameter, formatLength, formatWeight } from "../units/convert.js";
+import type { UnitSystem } from "../i18n/locales";
+import type { Attachment } from "../schema/attachment";
+import type { Brand } from "../schema/brand";
+import type { RackModel, RackSeries, RackVariant } from "../schema/rack";
+import { formatHoleDiameter, formatLength, formatWeight } from "../units/convert";
 
 export interface RackFactSentenceParams {
   readonly brandName: string;

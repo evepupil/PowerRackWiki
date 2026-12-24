@@ -36,7 +36,7 @@ import {
   type RackModel,
   type RackSeries,
   type RackVariant,
-} from "./index.js";
+} from "./index";
 
 describe("units conversion and raw text parsing", () => {
   it("never conflates true 3 inch (76.2mm) with metric 75mm", () => {

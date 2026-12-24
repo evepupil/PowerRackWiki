@@ -22,6 +22,28 @@
     "disclosure_label": "Check price at Rogue Europe"
   },
   {
+    "id": "rep-us",
+    "name": "REP Fitness US",
+    "regions": ["NA"],
+    "domains": ["repfitness.com", "www.repfitness.com"],
+    "priority": 1,
+    "affiliate_param_name": "a_aid",
+    "affiliate_tag": "",
+    "brand_slugs": ["rep-fitness"],
+    "disclosure_label": "Check price at REP Fitness"
+  },
+  {
+    "id": "rep-eu",
+    "name": "REP Fitness EU",
+    "regions": ["EU", "UK"],
+    "domains": ["eu.repfitness.com", "uk.repfitness.com"],
+    "priority": 2,
+    "affiliate_param_name": "a_aid",
+    "affiliate_tag": "",
+    "brand_slugs": ["rep-fitness"],
+    "disclosure_label": "Check price at REP Fitness EU"
+  },
+  {
     "id": "titan-us",
     "name": "Titan Fitness",
     "regions": ["NA"],
@@ -36,7 +58,7 @@
     "id": "bells-of-steel-us",
     "name": "Bells of Steel",
     "regions": ["NA"],
-    "domains": ["bellsofsteel.us", "www.bellsofsteel.us", "bellsofsteel.com"],
+    "domains": ["bellsofsteel.us", "www.bellsofsteel.us", "bellsofsteel.com", "www.bellsofsteel.com"],
     "priority": 2,
     "affiliate_param_name": "ref",
     "affiliate_tag": "",
@@ -53,6 +75,39 @@
     "affiliate_tag": "",
     "brand_slugs": ["prx-performance"],
     "disclosure_label": "Check price at PRx Performance"
+  },
+  {
+    "id": "force-usa-us",
+    "name": "Force USA",
+    "regions": ["NA"],
+    "domains": ["forceusa.com", "www.forceusa.com"],
+    "priority": 2,
+    "affiliate_param_name": "avad",
+    "affiliate_tag": "",
+    "brand_slugs": ["force-usa"],
+    "disclosure_label": "Check price at Force USA"
+  },
+  {
+    "id": "force-usa-eu",
+    "name": "Force USA Europe",
+    "regions": ["EU"],
+    "domains": ["forceusa.eu", "www.forceusa.eu"],
+    "priority": 2,
+    "affiliate_param_name": "avad",
+    "affiliate_tag": "",
+    "brand_slugs": ["force-usa"],
+    "disclosure_label": "Check price at Force USA EU"
+  },
+  {
+    "id": "force-usa-uk",
+    "name": "Force USA UK",
+    "regions": ["UK"],
+    "domains": ["forceusa.co.uk", "www.forceusa.co.uk"],
+    "priority": 2,
+    "affiliate_param_name": "avad",
+    "affiliate_tag": "",
+    "brand_slugs": ["force-usa"],
+    "disclosure_label": "Check price at Force USA UK"
   },
   {
     "id": "giant-lifting-us",
@@ -80,7 +135,7 @@
     "id": "major-fitness-us",
     "name": "Major Fitness",
     "regions": ["NA"],
-    "domains": ["majorfitness.com", "www.majorfitness.com"],
+    "domains": ["majorfitness.com", "www.majorfitness.com", "major-lutie.com"],
     "priority": 3,
     "affiliate_param_name": "ref",
     "affiliate_tag": "",
@@ -91,7 +146,7 @@
     "id": "strength-shop-eu",
     "name": "Strength Shop EU",
     "regions": ["EU"],
-    "domains": ["strengthshop.eu", "www.strengthshop.eu"],
+    "domains": ["strengthshop.eu", "www.strengthshop.eu", "strengthshop.de", "www.strengthshop.de"],
     "priority": 1,
     "affiliate_param_name": "ref",
     "affiliate_tag": "",
@@ -121,6 +176,17 @@
     "disclosure_label": "Check price at Megafitness"
   },
   {
+    "id": "eleiko-direct",
+    "name": "Eleiko Official",
+    "regions": ["NA", "EU", "UK", "JP"],
+    "domains": ["eleiko.com", "www.eleiko.com", "shop.eleiko.com"],
+    "priority": 2,
+    "affiliate_param_name": "utm_source",
+    "affiliate_tag": "",
+    "brand_slugs": ["eleiko"],
+    "disclosure_label": "Visit Eleiko official store"
+  },
+  {
     "id": "amazon-us",
     "name": "Amazon US",
     "regions": ["NA"],
@@ -139,6 +205,16 @@
     "affiliate_param_name": "tag",
     "affiliate_tag": "",
     "disclosure_label": "Check price on Amazon DE"
+  },
+  {
+    "id": "amazon-fr",
+    "name": "Amazon FR",
+    "regions": ["EU"],
+    "domains": ["amazon.fr", "www.amazon.fr"],
+    "priority": 8,
+    "affiliate_param_name": "tag",
+    "affiliate_tag": "",
+    "disclosure_label": "Check price on Amazon FR"
   },
   {
     "id": "amazon-uk",

@@ -5,8 +5,8 @@ import {
   IsoDateSchema,
   MissingFieldMetaSchema,
   SourceKindSchema,
-} from "../missing/tri-state.js";
-import { CurrencyCodeSchema, SlugSchema } from "./brand.js";
+} from "../missing/tri-state";
+import { CurrencyCodeSchema, SlugSchema } from "./brand";
 
 export const HOLE_FACES = [2, 4] as const;
 export type HoleFaces = (typeof HOLE_FACES)[number];

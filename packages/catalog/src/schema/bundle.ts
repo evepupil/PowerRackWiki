@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { LocaleSchema } from "../i18n/locales.js";
-import { AttachmentSchema } from "./attachment.js";
-import { BrandSchema, SlugSchema } from "./brand.js";
-import { CompatibilityOverrideSchema, SourceRecordSchema } from "./compatibility.js";
-import { RackModelSchema, RackSeriesSchema, RackVariantSchema } from "./rack.js";
+import { LocaleSchema } from "../i18n/locales";
+import { AttachmentSchema } from "./attachment";
+import { BrandSchema, SlugSchema } from "./brand";
+import { CompatibilityOverrideSchema, SourceRecordSchema } from "./compatibility";
+import { RackModelSchema, RackSeriesSchema, RackVariantSchema } from "./rack";
 
 export const ModelPercentilesSchema = z.object({
   model_slug: SlugSchema,

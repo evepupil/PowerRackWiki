@@ -6,15 +6,15 @@ import {
   type CompatibilityLevel,
   type UnitSystem,
 } from "@powerrack/catalog";
-import type { RackDiffResult } from "../compatibility/diff.js";
-import type { CompatibilityResult } from "../compatibility/evaluate.js";
+import type { RackDiffResult } from "../compatibility/diff";
+import type { CompatibilityResult } from "../compatibility/evaluate";
 import type {
   ClearanceStatus,
   DualUnitMeasurement,
   SpaceEvaluationResult,
   SpaceRecommendationCode,
   SpaceSimulationInput,
-} from "../space/clearances.js";
+} from "../space/clearances";
 
 const LEVEL_LABELS: Record<CompatibilityLevel, string> = {
   L1_exact_fit: "L1 Exact Fit",

@@ -1,14 +1,14 @@
 import { z } from "zod";
-import { RegionSchema } from "../i18n/locales.js";
+import { RegionSchema } from "../i18n/locales";
 import {
   ConfidenceLevelSchema,
   HttpsUrlSchema,
   IsoDateSchema,
   MissingFieldMetaSchema,
   SourceKindSchema,
-} from "../missing/tri-state.js";
-import { CurrencyCodeSchema, SlugSchema } from "./brand.js";
-import { AvailabilityStatusSchema, Sha256HexSchema } from "./rack.js";
+} from "../missing/tri-state";
+import { CurrencyCodeSchema, SlugSchema } from "./brand";
+import { AvailabilityStatusSchema, Sha256HexSchema } from "./rack";
 
 export const ATTACHMENT_CATEGORIES = [
   "j_cup",

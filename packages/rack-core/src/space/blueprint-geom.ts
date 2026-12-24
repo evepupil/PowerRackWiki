@@ -4,7 +4,7 @@ import {
   type ClearanceStatus,
   type SpaceEvaluationResult,
   type SpaceSimulationInput,
-} from "./clearances.js";
+} from "./clearances";
 
 export interface Rect2D {
   readonly x: number;

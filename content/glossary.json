@@ -3,15 +3,15 @@
     "term_id": "upright-size",
     "term": "Upright Size (Tube Cross-Section)",
     "short_definition": "Outer width and depth of the four vertical steel posts.",
-    "engineering_detail": "North American true imperial 3x3 inch tubing measures 76.2x76.2mm, whereas metric 3x3 tubing measures 75.0x75.0mm. Eleiko Prestera uses 70.0x70.0mm.",
-    "example_metric": "76.2 x 76.2 mm vs 75.0 x 75.0 mm",
-    "example_imperial": "3\" x 3\" vs 2.95\" x 2.95\""
+    "engineering_detail": "North American true imperial 3×3 inch tubing measures 76.2×76.2mm (Rogue Monster/ML, Bells of Steel Manticore/Hydra, PRx PRO), whereas metric 3×3 tubing measures 75.0×75.0mm (REP PR-4000/5000, Titan X-3, Giant AXIS 3X, Strength Shop Riot MRR 75). ATX 800 uses 80×80mm and Eleiko Prestera uses 70×70mm.",
+    "example_metric": "76.2 × 76.2 mm vs 75.0 × 75.0 mm vs 80.0 × 80.0 mm",
+    "example_imperial": "3\" × 3\" vs 2.95\" × 2.95\" vs 3.15\" × 3.15\""
   },
   {
     "term_id": "steel-gauge",
     "term": "Steel Gauge",
     "short_definition": "US sheet steel wall thickness standard where lower numbers mean thicker steel.",
-    "engineering_detail": "Heavy-duty home and commercial racks standardize on 11-gauge steel (3.04mm wall thickness). Entry-level cages often use 12-gauge (2.66mm) or 14-gauge (1.90mm).",
+    "engineering_detail": "Heavy-duty home and commercial racks standardize on 11-gauge steel (3.04mm wall thickness). Mid-tier and budget cages often use 12-gauge (2.66mm) or 14-gauge (1.90mm). Always pair gauge with upright dimensions and weld quality when evaluating load rating.",
     "example_metric": "3.04 mm (11-gauge)",
     "example_imperial": "0.120 in (11-gauge)"
   },
@@ -19,7 +19,7 @@
     "term_id": "hole-spacing",
     "term": "Hole Spacing (Center-to-Center Pitch)",
     "short_definition": "Vertical distance between centers of adjacent attachment holes.",
-    "engineering_detail": "Imperial racks use 2-inch (50.8mm) spacing and metric racks use 50.0mm. Westside spacing halves the pitch through the bench zone (25.4mm or 25.0mm) for fine J-cup height adjustments.",
+    "engineering_detail": "Imperial racks use 2-inch (50.8mm) spacing and metric racks use 50.0mm. Westside spacing halves the pitch through the bench zone (25.4mm or 25.0mm) for fine J-cup height adjustments. Eleiko Prestera Stainless maintains 25.0mm full height.",
     "example_metric": "50.8 mm vs 50.0 mm",
     "example_imperial": "2\" standard / 1\" Westside"
   },
@@ -43,8 +43,72 @@
     "term_id": "ohp-clearance",
     "term": "Standing Overhead Press (OHP) Clearance",
     "short_definition": "Minimum ceiling height required to press a loaded Olympic barbell overhead while standing.",
-    "engineering_detail": "Calculated as 1.20 x lifter height plus plate radius (225mm / 8.85in for a standard 45lb/20kg bumper plate), compared against effective ceiling height after mat thickness and overhead beams.",
-    "example_metric": "1.20 x 1780 mm + 225 mm = 2361 mm",
-    "example_imperial": "1.20 x 70\" + 8.85\" = 92.85\""
+    "engineering_detail": "Calculated as 1.20 × lifter height plus plate radius (225mm / 8.85in for a standard 45lb/20kg bumper plate), compared against effective ceiling height after mat thickness and overhead beams.",
+    "example_metric": "1.20 × 1780 mm + 225 mm = 2361 mm",
+    "example_imperial": "1.20 × 70\" + 8.85\" = 92.85\""
+  },
+  {
+    "term_id": "hole-spacing-drift",
+    "term": "Multi-Hole Spacing Drift",
+    "short_definition": "Cumulative center-to-center mismatch when mixing imperial 2\" (50.8mm) and metric 50.0mm multi-pin attachments.",
+    "engineering_detail": "Each hole interval adds 0.8mm of offset. A single-pin J-cup ignores drift, but a 2-pin spotter arm or lever arm spanning 4 intervals accumulates 4 × 0.8mm = 3.2mm (203.2mm vs 200.0mm), jamming the secondary pin.",
+    "example_metric": "203.2 mm vs 200.0 mm (Δ 3.2 mm)",
+    "example_imperial": "8.00\" vs 7.87\" (Δ 0.13\")"
+  },
+  {
+    "term_id": "keyhole-slots",
+    "term": "Side Keyhole Slots",
+    "short_definition": "Tear-drop or keyhole cutouts on the side faces of 1\" upright series designed for quick-mount pins.",
+    "engineering_detail": "Featured on Rogue Monster 2.0, Bells of Steel Manticore, and Titan TITAN Series uprights. Side keyholes accept dedicated 5/8\"-to-keyhole attachments, band pegs, and quick-change accessories without full 1\" wrap hardware.",
+    "example_metric": "15.875 mm slot paired with 25.4 mm front hole",
+    "example_imperial": "5/8\" keyhole slot on 1\" rack"
+  },
+  {
+    "term_id": "flat-foot-gusset",
+    "term": "Flat-Foot Triangle Gusset",
+    "short_definition": "Welded steel reinforcement triangle tying the vertical upright to the horizontal base foot on no-bolt racks.",
+    "engineering_detail": "Racks like Rogue RML-390F and Titan X-3 Flat Foot eliminate floor anchors using bottom gussets that block roughly the lowest 3 upright holes—restricting low band anchors, rollers, and deep rear bench-leg positioning.",
+    "example_metric": "Blocks ~3 bottom holes (150–200 mm zone)",
+    "example_imperial": "Blocks ~3 bottom holes (6\"–8\" zone)"
+  },
+  {
+    "term_id": "olympic-barbell-length",
+    "term": "86.6\" Standard Men's Olympic Barbell",
+    "short_definition": "Actual total length of a standard 7-foot men's Olympic barbell including both loading sleeves.",
+    "engineering_detail": "Often miscalculated as 84\", an IPF/IWF standard bar measures 2200mm (86.61\"). In a 10ft (3048mm) single-car garage bay, centering the bar leaves only 424mm (16.7\") per side for loading plates and wall clearance.",
+    "example_metric": "2200 mm total / 424 mm per side in 3048 mm bay",
+    "example_imperial": "86.6\" total / 16.7\" per side in 120\" bay"
+  },
+  {
+    "term_id": "sleeve-clearance",
+    "term": "Inner Collar Hand Clearance (Sleeve Clearance)",
+    "short_definition": "Gap between the barbell's inner sleeve collar and the outer face of the J-cups when racked.",
+    "engineering_detail": "A standard bar provides ~1310mm (51.57\") between collars. Subtracting a rack's outer width (e.g., 1244.6mm / 49\" on Rogue 3×3) leaves ~32.7mm per side. Narrower clearance increases the risk of pinching fingers during re-racking.",
+    "example_metric": "(1310 mm − 1244.6 mm) / 2 = 32.7 mm per side",
+    "example_imperial": "(51.6\" − 49.0\") / 2 = 1.3\" per side"
+  },
+  {
+    "term_id": "inverted-pullup-bar",
+    "term": "Inverted Multi-Grip Pull-Up Bar",
+    "short_definition": "Flipping a stepped or arched pull-up crossmember upside down to regain overhead headroom.",
+    "engineering_detail": "Under tight 8-foot (2438mm) ceilings, inverting a high-mount bar lowers the grip axis by roughly 150mm (6\"), often converting a collision warning into safe head clearance during chin-ups without swapping shorter uprights.",
+    "example_metric": "Saves ~150 mm static headroom",
+    "example_imperial": "Saves ~6\" static headroom"
+  },
+  {
+    "term_id": "inside-width-span",
+    "term": "Inside Width Span (Crossmember Length)",
+    "short_definition": "Clear horizontal distance between the inner faces of the left and right uprights.",
+    "engineering_detail": "Unlike J-cups, crossmembers, pull-up bars, and front-to-back safety straps depend on exact span: Rogue 3×3 uses 1092.2mm (43\"), ATX 800 uses 1070mm, Eleiko Prestera uses 1072mm, Strength Shop Riot 75 uses 1075mm, Titan/PRx/Giant use 1066.8mm (42\"), and REP PR-4000/5000 uses 1041.4mm (41\").",
+    "example_metric": "1041.4 mm (REP) vs 1092.2 mm (Rogue)",
+    "example_imperial": "41\" (REP) vs 43\" (Rogue)"
+  },
+  {
+    "term_id": "safety-critical-attachment",
+    "term": "Safety-Critical Load-Bearing Attachment",
+    "short_definition": "Rack component directly responsible for arresting dropped barbells or supporting total body plus load weight.",
+    "engineering_detail": "Covers J-cups, safety spotter arms, safety straps/pin-pipes, and jammer/lever arms. Always prioritize manufacturer-rated fits over shimmed or sleeved adapters when lifting near maximal loads.",
+    "example_metric": "Verify rated capacity (e.g., 450–1000+ kg pair)",
+    "example_imperial": "Verify rated capacity (e.g., 1,000–2,200+ lb pair)"
   }
 ]

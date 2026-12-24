@@ -11,7 +11,7 @@ import {
   listBarbellPresets,
   listPlatePresets,
   listRoomPresets,
-} from "./index.js";
+} from "./index";
 
 describe("space presets and standard dimensions", () => {
   it("provides 4 room presets, 3 barbell presets, and 3 plate diameter presets", () => {

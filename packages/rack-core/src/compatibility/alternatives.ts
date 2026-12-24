@@ -8,7 +8,7 @@ import {
   type RackVariant,
   type Region,
 } from "@powerrack/catalog";
-import { compareCompatibilityLevels, evaluateCompatibility, type CompatibilityResult } from "./evaluate.js";
+import { compareCompatibilityLevels, evaluateCompatibility, type CompatibilityResult } from "./evaluate";
 
 export type AlternativeMatchReason =
   | "exact_tube_match"

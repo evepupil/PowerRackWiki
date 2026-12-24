@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { IntlMessageFormat } from "intl-messageformat";
-import { DEFAULT_LOCALE, LOCALES, type Locale } from "./locales.js";
+import { DEFAULT_LOCALE, LOCALES, type Locale } from "./locales";
 
 export type MessageValues = Record<string, string | number | boolean | Date | null | undefined>;
 export type MessageDictionary = Record<string, string>;

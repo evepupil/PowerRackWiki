@@ -8,7 +8,7 @@ import {
   type Region,
   type UnitSystem,
 } from "@powerrack/catalog";
-import { createSpaceSimulationInput, type SpaceSimulationInput } from "../space/clearances.js";
+import { createSpaceSimulationInput, type SpaceSimulationInput } from "../space/clearances";
 import {
   BENCH_POSITIONS,
   PULLUP_MOUNT_MODES,
@@ -16,7 +16,7 @@ import {
   type BenchPosition,
   type PullupMountMode,
   type RoomPresetId,
-} from "../space/presets.js";
+} from "../space/presets";
 
 export type CompatibilityToolMode = "discover" | "diff";
 

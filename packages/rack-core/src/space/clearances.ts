@@ -7,7 +7,7 @@ import {
   type BenchPosition,
   type PullupMountMode,
   type RoomPresetId,
-} from "./presets.js";
+} from "./presets";
 
 export type ClearanceStatus = "safe" | "warn" | "danger";
 

@@ -1,6 +1,6 @@
-import type { ModelPercentiles } from "../schema/bundle.js";
-import type { RackModel, RackVariant } from "../schema/rack.js";
-import { roundTo } from "../units/convert.js";
+import type { ModelPercentiles } from "../schema/bundle";
+import type { RackModel, RackVariant } from "../schema/rack";
+import { roundTo } from "../units/convert";
 
 /**
  * 计算某个数值在样本集中的百分位（0–100，越高代表数值越大）。

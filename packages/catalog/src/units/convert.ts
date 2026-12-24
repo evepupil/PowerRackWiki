@@ -1,4 +1,4 @@
-import type { UnitSystem } from "../i18n/locales.js";
+import type { UnitSystem } from "../i18n/locales";
 
 export const MM_PER_INCH = 25.4;
 export const INCHES_PER_FOOT = 12;

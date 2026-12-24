@@ -14,7 +14,7 @@ import {
   formatCompatibilityMarkdown,
   formatSpaceMarkdown,
   getRegionalRetailers,
-} from "./index.js";
+} from "./index";
 
 const SAMPLE_RETAILERS: RetailerEntry[] = [
   {

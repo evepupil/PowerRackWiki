@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { RegionSchema, UnitSystemSchema } from "../i18n/locales.js";
-import { HttpsUrlSchema, IsoDateSchema } from "../missing/tri-state.js";
+import { RegionSchema, UnitSystemSchema } from "../i18n/locales";
+import { HttpsUrlSchema, IsoDateSchema } from "../missing/tri-state";
 
 export const SlugSchema = z
   .string()

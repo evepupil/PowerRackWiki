@@ -11,7 +11,7 @@ import {
   type RackSeries,
   type UnitSystem,
 } from "@powerrack/catalog";
-import { evaluateCompatibility, type CompatibilityResult } from "./evaluate.js";
+import { evaluateCompatibility, type CompatibilityResult } from "./evaluate";
 
 export interface CustomRackSpecInput {
   readonly label: string;

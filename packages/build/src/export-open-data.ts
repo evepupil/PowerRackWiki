@@ -108,7 +108,7 @@ export function buildLlmsTxt(bundle: CatalogCoreBundle, siteContent: SiteContent
     "",
     "## Core Engineering Facts & Millimeter Tolerance Reference",
     "",
-    "- **True Imperial 3x3 vs Metric 3x3**: True US imperial uprights (Rogue Monster / Monster Lite, BoS Manticore) measure **76.2 x 76.2 mm**; metric uprights marketed as 3x3 (REP PR-4000/PR-5000, Titan X-3/Titan Series, Strength Shop Riot, BoS Hydra) measure **75.0 x 75.0 mm**. This 1.2 mm gap makes wrap-around bracket compatibility one-way.",
+    "- **True Imperial 3x3 vs Metric 3x3**: True US imperial uprights (Rogue Monster / Monster Lite, BoS Manticore / Hydra) measure **76.2 x 76.2 mm**; metric uprights marketed as 3x3 (REP PR-4000/PR-5000, Titan X-3/Titan Series, Strength Shop Riot, Giant 3X) measure **75.0 x 75.0 mm**. This 1.2 mm gap makes wrap-around bracket compatibility one-way.",
     '- **Hole Diameter Standards**: `1"` = **25.4 mm**, `5/8"` = **15.875 mm**, `11/16"` = **17.4625 mm** (Titan X-3 / T-3), German ATX = **21.0 mm**, Swedish Eleiko Prestera = **16.0 mm** (on 70 x 70 mm tubing).',
     '- **Multi-Pin Hole Spacing Drift**: Imperial `2"` centers = **50.8 mm** vs metric **50.0 mm** (0.8 mm drift per hole). Across a 4-hole span (200 mm vs 203.2 mm), cumulative drift reaches **3.2 mm**, causing 2-pin spotter arms to bind.',
     "- **Compatibility Levels**: `L1_exact_fit` (exact match), `L2_minor_play` (usable with optional UHMW shim, formula `round((delta_w - 0.3) / 2, 2)` mm per side), `L3_adapter_required` (pin bushing sleeve or keyhole slot required), `L4_incompatible` (physical interference or binding).",
