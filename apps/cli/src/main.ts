@@ -20,8 +20,8 @@ Commands:
   source-age [--days <n>] [--db <path>]             List specs/prices older than freshness threshold
   backup [--db <path>] [--out <path>]               Create verified online SQLite backup
   translate [--dir <path>] [--strict]               Audit 6-language i18n dictionaries for gaps or forbidden terms
-  export                                            (M2/M5 hook) Export static bundles & compressed images
-  deploy                                            (M5 hook) Verify build output and deploy to Cloudflare Workers
+  export [--seed] [--db <path>]                     Export static bundles, WebP images, open data & 6-locale sitemap
+  deploy [--dry-run] [--skip-build] [--preview]     Run export -> next build -> verify-out -> wrangler deploy
 `);
 }
 
@@ -57,10 +57,10 @@ async function main(): Promise<void> {
       await runTranslateCommand(parsed);
       return;
     case "export":
-      runExportCommand();
+      await runExportCommand(parsed);
       return;
     case "deploy":
-      runDeployCommand();
+      await runDeployCommand(parsed);
       return;
     default:
       console.error(`Unknown command: ${command}`);

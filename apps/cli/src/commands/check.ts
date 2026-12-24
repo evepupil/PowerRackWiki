@@ -3,6 +3,7 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import {
   BrandsSourcesConfigSchema,
+  CompatibilityOverrideSchema,
   CuratedVsConfigSchema,
   GlossaryConfigSchema,
   GuidesConfigSchema,
@@ -11,6 +12,7 @@ import {
   RetailersConfigSchema,
   SiteConfigSchema,
   auditAllLocales,
+  type CompatibilityOverride,
   type InboxCatalogSubmission,
   type Locale,
   type MessageDictionary,
@@ -209,7 +211,7 @@ export async function loadCatalogSubmissions(options: {
     } else if (info.isDirectory()) {
       const entries = await readdir(resolved, { withFileTypes: true });
       for (const entry of entries) {
-        if (entry.isFile() && entry.name.endsWith(".json")) {
+        if (entry.isFile() && entry.name.endsWith(".json") && entry.name !== "draft-catalog.json") {
           candidateFiles.push({ filePath: join(resolved, entry.name), requireEvidence: false });
         } else if (entry.isDirectory()) {
           const subFile = join(resolved, entry.name, "submission.json");
@@ -301,6 +303,76 @@ export async function loadCatalogSubmissions(options: {
   return results;
 }
 
+export interface CrossBrandOverridesResult {
+  readonly filePath: string;
+  readonly overrides: readonly CompatibilityOverride[];
+  readonly errors: readonly string[];
+}
+
+export async function loadCrossBrandOverrides(
+  inboxDir: string,
+  submissions: readonly InboxCatalogSubmission[],
+): Promise<CrossBrandOverridesResult | null> {
+  const filePath = join(inboxDir, "cross-brand-overrides", "overrides.json");
+  if (!existsSync(filePath)) {
+    return null;
+  }
+
+  const errors: string[] = [];
+  const evidenceDir = join(dirname(filePath), "evidence");
+  if (!existsSync(evidenceDir)) {
+    errors.push(`Missing required evidence/ directory alongside ${filePath}`);
+  } else {
+    const entries = await readdir(evidenceDir);
+    if (entries.length === 0) {
+      errors.push(`evidence/ directory is empty for ${filePath}`);
+    }
+  }
+
+  const raw = await readFile(filePath, "utf8");
+  const parsedJson = JSON.parse(raw) as unknown;
+  if (!Array.isArray(parsedJson)) {
+    errors.push(`${filePath}: expected a JSON array of CompatibilityOverride objects`);
+    return { filePath, overrides: [], errors };
+  }
+
+  const overrides: CompatibilityOverride[] = [];
+  for (let i = 0; i < parsedJson.length; i += 1) {
+    const itemResult = CompatibilityOverrideSchema.safeParse(parsedJson[i]);
+    if (!itemResult.success) {
+      for (const issue of itemResult.error.issues) {
+        errors.push(`[${String(i)}].${issue.path.join(".")}: ${issue.message}`);
+      }
+    } else {
+      overrides.push(itemResult.data);
+    }
+  }
+
+  const seriesIds = new Set(submissions.flatMap((s) => s.rack_series.map((item) => item.id)));
+  const modelSlugs = new Set(submissions.flatMap((s) => s.rack_models.map((item) => item.slug)));
+  const attachmentSlugs = new Set(submissions.flatMap((s) => s.attachments.map((item) => item.slug)));
+
+  for (const override of overrides) {
+    if (!seriesIds.has(override.rack_series_id)) {
+      errors.push(
+        `cross-brand override "${override.id}" references unknown rack_series_id "${override.rack_series_id}"`,
+      );
+    }
+    if (override.rack_model_slug !== null && !modelSlugs.has(override.rack_model_slug)) {
+      errors.push(
+        `cross-brand override "${override.id}" references unknown rack_model_slug "${override.rack_model_slug}"`,
+      );
+    }
+    if (!attachmentSlugs.has(override.attachment_slug)) {
+      errors.push(
+        `cross-brand override "${override.id}" references unknown attachment_slug "${override.attachment_slug}"`,
+      );
+    }
+  }
+
+  return { filePath, overrides, errors };
+}
+
 export async function runCheckCommand(args: ParsedCliArgs): Promise<void> {
   const inputPath = getStringFlag(args, "input");
   const useSeed = getBooleanFlag(args, "seed");
@@ -338,6 +410,26 @@ export async function runCheckCommand(args: ParsedCliArgs): Promise<void> {
       console.log(
         `[check] OK: ${result.label} (${String(s.brands.length)} brands, ${String(s.rack_series.length)} series, ${String(s.rack_models.length)} models, ${String(s.rack_variants.length)} variants, ${String(s.attachments.length)} attachments, ${String(s.compatibility_overrides.length)} overrides, ${String(s.sources.length)} sources)`,
       );
+    }
+  }
+
+  if (inputPath === undefined && !useSeed) {
+    const crossOverrides = await loadCrossBrandOverrides(
+      DEFAULT_INBOX_DIR,
+      results.map((item) => item.submission),
+    );
+    if (crossOverrides !== null) {
+      if (crossOverrides.errors.length > 0) {
+        hasError = true;
+        console.error(`[check] FAIL: ${crossOverrides.filePath}`);
+        for (const err of crossOverrides.errors) {
+          console.error(`  - ${err}`);
+        }
+      } else {
+        console.log(
+          `[check] OK: ${crossOverrides.filePath} (${String(crossOverrides.overrides.length)} cross-brand overrides)`,
+        );
+      }
     }
   }
 

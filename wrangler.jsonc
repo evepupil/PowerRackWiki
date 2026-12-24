@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "powerrack-wiki",
+  "compatibility_date": "2026-09-30",
+  // Cloudflare Workers Static Assets hosting for Next.js static export
+  "assets": {
+    "directory": "./apps/site/out",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+  },
+  "workers_dev": true,
+  "preview_urls": true,
+}
