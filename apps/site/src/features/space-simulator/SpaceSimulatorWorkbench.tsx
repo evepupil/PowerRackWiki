@@ -362,17 +362,15 @@ export function SpaceSimulatorWorkbench({ locale }: SpaceSimulatorWorkbenchProps
         </div>
       ) : null}
 
-      {/* Header card (Clean pure engineering workspace: zero ads / zero affiliate buttons) */}
-      <div className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="font-heading text-2xl leading-8 font-bold tracking-tight text-foreground sm:text-[28px] sm:leading-[34px]">
-              {translator.t("space.title")}
-            </h1>
-            <p className="mt-1 text-sm leading-5 text-muted-foreground">{copy.subtitle}</p>
-          </div>
-          {renderSpaceStatusBadge(evaluation.overallStatus, copy.statusLabels[evaluation.overallStatus])}
+      {/* Clean airy page header (GolfSimWiki benchmark: zero ads / zero affiliate links) */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="font-heading text-2xl leading-8 font-bold tracking-tight text-foreground sm:text-[28px] sm:leading-[34px]">
+            {translator.t("space.title")}
+          </h1>
+          <p className="mt-1 text-sm leading-5 text-muted-foreground">{copy.subtitle}</p>
         </div>
+        {renderSpaceStatusBadge(evaluation.overallStatus, copy.statusLabels[evaluation.overallStatus])}
       </div>
 
       {/* <1024px Mobile/Tablet Compact Room Summary Bar & Controls Expander */}
@@ -417,33 +415,89 @@ export function SpaceSimulatorWorkbench({ locale }: SpaceSimulatorWorkbenchProps
           />
         </aside>
 
-        {/* Right workspace column (on mobile renders first: 5-point Scoreboard -> 2D Blueprints -> Optional expanded Controls -> Bottom Action Bar) */}
-        <div className="flex min-w-0 flex-col gap-5">
-          {/* 5-Point Clearance Scoreboard with One-Click Fixes */}
-          <ClearanceScoreboard
-            copy={copy}
-            simulation={simulation}
-            evaluation={evaluation}
-            unitSystem={units.unitSystem}
-            onApplyQuickFix={handleUpdateSimulation}
-          />
+        {/* Right workspace column: Unified Blueprint + Compact Pill Strip + Room Fixes card */}
+        <div className="flex min-w-0 flex-col gap-4">
+          <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:p-5">
+            {/* Compact Blueprint Header + Integrated Actions (cast-iron red reserved ONLY for Export Blueprint PNG) */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <h2 className="font-heading text-base font-bold tracking-tight text-foreground">
+                  {copy.blueprintCardTitle}
+                </h2>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {`(${roomCompactSummary} · ${copy.effectiveCeilingLabel} ${units.isMetric ? `${String(roundTo(evaluation.effectiveCeiling.mm / 10, 1))} cm` : `${String(evaluation.effectiveCeiling.inches)}"`})`}
+                </span>
+              </div>
 
-          {/* Dual 2D SVG Engineering Blueprints (side-by-side on xl/md, stacked on mobile) */}
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-            <GarageTopViewSvg
-              geometry={geometry}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void copyText(getCurrentShareUrl(), "link")}
+                >
+                  {copiedState === "link" ? (
+                    <CheckIcon className="size-3.5 text-status-l1-fg" aria-hidden="true" />
+                  ) : (
+                    <CopyIcon className="size-3.5" aria-hidden="true" />
+                  )}
+                  <span>{copiedState === "link" ? copy.copiedFeedback : copy.copyShareLink}</span>
+                </Button>
+
+                <Button type="button" variant="outline" size="sm" onClick={handleCopyMarkdown}>
+                  {copiedState === "markdown" ? (
+                    <CheckIcon className="size-3.5 text-status-l1-fg" aria-hidden="true" />
+                  ) : (
+                    <FileCode2Icon className="size-3.5" aria-hidden="true" />
+                  )}
+                  <span>{copiedState === "markdown" ? copy.copiedFeedback : copy.copyRedditMd}</span>
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="brand"
+                  size="sm"
+                  loading={exportingPng}
+                  onClick={() => void handleExportPng()}
+                >
+                  {!exportingPng ? <DownloadIcon className="size-3.5" aria-hidden="true" /> : null}
+                  <span>{exportingPng ? copy.exportingPng : copy.exportPng}</span>
+                </Button>
+              </div>
+            </div>
+
+            {exportError ? (
+              <div role="alert" className="text-xs font-medium text-status-l4-fg">
+                {copy.exportFailed}
+              </div>
+            ) : null}
+
+            {/* Enlarged Dual-View 2D SVG Engineering Blueprints (Top View + Side Elevation side-by-side) */}
+            <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
+              <GarageTopViewSvg
+                geometry={geometry}
+                simulation={simulation}
+                unitSystem={units.unitSystem}
+                locale={locale}
+                rackLabel={rackLabel}
+              />
+              <GarageSideViewSvg
+                geometry={geometry}
+                simulation={simulation}
+                unitSystem={units.unitSystem}
+                locale={locale}
+              />
+            </div>
+
+            {/* Compact 5-Check Status Pill Strip + Room Fixes & Options Horizontal List */}
+            <ClearanceScoreboard
+              copy={copy}
               simulation={simulation}
+              evaluation={evaluation}
               unitSystem={units.unitSystem}
-              locale={locale}
-              rackLabel={rackLabel}
+              onApplyQuickFix={handleUpdateSimulation}
             />
-            <GarageSideViewSvg
-              geometry={geometry}
-              simulation={simulation}
-              unitSystem={units.unitSystem}
-              locale={locale}
-            />
-          </div>
+          </section>
 
           {/* Mobile/Tablet expandable controls panel (collapsed by default on <1024px) */}
           {mobileControlsExpanded ? (
@@ -460,40 +514,6 @@ export function SpaceSimulatorWorkbench({ locale }: SpaceSimulatorWorkbenchProps
               />
             </div>
           ) : null}
-
-          {/* Bottom Export & Share Action Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <Button type="button" variant="brand" loading={exportingPng} onClick={() => void handleExportPng()}>
-                {!exportingPng ? <DownloadIcon className="size-4" aria-hidden="true" /> : null}
-                <span>{exportingPng ? copy.exportingPng : copy.exportPng}</span>
-              </Button>
-
-              <Button type="button" variant="outline" onClick={() => void copyText(getCurrentShareUrl(), "link")}>
-                {copiedState === "link" ? (
-                  <CheckIcon className="size-4 text-status-l1-fg" aria-hidden="true" />
-                ) : (
-                  <CopyIcon className="size-4" aria-hidden="true" />
-                )}
-                <span>{copiedState === "link" ? copy.copiedFeedback : copy.copyShareLink}</span>
-              </Button>
-
-              <Button type="button" variant="outline" onClick={handleCopyMarkdown}>
-                {copiedState === "markdown" ? (
-                  <CheckIcon className="size-4 text-status-l1-fg" aria-hidden="true" />
-                ) : (
-                  <FileCode2Icon className="size-4" aria-hidden="true" />
-                )}
-                <span>{copiedState === "markdown" ? copy.copiedFeedback : copy.copyRedditMd}</span>
-              </Button>
-            </div>
-
-            {exportError ? (
-              <span role="alert" className="text-xs font-medium text-status-l4-fg">
-                {copy.exportFailed}
-              </span>
-            ) : null}
-          </div>
         </div>
       </div>
     </div>

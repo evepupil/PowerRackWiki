@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { XIcon } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import type { Brand, Locale, RackModel, RackSeries, RackVariant } from "@powerrack/catalog";
 
-import { Badge, Card, CardContent, CardHeader, CardTitle, cn } from "@/components/ui";
+import { Card, CardContent, CardHeader, CardTitle, cn } from "@/components/ui";
 import { formatMsrpRange } from "@/lib/format";
 import { getTranslator } from "@/lib/i18n";
 import { useUnits } from "@/lib/unit-context";
 
 import { getCatalogCopy } from "./catalog-copy";
+import { ProductTile, resolveProductImage } from "./ProductTile";
 
 export interface ComparableRackColumn {
   readonly model: RackModel;
@@ -213,15 +215,15 @@ export function CompareTable({ locale, items, onRemove }: CompareTableProps) {
   }
 
   return (
-    <Card className="overflow-hidden py-0">
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-border bg-secondary/35 px-4 py-3 sm:px-5">
-        <CardTitle className="text-base leading-6 font-semibold">{copy.compare.specColumn}</CardTitle>
+    <Card className="overflow-hidden rounded-2xl border-border py-0 shadow-none">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3.5 sm:px-6">
+        <CardTitle className="font-heading text-base leading-6 font-semibold">{copy.compare.specColumn}</CardTitle>
         <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground select-none">
           <input
             type="checkbox"
             checked={diffOnly}
             onChange={(e) => setDiffOnly(e.target.checked)}
-            className="size-4 accent-brand"
+            className="size-4 accent-foreground"
           />
           <span>{copy.compare.differencesOnly}</span>
         </label>
@@ -232,14 +234,38 @@ export function CompareTable({ locale, items, onRemove }: CompareTableProps) {
           <table className="w-full min-w-[540px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-border bg-card">
-                <th className="sticky left-0 z-20 w-[140px] border-r border-border bg-card px-3.5 py-3 text-xs font-semibold text-muted-foreground sm:w-[190px] sm:px-5">
+                <th className="sticky left-0 z-20 w-[132px] border-r border-border bg-card px-3.5 py-4 align-bottom text-xs font-semibold text-muted-foreground sm:w-[190px] sm:px-6">
                   {copy.compare.specColumn}
                 </th>
                 {items.map((item) => (
-                  <th key={item.model.slug} className="min-w-[165px] px-4 py-3 align-top">
-                    <div className="flex items-start justify-between gap-2">
+                  <th key={item.model.slug} className="min-w-[175px] px-4 py-4 align-top">
+                    <div className="space-y-2.5">
+                      <div className="relative">
+                        <Link href={translator.path(`/racks/${item.model.slug}/`)} className="block">
+                          <ProductTile
+                            image={resolveProductImage(item.model)}
+                            useThumb
+                            fit="contain"
+                            alt={`${item.brand.name} ${item.model.name}`}
+                            fallbackKind="rack"
+                            fallbackStructureType={item.model.structure_type}
+                            className="h-40 w-full rounded-xl ring-1 ring-border/70"
+                          />
+                        </Link>
+                        {onRemove !== undefined ? (
+                          <button
+                            type="button"
+                            aria-label={`${copy.compare.remove} ${item.model.name}`}
+                            onClick={() => onRemove(item.model.slug)}
+                            className="absolute top-2 right-2 grid size-6 place-items-center rounded-full border border-border bg-card text-muted-foreground shadow-xs transition-colors hover:border-foreground hover:text-foreground"
+                          >
+                            <XIcon className="size-3.5" aria-hidden="true" />
+                          </button>
+                        ) : null}
+                      </div>
+
                       <div className="min-w-0">
-                        <p className="text-[11px] font-medium text-muted-foreground">{item.brand.name}</p>
+                        <p className="truncate text-xs font-normal text-muted-foreground">{item.brand.name}</p>
                         <Link
                           href={translator.path(`/racks/${item.model.slug}/`)}
                           className="line-clamp-2 text-sm leading-5 font-semibold text-foreground hover:underline"
@@ -247,15 +273,6 @@ export function CompareTable({ locale, items, onRemove }: CompareTableProps) {
                           {item.model.name}
                         </Link>
                       </div>
-                      {onRemove !== undefined ? (
-                        <button
-                          type="button"
-                          onClick={() => onRemove(item.model.slug)}
-                          className="shrink-0 rounded border border-border px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground hover:border-foreground hover:text-foreground"
-                        >
-                          {copy.compare.remove}
-                        </button>
-                      ) : null}
                     </div>
                   </th>
                 ))}
@@ -268,21 +285,21 @@ export function CompareTable({ locale, items, onRemove }: CompareTableProps) {
                 return (
                   <tr
                     key={row.key}
-                    className={cn("transition-colors hover:bg-secondary/35", hasDiff && "bg-dimension-bg/40")}
+                    className={cn("transition-colors hover:bg-secondary/35", hasDiff && "bg-secondary/20")}
                   >
                     <th
                       scope="row"
                       className={cn(
-                        "sticky left-0 z-10 border-r border-border bg-card px-3.5 py-3 text-xs font-medium text-muted-foreground sm:px-5 sm:text-sm",
+                        "sticky left-0 z-10 border-r border-border bg-card px-3.5 py-3 text-xs font-medium text-muted-foreground sm:px-6 sm:text-sm",
                         hasDiff && "text-foreground",
                       )}
                     >
                       <span className="inline-flex items-center gap-1.5">
                         <span>{row.label}</span>
                         {hasDiff ? (
-                          <Badge variant="dimension" className="px-1.5 py-0 text-[10px]">
+                          <span className="rounded-full bg-foreground px-1.5 py-0.5 text-[9px] leading-none font-bold text-background">
                             Δ
-                          </Badge>
+                          </span>
                         ) : null}
                       </span>
                     </th>

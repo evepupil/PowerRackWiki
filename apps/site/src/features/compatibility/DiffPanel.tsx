@@ -279,7 +279,7 @@ export function DiffPanel({
                       enabled: !rightCustom.enabled,
                     })
                   }
-                  className="text-xs font-semibold text-brand underline-offset-4 hover:underline"
+                  className="text-xs font-semibold text-foreground underline decoration-muted-foreground/60 underline-offset-4 hover:decoration-foreground"
                 >
                   {rightCustom.enabled ? copy.catalogPresetToggle : copy.customSpecToggle}
                 </button>

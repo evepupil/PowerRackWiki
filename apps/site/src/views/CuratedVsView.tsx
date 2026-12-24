@@ -7,8 +7,9 @@ import {
   CompareTable,
   getCatalogCopy,
   getCompatBadgeVariant,
-  RackVisualPlaceholder,
+  ProductTile,
   RegionBuyCard,
+  resolveProductImage,
 } from "@/components/catalog";
 import {
   Badge,
@@ -28,6 +29,7 @@ import {
 import {
   getAllAttachments,
   getAllCompatibilityOverrides,
+  getAllModels,
   getAttachmentBySlug,
   getBrandBySlug,
   getCuratedVsEntries,
@@ -72,6 +74,8 @@ export function CuratedVsView({ locale, entry }: CuratedVsViewProps) {
   const otherMatchups = getCuratedVsEntries()
     .filter((item) => item.pair_slug !== entry.pair_slug)
     .slice(0, 6);
+  const modelMap = new Map(getAllModels().map((m) => [m.slug, m]));
+  const attachmentMap = new Map(getAllAttachments().map((a) => [a.slug, a]));
 
   if (entry.entity_type === "attachment") {
     const leftAtt = getAttachmentBySlug(entry.left_slug);
@@ -138,45 +142,60 @@ export function CuratedVsView({ locale, entry }: CuratedVsViewProps) {
         <div>
           <WikiBreadcrumbs locale={locale} items={breadcrumbs} />
           <header className="space-y-2">
-            <h1 className="text-[28px] leading-[34px] font-bold tracking-tight text-foreground">{entry.title}</h1>
-            <p className="max-w-3xl text-base leading-[26px] text-muted-foreground">{entry.highlight_reason}</p>
+            <h1 className="font-heading text-[26px] leading-[32px] font-bold tracking-tight text-foreground sm:text-[28px] sm:leading-[34px]">
+              {entry.title}
+            </h1>
+            <p className="max-w-3xl text-base leading-6 text-muted-foreground">{entry.highlight_reason}</p>
           </header>
         </div>
 
-        <Card className="overflow-hidden py-0">
+        <Card className="overflow-hidden rounded-2xl border-border py-0 shadow-none">
           <CardContent className="p-0">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="sticky left-0 z-10 bg-card pl-4 sm:pl-5">{copy.compare.specColumn}</TableHead>
-                  <TableHead>
-                    <Link
-                      href={translator.path(`/attachments/${leftAtt.slug}/`)}
-                      className="font-semibold hover:underline"
-                    >
-                      {leftBrand.name} {leftAtt.name}
-                    </Link>
+                  <TableHead className="sticky left-0 z-10 w-[160px] border-r border-border bg-card pl-4 align-bottom sm:pl-6">
+                    {copy.compare.specColumn}
                   </TableHead>
-                  <TableHead className="pr-4 sm:pr-5">
-                    <Link
-                      href={translator.path(`/attachments/${rightAtt.slug}/`)}
-                      className="font-semibold hover:underline"
-                    >
-                      {rightBrand.name} {rightAtt.name}
-                    </Link>
-                  </TableHead>
+                  {[
+                    { att: leftAtt, brand: leftBrand },
+                    { att: rightAtt, brand: rightBrand },
+                  ].map(({ att, brand }) => (
+                    <TableHead key={att.slug} className="min-w-[180px] px-4 py-4 align-top">
+                      <div className="space-y-2">
+                        <Link href={translator.path(`/attachments/${att.slug}/`)} className="block">
+                          <ProductTile
+                            image={resolveProductImage(att)}
+                            useThumb
+                            fit="contain"
+                            alt={`${brand.name} ${att.name}`}
+                            fallbackKind="attachment"
+                            fallbackAttachmentCategory={att.category}
+                            className="h-28 w-full rounded-xl ring-1 ring-border/70"
+                          />
+                        </Link>
+                        <div>
+                          <p className="text-xs font-normal text-muted-foreground">{brand.name}</p>
+                          <Link
+                            href={translator.path(`/attachments/${att.slug}/`)}
+                            className="line-clamp-2 text-sm font-semibold text-foreground hover:underline"
+                          >
+                            {att.name}
+                          </Link>
+                        </div>
+                      </div>
+                    </TableHead>
+                  ))}
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {attRows.map((row) => (
                   <TableRow key={row.label}>
-                    <TableCell className="sticky left-0 z-10 bg-card pl-4 text-muted-foreground sm:pl-5">
+                    <TableCell className="sticky left-0 z-10 border-r border-border bg-card pl-4 text-muted-foreground sm:pl-6">
                       {row.label}
                     </TableCell>
-                    <TableCell className="font-mono text-xs tabular-nums sm:text-sm">{row.left}</TableCell>
-                    <TableCell className="pr-4 font-mono text-xs tabular-nums sm:pr-5 sm:text-sm">
-                      {row.right}
-                    </TableCell>
+                    <TableCell className="px-4 font-mono text-xs tabular-nums sm:text-sm">{row.left}</TableCell>
+                    <TableCell className="px-4 font-mono text-xs tabular-nums sm:text-sm">{row.right}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -259,47 +278,46 @@ export function CuratedVsView({ locale, entry }: CuratedVsViewProps) {
       <div>
         <WikiBreadcrumbs locale={locale} items={breadcrumbs} />
         <header className="space-y-2">
-          <h1 className="text-[28px] leading-[34px] font-bold tracking-tight text-foreground">{entry.title}</h1>
-          <p className="max-w-3xl text-base leading-[26px] text-muted-foreground">{entry.highlight_reason}</p>
+          <h1 className="font-heading text-[26px] leading-[32px] font-bold tracking-tight text-foreground sm:text-[28px] sm:leading-[34px]">
+            {entry.title}
+          </h1>
+          <p className="max-w-3xl text-base leading-6 text-muted-foreground">{entry.highlight_reason}</p>
         </header>
       </div>
 
-      {/* Head-to-head visual cards */}
+      {/* Head-to-head Real-Photo Cards */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {[
           { model: leftModel, brand: leftBrand, series: leftSeries, variants: leftVariants },
           { model: rightModel, brand: rightBrand, series: rightSeries, variants: rightVariants },
         ].map((side) => (
-          <Card key={side.model.slug} className="overflow-hidden py-0">
+          <Card key={side.model.slug} className="overflow-hidden rounded-2xl border-border py-0 shadow-none">
             <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-[140px_minmax(0,1fr)]">
-              <RackVisualPlaceholder
-                kind="rack"
-                structureType={side.model.structure_type}
-                imagePublicPath={side.model.image_public_path}
-                imageAlt={`${side.brand.name} ${side.model.name}`}
-                dimensionTag={`${String(side.series.tube_front_mm)}×${String(side.series.tube_side_mm)} mm`}
-                aspect="square"
-              />
+              <Link href={translator.path(`/racks/${side.model.slug}/`)} className="block">
+                <ProductTile
+                  image={resolveProductImage(side.model)}
+                  useThumb
+                  fit="contain"
+                  priority
+                  alt={`${side.brand.name} ${side.model.name}`}
+                  fallbackKind="rack"
+                  fallbackStructureType={side.model.structure_type}
+                  className="aspect-square w-full rounded-xl ring-1 ring-border/70"
+                />
+              </Link>
               <div className="flex flex-col justify-between gap-2">
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">{side.brand.name}</p>
                   <Link
                     href={translator.path(`/racks/${side.model.slug}/`)}
-                    className="line-clamp-2 text-lg leading-6 font-bold text-foreground hover:underline"
+                    className="line-clamp-2 font-heading text-lg leading-6 font-semibold text-foreground hover:underline"
                   >
                     {side.model.name}
                   </Link>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    <Badge variant="secondary" className="font-mono text-[11px] tabular-nums">
-                      {String(side.series.tube_front_mm)}×{String(side.series.tube_side_mm)} mm
-                    </Badge>
-                    <Badge variant="outline" className="font-mono text-[11px] tabular-nums">
-                      Ø {String(side.series.hole_diameter_mm)} mm
-                    </Badge>
-                    <Badge variant="outline" className="font-mono text-[11px] tabular-nums">
-                      {String(side.series.hole_spacing_main_mm)} mm
-                    </Badge>
-                  </div>
+                  <p className="mt-1.5 font-mono text-xs text-muted-foreground tabular-nums">
+                    {String(side.series.tube_front_mm)}×{String(side.series.tube_side_mm)} mm · Ø{" "}
+                    {String(side.series.hole_diameter_mm)} mm · {String(side.series.hole_spacing_main_mm)} mm
+                  </p>
                 </div>
                 <p className="text-base font-bold text-foreground tabular-nums">
                   {formatMsrpRange(side.variants, locale) ?? copy.variants.msrpNotListed}
@@ -311,14 +329,16 @@ export function CuratedVsView({ locale, entry }: CuratedVsViewProps) {
       </div>
 
       {/* Directional tolerance & interchange analysis from rack-core compareRacks */}
-      <Card className="py-5">
-        <CardHeader className="px-4 pb-0 sm:px-5">
+      <Card className="rounded-2xl border-border py-5 shadow-none">
+        <CardHeader className="px-4 pb-0 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <CardTitle className="text-lg leading-6 font-semibold">{copy.compare.directionalTitle}</CardTitle>
+              <CardTitle className="font-heading text-base leading-6 font-semibold sm:text-lg">
+                {copy.compare.directionalTitle}
+              </CardTitle>
               <CardDescription className="mt-0.5 text-xs">{copy.compare.directionalSub}</CardDescription>
             </div>
-            <Button asChild size="sm" variant="outline">
+            <Button asChild size="sm" variant="outline" className="rounded-full">
               <Link
                 href={`${translator.path("/compatibility/")}?m=diff&r=${encodeURIComponent(leftSeries.id)}&r2=${encodeURIComponent(rightSeries.id)}`}
               >
@@ -342,12 +362,12 @@ export function CuratedVsView({ locale, entry }: CuratedVsViewProps) {
           </div>
         </CardHeader>
 
-        <CardContent className="mt-4 space-y-5 px-4 sm:px-5">
+        <CardContent className="mt-4 space-y-5 px-4 sm:px-6">
           {/* Numeric tolerance diff rows */}
-          <div className="overflow-x-auto rounded-lg border border-border">
+          <div className="overflow-x-auto rounded-xl border border-border">
             <Table>
               <TableHeader>
-                <TableRow className="bg-secondary/25">
+                <TableRow className="bg-secondary/35">
                   <TableHead className="text-xs">{copy.compare.specColumn}</TableHead>
                   <TableHead className="text-xs">{leftModel.name}</TableHead>
                   <TableHead className="text-xs">{rightModel.name}</TableHead>
@@ -407,10 +427,10 @@ export function CuratedVsView({ locale, entry }: CuratedVsViewProps) {
           {/* Directional synthetic probes */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {diff.syntheticProbes.map((probe) => (
-              <div key={probe.probeType} className="rounded-lg border border-border bg-secondary/20 p-3.5">
+              <div key={probe.probeType} className="rounded-xl border border-border bg-secondary/20 p-3.5">
                 <p className="text-sm font-semibold text-foreground">{probeLabel(probe.probeType)}</p>
                 <div className="mt-2.5 space-y-2 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card px-2.5 py-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2">
                     <span className="truncate text-muted-foreground">
                       {leftBrand.name} → {rightModel.name}
                     </span>
@@ -419,7 +439,7 @@ export function CuratedVsView({ locale, entry }: CuratedVsViewProps) {
                       <span>{translator.t(`compat.level.${probe.leftOnRight.level}`)}</span>
                     </Badge>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card px-2.5 py-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2">
                     <span className="truncate text-muted-foreground">
                       {rightBrand.name} → {leftModel.name}
                     </span>
@@ -435,7 +455,7 @@ export function CuratedVsView({ locale, entry }: CuratedVsViewProps) {
         </CardContent>
       </Card>
 
-      {/* Full Spec Comparison Table */}
+      {/* Full Spec Comparison Table with Real ProductTile Column Headers */}
       <CompareTable
         locale={locale}
         items={[
@@ -466,23 +486,60 @@ export function CuratedVsView({ locale, entry }: CuratedVsViewProps) {
         />
       </div>
 
-      {/* More curated comparisons */}
+      {/* More curated comparisons with side-by-side mini ProductTile thumbnails */}
       {otherMatchups.length > 0 ? (
-        <section className="space-y-3 pt-2">
-          <h2 className="text-lg leading-6 font-bold text-foreground">{copy.compare.curatedMatchups}</h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {otherMatchups.map((item) => (
-              <Link key={item.pair_slug} href={translator.path(`/vs/${item.pair_slug}/`)} className="group block">
-                <Card className="h-full py-3.5 transition-colors group-hover:border-foreground">
-                  <CardContent className="space-y-1 px-4">
-                    <p className="line-clamp-2 text-sm font-semibold text-foreground group-hover:underline">
+        <section className="space-y-4 pt-2">
+          <h2 className="font-heading text-xl font-semibold text-foreground">{copy.compare.curatedMatchups}</h2>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {otherMatchups.map((item) => {
+              const isRack = item.entity_type === "rack_model";
+              const leftEnt = isRack ? modelMap.get(item.left_slug) : attachmentMap.get(item.left_slug);
+              const rightEnt = isRack ? modelMap.get(item.right_slug) : attachmentMap.get(item.right_slug);
+              const lm = isRack ? modelMap.get(item.left_slug) : undefined;
+              const rm = isRack ? modelMap.get(item.right_slug) : undefined;
+              const la = !isRack ? attachmentMap.get(item.left_slug) : undefined;
+              const ra = !isRack ? attachmentMap.get(item.right_slug) : undefined;
+
+              return (
+                <Link
+                  key={item.pair_slug}
+                  href={translator.path(`/vs/${item.pair_slug}/`)}
+                  className="group flex items-center gap-3.5 rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-foreground/60"
+                >
+                  <div className="relative flex shrink-0 items-center gap-1">
+                    <ProductTile
+                      image={resolveProductImage(leftEnt)}
+                      useThumb
+                      fit="contain"
+                      alt=""
+                      fallbackKind={isRack ? "rack" : "attachment"}
+                      fallbackStructureType={lm?.structure_type}
+                      fallbackAttachmentCategory={la?.category}
+                      className="size-12 rounded-lg ring-1 ring-border/70"
+                    />
+                    <span className="z-10 -mx-2 grid size-5 place-items-center rounded-full border border-border bg-card text-[9px] font-bold text-muted-foreground uppercase shadow-xs">
+                      vs
+                    </span>
+                    <ProductTile
+                      image={resolveProductImage(rightEnt)}
+                      useThumb
+                      fit="contain"
+                      alt=""
+                      fallbackKind={isRack ? "rack" : "attachment"}
+                      fallbackStructureType={rm?.structure_type}
+                      fallbackAttachmentCategory={ra?.category}
+                      className="size-12 rounded-lg ring-1 ring-border/70"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="line-clamp-1 text-sm font-semibold text-foreground group-hover:underline">
                       {item.title}
                     </p>
-                    <p className="line-clamp-2 text-xs text-muted-foreground">{item.highlight_reason}</p>
-                  </CardContent>
-                </Card>
-              </Link>
-            ))}
+                    <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{item.highlight_reason}</p>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </section>
       ) : null}

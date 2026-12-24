@@ -223,7 +223,7 @@ export function RoomControlsPanel({
                   className={cn(
                     "flex flex-col items-start rounded-lg border px-2.5 py-2 text-left transition-colors",
                     isSelected
-                      ? "border-brand bg-brand/8 text-foreground"
+                      ? "border-foreground bg-foreground/5 text-foreground ring-1 ring-foreground/15"
                       : "border-input bg-card text-foreground hover:border-foreground/60",
                   )}
                 >
@@ -463,7 +463,7 @@ export function RoomControlsPanel({
                       className={cn(
                         "rounded-full border px-2.5 py-1 text-[11px] font-medium tabular-nums transition-colors",
                         isCurrent
-                          ? "border-brand bg-brand font-semibold text-brand-foreground"
+                          ? "border-foreground bg-foreground font-semibold text-background"
                           : "border-input bg-card text-muted-foreground hover:border-foreground hover:text-foreground",
                       )}
                     >
@@ -547,7 +547,7 @@ export function RoomControlsPanel({
                     className={cn(
                       "rounded-lg border px-2 py-1.5 text-center text-[11px] font-medium transition-colors",
                       active
-                        ? "border-brand bg-brand font-semibold text-brand-foreground"
+                        ? "border-foreground bg-foreground font-semibold text-background"
                         : "border-input bg-card text-muted-foreground hover:border-foreground hover:text-foreground",
                     )}
                   >

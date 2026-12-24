@@ -19,6 +19,7 @@ import {
   MOUNT_TYPES,
   REGIONS,
   roundTo,
+  type Attachment,
   type AttachmentCategory,
   type CompatibilityLevel,
   type Locale,
@@ -124,20 +125,73 @@ export function renderLevelBadge(level: CompatibilityLevel, label: string, size:
   }
 }
 
+interface AttachmentImageMeta {
+  readonly src: string;
+  readonly thumb_src: string;
+  readonly width: number;
+  readonly height: number;
+  readonly alt: string;
+  readonly opaque: boolean;
+  readonly background: string | null;
+}
+
+type AttachmentWithImageMeta = Attachment & {
+  readonly image_meta?: AttachmentImageMeta | null | undefined;
+};
+
+function AttachmentThumbnail({
+  attachment,
+  sizeClass = "size-[68px]",
+}: {
+  readonly attachment: Attachment;
+  readonly sizeClass?: string;
+}) {
+  const withMeta = attachment as AttachmentWithImageMeta;
+  const meta = withMeta.image_meta ?? null;
+  const thumbSrc = meta?.thumb_src ?? attachment.image_public_path ?? null;
+  const isOpaque = meta?.opaque ?? false;
+  const tileBg = meta?.background ?? null;
+  const altText = meta?.alt ?? attachment.image_alt ?? attachment.name;
+
+  return (
+    <div
+      className={cn(
+        "relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/70 bg-[var(--tile-bg,var(--tile))] dark:bg-tile",
+        sizeClass,
+      )}
+      style={tileBg !== null ? ({ "--tile-bg": tileBg } as React.CSSProperties) : undefined}
+    >
+      {thumbSrc !== null && thumbSrc.length > 0 ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={thumbSrc}
+          alt={altText}
+          loading="lazy"
+          decoding="async"
+          className={cn("h-full w-full dark:mix-blend-multiply", isOpaque ? "object-cover" : "object-contain p-1.5")}
+        />
+      ) : (
+        <WrenchIcon className="size-5 text-muted-foreground/40" aria-hidden="true" />
+      )}
+    </div>
+  );
+}
+
 function getEvidenceBadge(
   evaluation: CompatibilityResult,
   copy: CompatibilityCopy,
 ): {
   readonly label: string;
   readonly variant: "secondary" | "dimension" | "outline";
+  readonly isOverride: boolean;
 } {
   if (evaluation.evidenceOrigin === "override") {
     if (evaluation.overrideApplied?.confidence === "official_spec") {
-      return { label: copy.evidenceOfficial, variant: "secondary" };
+      return { label: copy.evidenceOfficial, variant: "secondary", isOverride: true };
     }
-    return { label: copy.evidenceCaliper, variant: "dimension" };
+    return { label: copy.evidenceCaliper, variant: "dimension", isOverride: true };
   }
-  return { label: copy.evidenceGeometry, variant: "outline" };
+  return { label: copy.evidenceGeometry, variant: "outline", isOverride: false };
 }
 
 export function DiscoverPanel({
@@ -388,16 +442,21 @@ export function DiscoverPanel({
           <CardContent className="gap-3">
             {inspectedItem !== undefined ? (
               <>
-                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                  <Link
-                    href={translator.path(`/attachments/${inspectedItem.attachment.slug}/`)}
-                    className="font-semibold text-foreground underline-offset-4 hover:underline"
-                  >
-                    {`${getBrandBySlug(inspectedItem.attachment.brand_slug)?.name ?? inspectedItem.attachment.brand_slug} ${inspectedItem.attachment.name}`}
-                  </Link>
-                  <Badge variant={getEvidenceBadge(inspectedItem.evaluation, copy).variant}>
-                    {getEvidenceBadge(inspectedItem.evaluation, copy).label}
-                  </Badge>
+                <div className="flex items-center justify-between gap-2.5 text-sm">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <AttachmentThumbnail attachment={inspectedItem.attachment} sizeClass="size-10" />
+                    <Link
+                      href={translator.path(`/attachments/${inspectedItem.attachment.slug}/`)}
+                      className="line-clamp-2 font-semibold text-foreground underline-offset-4 hover:underline"
+                    >
+                      {`${getBrandBySlug(inspectedItem.attachment.brand_slug)?.name ?? inspectedItem.attachment.brand_slug} ${inspectedItem.attachment.name}`}
+                    </Link>
+                  </div>
+                  {getEvidenceBadge(inspectedItem.evaluation, copy).isOverride ? (
+                    <Badge variant={getEvidenceBadge(inspectedItem.evaluation, copy).variant}>
+                      {getEvidenceBadge(inspectedItem.evaluation, copy).label}
+                    </Badge>
+                  ) : null}
                 </div>
 
                 <TubeCrossSectionSvg
@@ -593,7 +652,7 @@ export function DiscoverPanel({
                   className={cn(
                     "rounded-full border px-2.5 py-1 text-xs transition-colors",
                     active
-                      ? "border-brand bg-brand font-semibold text-brand-foreground"
+                      ? "border-foreground bg-foreground font-semibold text-background"
                       : "border-input bg-card text-muted-foreground hover:border-foreground hover:text-foreground",
                   )}
                 >
@@ -617,7 +676,7 @@ export function DiscoverPanel({
                   className={cn(
                     "rounded-full border px-2.5 py-1 text-xs transition-colors",
                     active
-                      ? "border-foreground bg-secondary font-semibold text-foreground"
+                      ? "border-foreground bg-foreground font-semibold text-background"
                       : "border-input bg-card text-muted-foreground hover:border-foreground hover:text-foreground",
                   )}
                 >
@@ -636,7 +695,7 @@ export function DiscoverPanel({
           <p className="max-w-md text-sm text-muted-foreground">{copy.zeroMatchesHint}</p>
           <Button
             type="button"
-            variant="brand"
+            variant="default"
             size="pill"
             onClick={() => {
               setSearchQuery("");
@@ -670,71 +729,94 @@ export function DiscoverPanel({
                     const evidence = getEvidenceBadge(evaluation, copy);
                     const isInspected = inspectedItem?.attachment.slug === attachment.slug;
 
+                    const specMetaParts: string[] = [
+                      attBrand?.name ?? attachment.brand_slug,
+                      copy.categories[attachment.category],
+                    ];
+                    if (attachment.target_tube_front_mm !== null && attachment.target_tube_side_mm !== null) {
+                      specMetaParts.push(
+                        `${String(roundTo(attachment.target_tube_front_mm, 1))}×${String(roundTo(attachment.target_tube_side_mm, 1))} mm`,
+                      );
+                    }
+                    if (attachment.pin_diameter_mm !== null) {
+                      specMetaParts.push(
+                        `Pin ${units.formatHole(attachment.pin_diameter_mm)}${attachment.pin_count > 1 ? ` ×${String(attachment.pin_count)}` : ""}`,
+                      );
+                    }
+                    if (evaluation.tubeDeltaFrontMm !== null) {
+                      specMetaParts.push(`Tube Δ ${units.formatDeltaMm(evaluation.tubeDeltaFrontMm)}`);
+                    }
+
+                    const hasShimHighlight = evaluation.recommendedShimMm !== null;
+                    const hasDriftHighlight =
+                      evaluation.holeSpacingDriftMm !== null && evaluation.holeSpacingDriftMm > 0.1;
+
                     return (
                       <div
                         key={attachment.slug}
                         className={cn(
                           "flex flex-col gap-2.5 rounded-xl border bg-card p-4 transition-colors",
                           isInspected
-                            ? "border-brand ring-1 ring-brand/30"
+                            ? "border-foreground ring-1 ring-foreground/20"
                             : "border-border hover:border-foreground/40",
                         )}
                       >
-                        {/* Card header: plain wiki link + level badge */}
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                              <span className="font-medium">{attBrand?.name ?? attachment.brand_slug}</span>
-                              <span>·</span>
-                              <span>{copy.categories[attachment.category]}</span>
-                              <span>·</span>
-                              <span>{copy.mountTypes[attachment.mount_type]}</span>
-                              {sameBrand ? (
-                                <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
-                                  {copy.sameBrandBadge}
-                                </Badge>
-                              ) : null}
+                        {/* Card header: Real 68x68 product thumbnail + Title + Single L1-L4 badge */}
+                        <div className="flex items-start gap-3">
+                          <AttachmentThumbnail attachment={attachment} />
+
+                          <div className="flex min-w-0 flex-1 flex-col gap-1">
+                            <div className="flex items-start justify-between gap-2">
+                              <Link
+                                href={translator.path(`/attachments/${attachment.slug}/`)}
+                                className="line-clamp-2 text-[15px] leading-5 font-semibold text-foreground underline-offset-4 hover:underline"
+                              >
+                                {attachment.name}
+                              </Link>
+                              <div className="flex shrink-0 flex-col items-end gap-0.5">
+                                {renderLevelBadge(evaluation.level, copy.levels[evaluation.level])}
+                                {evidence.isOverride ? (
+                                  <span className="text-[10px] font-medium text-muted-foreground">
+                                    {evidence.label}
+                                  </span>
+                                ) : null}
+                              </div>
                             </div>
-                            <Link
-                              href={translator.path(`/attachments/${attachment.slug}/`)}
-                              className="mt-1 line-clamp-2 block text-[15px] leading-[22px] font-semibold text-foreground underline-offset-4 hover:underline"
-                            >
-                              {attachment.name}
-                            </Link>
+
+                            {/* Single high-contrast tabular-nums metadata line (replaces noisy chip soup) */}
+                            <p className="text-xs leading-4 text-muted-foreground tabular-nums">
+                              {specMetaParts.join(" · ")}
+                            </p>
+
+                            {/* Highlight ONLY critical shim or pin-drift engineering value when applicable */}
+                            {hasShimHighlight || hasDriftHighlight ? (
+                              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 tabular-nums">
+                                {hasShimHighlight ? (
+                                  <span className="inline-flex items-center rounded-md bg-status-l2-bg px-1.5 py-0.5 text-[11px] font-semibold text-status-l2-fg">
+                                    {`UHMW +${String(evaluation.recommendedShimMm)} mm/side`}
+                                  </span>
+                                ) : null}
+                                {hasDriftHighlight && evaluation.holeSpacingDriftMm !== null ? (
+                                  <span
+                                    className={cn(
+                                      "inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-semibold",
+                                      evaluation.holeSpacingDriftMm > 1.5
+                                        ? "bg-status-l4-bg text-status-l4-fg"
+                                        : "bg-status-l2-bg text-status-l2-fg",
+                                    )}
+                                  >
+                                    {`Drift ${String(roundTo(evaluation.holeSpacingDriftMm, 2))} mm`}
+                                  </span>
+                                ) : null}
+                              </div>
+                            ) : null}
                           </div>
-                          {renderLevelBadge(evaluation.level, copy.levels[evaluation.level])}
                         </div>
 
-                        {/* Metric readout chips */}
-                        <div className="flex flex-wrap items-center gap-1.5 text-xs tabular-nums">
-                          <Badge variant={evidence.variant}>{evidence.label}</Badge>
-                          {attachment.target_tube_front_mm !== null && attachment.target_tube_side_mm !== null ? (
-                            <Badge variant="muted">
-                              {`${String(roundTo(attachment.target_tube_front_mm, 1))}×${String(roundTo(attachment.target_tube_side_mm, 1))} mm`}
-                            </Badge>
-                          ) : null}
-                          {attachment.pin_diameter_mm !== null ? (
-                            <Badge variant="muted">
-                              {`Pin ${units.formatHole(attachment.pin_diameter_mm)}${attachment.pin_count > 1 ? ` ×${String(attachment.pin_count)}` : ""}`}
-                            </Badge>
-                          ) : null}
-                          {evaluation.tubeDeltaFrontMm !== null ? (
-                            <Badge variant="dimension">
-                              {`Tube Δ ${units.formatDeltaMm(evaluation.tubeDeltaFrontMm)}`}
-                            </Badge>
-                          ) : null}
-                          {evaluation.recommendedShimMm !== null ? (
-                            <Badge variant="l2">{`UHMW ${String(evaluation.recommendedShimMm)} mm/side`}</Badge>
-                          ) : null}
-                          {evaluation.holeSpacingDriftMm !== null && evaluation.holeSpacingDriftMm > 0.1 ? (
-                            <Badge variant={evaluation.holeSpacingDriftMm > 1.5 ? "l4" : "l2"}>
-                              {`Drift ${String(roundTo(evaluation.holeSpacingDriftMm, 2))} mm`}
-                            </Badge>
-                          ) : null}
-                        </div>
-
-                        {/* Concise explanation & adapter note */}
-                        <p className="text-xs leading-5 text-muted-foreground">{evaluation.details.explanation}</p>
+                        {/* Concise 1-line explanation & adapter note */}
+                        <p className="line-clamp-2 text-xs leading-5 text-muted-foreground">
+                          {evaluation.details.explanation}
+                        </p>
                         {evaluation.adapterNote !== null ? (
                           <div className="rounded-md border border-dashed border-status-l3-stroke/60 bg-status-l3-bg/60 px-2.5 py-1.5 text-xs text-status-l3-fg">
                             {evaluation.adapterNote}
@@ -764,22 +846,15 @@ export function DiscoverPanel({
                           </div>
                         ) : null}
 
-                        {/* Footer actions: Inspect 2D Cross-Section + Plain Spec Link */}
-                        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
-                          <div className="flex flex-wrap gap-1">
-                            {attachment.regions.map((reg) => (
-                              <span
-                                key={reg}
-                                className="rounded border border-border bg-background px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
-                              >
-                                {reg}
-                              </span>
-                            ))}
-                          </div>
+                        {/* Clean compact footer: Mount metadata + Inspect Diagram + Specs */}
+                        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2">
+                          <span className="text-[11px] text-muted-foreground">
+                            {`${copy.mountTypes[attachment.mount_type]}${sameBrand ? ` · ${copy.sameBrandBadge}` : ""}`}
+                          </span>
                           <div className="flex items-center gap-1.5">
                             <Button
                               type="button"
-                              variant={isInspected ? "secondary" : "outline"}
+                              variant={isInspected ? "default" : "outline"}
                               size="xs"
                               onClick={() => onSelectInspectAttachment(attachment.slug)}
                             >

@@ -1,10 +1,8 @@
 import Link from "next/link";
-import { ArrowRightIcon } from "lucide-react";
 import type { Locale } from "@powerrack/catalog";
 
-import { DynamicCompareClient, getCatalogCopy } from "@/components/catalog";
-import { Badge, Card, CardContent } from "@/components/ui";
-import { getCuratedVsEntries } from "@/lib/data";
+import { DynamicCompareClient, getCatalogCopy, ProductTile, resolveProductImage } from "@/components/catalog";
+import { getAllAttachments, getAllModels, getCuratedVsEntries } from "@/lib/data";
 import { getTranslator } from "@/lib/i18n";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
@@ -18,6 +16,8 @@ export function CompareView({ locale }: CompareViewProps) {
   const translator = getTranslator(locale);
   const copy = getCatalogCopy(locale);
   const curated = getCuratedVsEntries().slice(0, 12);
+  const modelMap = new Map(getAllModels().map((m) => [m.slug, m]));
+  const attachmentMap = new Map(getAllAttachments().map((a) => [a.slug, a]));
 
   const breadcrumbs = [
     { name: copy.common.home, routePath: "/" },
@@ -27,41 +27,77 @@ export function CompareView({ locale }: CompareViewProps) {
   return (
     <div className="space-y-8">
       <JsonLd data={buildBreadcrumbJsonLd(locale, breadcrumbs)} />
+
       <div>
         <WikiBreadcrumbs locale={locale} items={breadcrumbs} />
-        <header className="space-y-2">
-          <h1 className="text-[28px] leading-[34px] font-bold tracking-tight text-foreground">{copy.compare.title}</h1>
-          <p className="max-w-3xl text-[15px] leading-[22px] text-muted-foreground">{copy.compare.subtitle}</p>
+        <header>
+          <h1 className="font-heading text-[26px] leading-[32px] font-bold tracking-tight text-foreground sm:text-[28px] sm:leading-[34px]">
+            {copy.compare.title}
+          </h1>
         </header>
       </div>
 
       <DynamicCompareClient locale={locale} />
 
       {curated.length > 0 ? (
-        <section className="space-y-3.5">
-          <h2 className="text-[22px] leading-7 font-bold text-foreground">{copy.compare.curatedMatchups}</h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {curated.map((entry) => (
-              <Link key={entry.pair_slug} href={translator.path(`/vs/${entry.pair_slug}/`)} className="group block">
-                <Card className="h-full py-4 transition-colors group-hover:border-foreground">
-                  <CardContent className="flex h-full flex-col justify-between gap-2.5 px-4">
-                    <div className="space-y-1.5">
-                      <Badge variant="outline" className="text-[10px]">
-                        {entry.entity_type === "rack_model" ? copy.common.racks : copy.common.attachments}
-                      </Badge>
-                      <h3 className="line-clamp-2 text-[15px] leading-[22px] font-semibold text-foreground group-hover:underline">
-                        {entry.title}
-                      </h3>
-                      <p className="line-clamp-2 text-xs leading-5 text-muted-foreground">{entry.highlight_reason}</p>
-                    </div>
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand">
-                      <span>{copy.common.viewSpecs}</span>
-                      <ArrowRightIcon className="size-3.5" aria-hidden="true" />
+        <section className="space-y-4">
+          <h2 className="font-heading text-xl font-semibold text-foreground md:text-[22px]">
+            {copy.compare.curatedMatchups}
+          </h2>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {curated.map((entry) => {
+              const isRack = entry.entity_type === "rack_model";
+              const leftEntity = isRack ? modelMap.get(entry.left_slug) : attachmentMap.get(entry.left_slug);
+              const rightEntity = isRack ? modelMap.get(entry.right_slug) : attachmentMap.get(entry.right_slug);
+              const leftModel = isRack ? modelMap.get(entry.left_slug) : undefined;
+              const rightModel = isRack ? modelMap.get(entry.right_slug) : undefined;
+              const leftAtt = !isRack ? attachmentMap.get(entry.left_slug) : undefined;
+              const rightAtt = !isRack ? attachmentMap.get(entry.right_slug) : undefined;
+
+              return (
+                <Link
+                  key={entry.pair_slug}
+                  href={translator.path(`/vs/${entry.pair_slug}/`)}
+                  className="group flex items-center gap-3.5 rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-foreground/60"
+                >
+                  <div className="relative flex shrink-0 items-center gap-1">
+                    <ProductTile
+                      image={resolveProductImage(leftEntity)}
+                      useThumb
+                      fit="contain"
+                      alt=""
+                      fallbackKind={isRack ? "rack" : "attachment"}
+                      fallbackStructureType={leftModel?.structure_type}
+                      fallbackAttachmentCategory={leftAtt?.category}
+                      className="size-14 rounded-lg ring-1 ring-border/70"
+                      imageClassName="transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.05]"
+                    />
+                    <span className="z-10 -mx-2.5 grid size-5 place-items-center rounded-full border border-border bg-card text-[10px] font-bold text-muted-foreground uppercase shadow-xs">
+                      vs
                     </span>
-                  </CardContent>
-                </Card>
-              </Link>
-            ))}
+                    <ProductTile
+                      image={resolveProductImage(rightEntity)}
+                      useThumb
+                      fit="contain"
+                      alt=""
+                      fallbackKind={isRack ? "rack" : "attachment"}
+                      fallbackStructureType={rightModel?.structure_type}
+                      fallbackAttachmentCategory={rightAtt?.category}
+                      className="size-14 rounded-lg ring-1 ring-border/70"
+                      imageClassName="transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.05]"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="line-clamp-1 text-[15px] leading-5 font-semibold text-foreground group-hover:underline group-hover:underline-offset-2">
+                      {entry.title}
+                    </h3>
+                    <p className="mt-1 line-clamp-2 text-xs leading-4 text-muted-foreground">
+                      {entry.highlight_reason}
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </section>
       ) : null}

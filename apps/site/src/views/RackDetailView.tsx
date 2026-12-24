@@ -8,19 +8,30 @@ import {
   LayersIcon,
   WrenchIcon,
 } from "lucide-react";
-import type { Brand, CompatibilityLevel, Locale, RackModel, RackSeries } from "@powerrack/catalog";
+import {
+  getDefaultUnitSystem,
+  type Brand,
+  type CompatibilityLevel,
+  type Locale,
+  type RackModel,
+  type RackSeries,
+} from "@powerrack/catalog";
 import { discoverCompatibleAttachments } from "@powerrack/rack-core";
 
 import {
   AlternativesCard,
+  BrandAvatar,
   getCatalogCopy,
   getCompatBadgeVariant,
-  getConfidenceBadgeVariant,
+  PhotoLightbox,
+  ProductTile,
   RackSpecTable,
-  RackVisualPlaceholder,
   RegionBuyCard,
+  resolveBrandMarks,
+  resolveProductImage,
   VariantMatrix,
 } from "@/components/catalog";
+import { DetailActionBar } from "@/components/catalog/SpecTable";
 import {
   Badge,
   Button,
@@ -41,11 +52,12 @@ import {
   getAllBrands,
   getGenerationDiffsByBrand,
   getModelPercentiles,
+  getModelsByBrand,
   getOverridesForSeries,
   getSourcesForEntity,
   getVariantsByModel,
 } from "@/lib/data";
-import { formatMsrpRange } from "@/lib/format";
+import { formatHoleSize, formatHoleSpacing, formatMsrpRange } from "@/lib/format";
 import { getTranslator } from "@/lib/i18n";
 import { buildBreadcrumbJsonLd, buildRackProductJsonLd } from "@/lib/seo";
 
@@ -56,6 +68,82 @@ export interface RackDetailViewProps {
   readonly model: RackModel;
   readonly brand: Brand;
   readonly series: RackSeries;
+}
+
+const DETAIL_UI_COPY: Record<
+  Locale,
+  {
+    readonly viewPhoto: string;
+    readonly closePhoto: string;
+    readonly madeBy: string;
+    readonly racksHere: string;
+    readonly uprightsWord: string;
+    readonly holesWord: string;
+    readonly spacingWord: string;
+  }
+> = {
+  en: {
+    viewPhoto: "View photo",
+    closePhoto: "Close",
+    madeBy: "Made by",
+    racksHere: "racks here",
+    uprightsWord: "uprights",
+    holesWord: "holes",
+    spacingWord: "spacing",
+  },
+  de: {
+    viewPhoto: "Foto ansehen",
+    closePhoto: "Schließen",
+    madeBy: "Hergestellt von",
+    racksHere: "Racks hier",
+    uprightsWord: "Pfosten",
+    holesWord: "Löcher",
+    spacingWord: "Abstand",
+  },
+  fr: {
+    viewPhoto: "Voir la photo",
+    closePhoto: "Fermer",
+    madeBy: "Fabriqué par",
+    racksHere: "racks ici",
+    uprightsWord: "montants",
+    holesWord: "trous",
+    spacingWord: "entraxe",
+  },
+  es: {
+    viewPhoto: "Ver foto",
+    closePhoto: "Cerrar",
+    madeBy: "Fabricado por",
+    racksHere: "racks aquí",
+    uprightsWord: "postes",
+    holesWord: "orificios",
+    spacingWord: "paso",
+  },
+  ja: {
+    viewPhoto: "写真を見る",
+    closePhoto: "閉じる",
+    madeBy: "メーカー",
+    racksHere: "モデル収録",
+    uprightsWord: "支柱",
+    holesWord: "穴径",
+    spacingWord: "ピッチ",
+  },
+  zh: {
+    viewPhoto: "查看大图",
+    closePhoto: "关闭",
+    madeBy: "品牌制造商",
+    racksHere: "款架子已收录",
+    uprightsWord: "立柱",
+    holesWord: "孔径",
+    spacingWord: "孔距",
+  },
+};
+
+function extractDomain(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
 }
 
 function CompatIcon({ level }: { readonly level: CompatibilityLevel }) {
@@ -74,6 +162,8 @@ function CompatIcon({ level }: { readonly level: CompatibilityLevel }) {
 export function RackDetailView({ locale, model, brand, series }: RackDetailViewProps) {
   const translator = getTranslator(locale);
   const copy = getCatalogCopy(locale);
+  const ui = DETAIL_UI_COPY[locale];
+  const unitSystem = getDefaultUnitSystem(locale);
 
   const variants = getVariantsByModel(model.slug);
   const percentiles = getModelPercentiles(model.slug);
@@ -83,6 +173,7 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
   );
   const priceRange = formatMsrpRange(variants, locale);
   const primaryProductUrl = variants[0]?.product_url ?? model.source_url;
+  const brandRackCount = getModelsByBrand(brand.slug).length;
 
   const discovered = discoverCompatibleAttachments({
     rackSeries: series,
@@ -94,6 +185,11 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
   const brandBySlug = new Map(getAllBrands().map((b) => [b.slug, b]));
   const previewAttachments = discovered.items.slice(0, 6);
 
+  const productImage = resolveProductImage(model);
+  const { iconMark } = resolveBrandMarks(brand);
+  const countryName = copy.countriesMap[brand.country_code] ?? brand.country_code;
+  const brandDomain = extractDomain(brand.website_url);
+
   const breadcrumbs = [
     { name: copy.common.home, routePath: "/" },
     { name: copy.common.racks, routePath: "/racks/" },
@@ -104,6 +200,16 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
   const compatHref = `${translator.path("/compatibility/")}?mode=discover&series=${encodeURIComponent(series.id)}&rack=${encodeURIComponent(model.slug)}`;
   const simHref = `${translator.path("/space-simulator/")}?rack=${encodeURIComponent(model.slug)}`;
   const compareHref = `${translator.path("/compare/")}?items=${encodeURIComponent(model.slug)}`;
+
+  const holeFormatted = formatHoleSize(series.hole_diameter_mm, unitSystem);
+  const spacingFormatted = formatHoleSpacing(series.hole_spacing_main_mm, series.hole_spacing_bench_mm, unitSystem);
+
+  const keySpecLine = [
+    `${String(series.tube_front_mm)}×${String(series.tube_side_mm)} mm ${ui.uprightsWord}`,
+    `${holeFormatted} ${ui.holesWord}`,
+    `${spacingFormatted} ${ui.spacingWord}`,
+    series.hole_faces === 4 ? copy.common.fourSidedHoles : copy.common.twoSidedHoles,
+  ].join(" · ");
 
   const factSentence =
     model.summary_fact ??
@@ -120,110 +226,138 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
       : [];
 
   return (
-    <div>
+    <div className="space-y-6">
       <JsonLd data={buildBreadcrumbJsonLd(locale, breadcrumbs)} />
       <JsonLd data={buildRackProductJsonLd(locale, { model, brand, series, variants })} />
-      <WikiBreadcrumbs locale={locale} items={breadcrumbs} />
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        {/* Left Column: Engineering Specs & Evidence */}
+      {/* Top Breadcrumbs + Title Row (grinderwiki product-desktop.png) */}
+      <div>
+        <WikiBreadcrumbs locale={locale} items={breadcrumbs} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+            <h1 className="font-heading text-[26px] leading-[32px] font-bold tracking-tight text-foreground sm:text-[28px] sm:leading-[34px]">
+              {model.name}
+            </h1>
+            {series.generation ? (
+              <Badge variant="outline" className="text-xs font-medium">
+                {series.generation}
+              </Badge>
+            ) : null}
+            {model.availability === "discontinued" ? (
+              <Badge variant="muted" className="text-xs">
+                {copy.common.discontinued}
+              </Badge>
+            ) : null}
+          </div>
+
+          <DetailActionBar locale={locale} compareHref={compareHref} />
+        </div>
+      </div>
+
+      {/* Full-Width Wide Centered Real-Photo Showcase Stage */}
+      <div className="relative aspect-[16/9] max-h-[420px] w-full overflow-hidden rounded-2xl border border-border/70 md:aspect-[21/9]">
+        <ProductTile
+          image={productImage}
+          fit="contain"
+          priority
+          alt={model.image_alt ?? `${brand.name} ${model.name}`}
+          fallbackKind="rack"
+          fallbackStructureType={model.structure_type}
+          className="size-full"
+        />
+
+        {productImage !== null ? (
+          <PhotoLightbox
+            image={productImage}
+            alt={model.image_alt ?? `${brand.name} ${model.name}`}
+            title={`${brand.name} ${model.name}`}
+            caption={keySpecLine}
+            triggerLabel={ui.viewPhoto}
+            closeLabel={ui.closePhoto}
+            className="absolute right-4 bottom-4 z-10"
+          />
+        ) : null}
+      </div>
+
+      {/* Below Photo Stage: 2-Column Layout (Main Spec Flow + Sticky 360px Summary Card) */}
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+        {/* Left Column: Engineering Overview, Brand Row, Variants, Specs, Compatibility */}
         <div className="min-w-0 space-y-6">
-          {/* Header & Fact Sentence */}
-          <Card className="overflow-hidden py-0">
-            <div className="grid grid-cols-1 gap-5 p-4 sm:grid-cols-[220px_minmax(0,1fr)] sm:p-5">
-              <RackVisualPlaceholder
-                kind="rack"
-                structureType={model.structure_type}
-                imagePublicPath={model.image_public_path}
-                imageAlt={model.image_alt ?? `${brand.name} ${model.name}`}
-                dimensionTag={`${String(series.tube_front_mm)}×${String(series.tube_side_mm)} mm`}
-                aspect="square"
-              />
+          {/* One-line Engineering Subtitle + Key Spec Line */}
+          <div className="space-y-1.5">
+            <h2 className="font-heading text-xl leading-7 font-semibold text-foreground sm:text-[22px]">
+              {copy.structureTypes[model.structure_type]} · {series.name}
+            </h2>
+            <p className="text-sm leading-5 text-muted-foreground tabular-nums">{keySpecLine}</p>
+          </div>
 
-              <div className="flex flex-col justify-between gap-3">
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <Link
-                      href={translator.path(`/brands/${brand.slug}/`)}
-                      className="font-semibold text-brand hover:underline"
-                    >
-                      {brand.name}
-                    </Link>
-                    <span className="text-muted-foreground">/</span>
-                    <span className="text-muted-foreground">{series.name}</span>
-                    <Badge variant="outline" className="text-[11px]">
-                      {series.generation}
-                    </Badge>
-                    <Badge variant={getConfidenceBadgeVariant(model.confidence)} className="text-[11px]">
-                      {translator.t(`confidence.${model.confidence}`)}
-                    </Badge>
-                    {model.availability === "discontinued" ? (
-                      <Badge variant="muted" className="text-[11px]">
-                        {copy.common.discontinued}
-                      </Badge>
-                    ) : null}
-                  </div>
-
-                  <h1 className="text-[28px] leading-[34px] font-bold tracking-tight text-foreground">{model.name}</h1>
-
-                  <p className="text-base leading-[26px] text-foreground/90">{factSentence}</p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3 text-xs text-muted-foreground tabular-nums">
-                  <span>
-                    {copy.common.verifiedOn}:{" "}
-                    <strong className="text-foreground">{translator.formatDate(model.last_verified_at)}</strong>
-                  </span>
-                  <span>·</span>
-                  <span>{copy.structureTypes[model.structure_type]}</span>
-                  {model.has_bottom_gusset ? (
-                    <>
-                      <span>·</span>
-                      <Badge variant="warn" className="text-[11px]">
-                        {copy.common.bottomGussetNote} ({String(model.gusset_blocked_holes)})
-                      </Badge>
-                    </>
-                  ) : null}
-                </div>
-              </div>
+          {/* Real Brand Avatar Row (40px BrandAvatar) */}
+          <div className="flex items-center gap-3.5 border-y border-border py-5">
+            <Link href={translator.path(`/brands/${brand.slug}/`)} className="shrink-0 rounded-full">
+              <BrandAvatar name={brand.name} icon={iconMark} size="md" />
+            </Link>
+            <div className="min-w-0">
+              <p className="text-[15px] leading-5 font-medium text-foreground">
+                {ui.madeBy}{" "}
+                <Link
+                  href={translator.path(`/brands/${brand.slug}/`)}
+                  className="font-semibold underline underline-offset-3 hover:opacity-75"
+                >
+                  {brand.name}
+                </Link>
+              </p>
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm leading-5 text-muted-foreground tabular-nums">
+                <Link
+                  href={translator.path(`/countries/${brand.country_code.toLowerCase()}/`)}
+                  className="hover:text-foreground hover:underline"
+                >
+                  {countryName}
+                </Link>
+                <span>·</span>
+                <span>
+                  {String(brandRackCount)} {ui.racksHere}
+                </span>
+                <span>·</span>
+                <a
+                  href={brand.website_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-2 hover:text-foreground"
+                >
+                  {brandDomain}
+                </a>
+              </p>
             </div>
-          </Card>
+          </div>
 
-          {/* Percentile Position */}
-          {percentileRows.length > 0 && percentiles !== undefined ? (
-            <Card className="py-4">
-              <CardHeader className="px-4 pb-0 sm:px-5">
-                <CardTitle className="text-base leading-6 font-semibold">{copy.detail.percentilesTitle}</CardTitle>
-                <CardDescription className="text-xs">
-                  {copy.detail.percentilesSub} (n = {String(percentiles.peer_count)})
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="mt-3 grid grid-cols-1 gap-3 px-4 sm:grid-cols-2 sm:px-5">
-                {percentileRows.map((row) => (
-                  <div key={row.key} className="space-y-1.5 rounded-lg border border-border bg-secondary/20 p-3">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-muted-foreground">{row.label}</span>
-                      <span className="font-mono font-semibold text-foreground tabular-nums">
-                        P{String(Math.round(row.value))}
-                      </span>
-                    </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
-                      <div
-                        className="h-full rounded-full bg-brand"
-                        style={{ width: `${String(Math.max(4, Math.min(100, row.value)))}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-          ) : null}
+          {/* Concise Fact Sentence + Verified Date */}
+          <div className="space-y-2.5 border-b border-border pb-6">
+            <p className="text-base leading-7 text-foreground/90">{factSentence}</p>
+            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground tabular-nums">
+              <span>
+                {copy.common.verifiedOn}: {translator.formatDate(model.last_verified_at)}
+              </span>
+              <span>·</span>
+              <span>{translator.t(`confidence.${model.confidence}`)}</span>
+              {model.has_bottom_gusset ? (
+                <>
+                  <span>·</span>
+                  <Badge variant="warn" className="text-xs">
+                    {copy.common.bottomGussetNote} ({String(model.gusset_blocked_holes)})
+                  </Badge>
+                </>
+              ) : null}
+            </div>
+          </div>
+
+          {/* 4-Layer Variant Matrix */}
+          <VariantMatrix locale={locale} modelSlug={model.slug} variants={variants} />
 
           {/* Cross-Generation Diff Alert (e.g. PRx V1 -> V2, Strength Shop Legacy -> MRR) */}
           {generationDiffs.length > 0 ? (
-            <Card className="overflow-hidden border-status-warn-stroke/60 py-0">
-              <CardHeader className="border-b border-border bg-status-warn-bg/60 px-4 py-3 sm:px-5">
-                <CardTitle className="flex items-center gap-2 text-base leading-6 font-semibold text-status-warn-fg">
+            <Card className="overflow-hidden rounded-2xl border-status-warn-stroke/60 py-0 shadow-none">
+              <CardHeader className="border-b border-border bg-status-warn-bg/50 px-4 py-3.5 sm:px-6">
+                <CardTitle className="flex items-center gap-2 font-heading text-base leading-6 font-semibold text-status-warn-fg">
                   <AlertTriangleIcon className="size-4 shrink-0" aria-hidden="true" />
                   <span>{copy.detail.generationDiffTitle}</span>
                 </CardTitle>
@@ -234,16 +368,16 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
               <CardContent className="divide-y divide-border p-0">
                 {generationDiffs.map((diff) => (
                   <div key={`${diff.previous_series_id}-${diff.current_series_id}`} className="p-0">
-                    <div className="bg-secondary/25 px-4 py-2 text-xs font-semibold text-foreground sm:px-5">
+                    <div className="bg-secondary/30 px-4 py-2 text-xs font-semibold text-foreground sm:px-6">
                       {diff.previous_generation} → {diff.current_generation}
                     </div>
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead className="pl-4 text-xs sm:pl-5">{copy.detail.genField}</TableHead>
+                          <TableHead className="pl-4 text-xs sm:pl-6">{copy.detail.genField}</TableHead>
                           <TableHead className="text-xs">{copy.detail.genPrevious}</TableHead>
                           <TableHead className="text-xs">{copy.detail.genCurrent}</TableHead>
-                          <TableHead className="pr-4 text-xs sm:pr-5">{copy.detail.genImpact}</TableHead>
+                          <TableHead className="pr-4 text-xs sm:pr-6">{copy.detail.genImpact}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -260,14 +394,14 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
                           };
                           return (
                             <TableRow key={chg.field}>
-                              <TableCell className="pl-4 text-xs font-medium text-foreground sm:pl-5">
+                              <TableCell className="pl-4 text-xs font-medium text-foreground sm:pl-6">
                                 {genFieldLabel[chg.field] ?? chg.field}
                               </TableCell>
                               <TableCell className="font-mono text-xs tabular-nums">{chg.previous}</TableCell>
                               <TableCell className="font-mono text-xs font-semibold tabular-nums">
                                 {chg.current}
                               </TableCell>
-                              <TableCell className="pr-4 sm:pr-5">
+                              <TableCell className="pr-4 sm:pr-6">
                                 <Badge
                                   variant={
                                     chg.compatibility_impact === "breaking"
@@ -295,18 +429,49 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
             </Card>
           ) : null}
 
-          {/* 4-Layer Variant Matrix */}
-          <VariantMatrix locale={locale} modelSlug={model.slug} variants={variants} />
+          {/* Percentile Position (Neutral black/gray bars, zero red fill bars) */}
+          {percentileRows.length > 0 && percentiles !== undefined ? (
+            <Card className="rounded-2xl border-border py-5 shadow-none">
+              <CardHeader className="px-4 pb-0 sm:px-6">
+                <CardTitle className="font-heading text-base leading-6 font-semibold sm:text-lg">
+                  {copy.detail.percentilesTitle}
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  {copy.detail.percentilesSub} (n = {String(percentiles.peer_count)})
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="mt-4 grid grid-cols-1 gap-3 px-4 sm:grid-cols-2 sm:px-6">
+                {percentileRows.map((row) => (
+                  <div key={row.key} className="space-y-2 rounded-xl border border-border bg-secondary/20 p-3.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-muted-foreground">{row.label}</span>
+                      <span className="font-mono font-semibold text-foreground tabular-nums">
+                        P{String(Math.round(row.value))}
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-border">
+                      <div
+                        className="h-full rounded-full bg-foreground"
+                        style={{ width: `${String(Math.max(4, Math.min(100, row.value)))}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          ) : null}
 
-          {/* Grouped Spec Table with Source Popovers & Tri-State Missing */}
+          {/* Clean 2-Column Grouped Spec Table */}
           <RackSpecTable locale={locale} model={model} series={series} sources={sources} />
 
-          {/* Compatible Attachments Preview */}
-          <Card className="py-5">
-            <CardHeader className="px-4 pb-0 sm:px-5">
+          {/* Compatible Attachments Preview with 48x48px Real Thumbnails */}
+          <Card className="rounded-2xl border-border py-5 shadow-none">
+            <CardHeader className="px-4 pb-0 sm:px-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <CardTitle className="text-lg leading-6 font-semibold">{copy.detail.compatPreviewTitle}</CardTitle>
+                  <CardTitle className="font-heading text-base leading-6 font-semibold sm:text-lg">
+                    {copy.detail.compatPreviewTitle}
+                  </CardTitle>
                   <CardDescription className="mt-0.5 text-xs">{copy.detail.compatPreviewSub}</CardDescription>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -323,26 +488,35 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
               </div>
             </CardHeader>
 
-            <CardContent className="mt-4 space-y-3 px-4 sm:px-5">
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <CardContent className="mt-4 space-y-3 px-4 sm:px-6">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {previewAttachments.map((entry) => {
                   const attBrand = brandBySlug.get(entry.attachment.brand_slug);
                   return (
                     <Link
                       key={entry.attachment.slug}
                       href={translator.path(`/attachments/${entry.attachment.slug}/`)}
-                      className="flex items-start justify-between gap-2.5 rounded-lg border border-border bg-secondary/20 p-3 transition-colors hover:border-foreground"
+                      className="group flex items-center gap-3 rounded-xl border border-border bg-card p-3 transition-colors hover:border-foreground/60"
                     >
-                      <div className="min-w-0">
-                        <p className="text-[11px] font-medium text-muted-foreground">
+                      <ProductTile
+                        image={resolveProductImage(entry.attachment)}
+                        useThumb
+                        fit="contain"
+                        alt=""
+                        fallbackKind="attachment"
+                        fallbackAttachmentCategory={entry.attachment.category}
+                        className="size-12 shrink-0 rounded-lg ring-1 ring-border/70"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs text-muted-foreground">
                           {attBrand?.name ?? entry.attachment.brand_slug} ·{" "}
                           {copy.attachmentCategories[entry.attachment.category]}
                         </p>
-                        <p className="mt-0.5 line-clamp-2 text-sm leading-5 font-semibold text-foreground">
+                        <p className="mt-0.5 line-clamp-1 text-sm leading-5 font-semibold text-foreground group-hover:underline">
                           {entry.attachment.name}
                         </p>
                         {entry.evaluation.recommendedShimMm !== null ? (
-                          <p className="mt-1 font-mono text-[11px] text-status-warn-fg tabular-nums">
+                          <p className="mt-0.5 font-mono text-[11px] text-status-warn-fg tabular-nums">
                             +{String(entry.evaluation.recommendedShimMm)} mm UHMW / side
                           </p>
                         ) : null}
@@ -356,7 +530,7 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
                 })}
               </div>
 
-              <Button asChild variant="outline" className="w-full justify-between">
+              <Button asChild variant="outline" className="h-10 w-full justify-between rounded-xl">
                 <Link href={compatHref}>
                   <span>
                     {copy.detail.openFullMatrix} ({String(discovered.counts.compatibleCount)})
@@ -368,76 +542,90 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
           </Card>
         </div>
 
-        {/* Right Sticky 360px Sidebar */}
-        <aside className="space-y-4 lg:sticky lg:top-[88px]">
-          {/* Key Physical Specs & Tool Launchers */}
-          <Card className="py-5">
-            <CardHeader className="px-4 pb-0 sm:px-5">
-              <CardTitle className="text-base leading-6 font-semibold">{copy.detail.physicalInterface}</CardTitle>
-            </CardHeader>
-            <CardContent className="mt-3 space-y-4 px-4 sm:px-5">
-              <dl className="grid grid-cols-2 gap-2.5 text-xs">
-                <div className="rounded-lg border border-border bg-secondary/30 p-2.5">
-                  <dt className="text-muted-foreground">{copy.spec.tubeCrossSection}</dt>
-                  <dd className="mt-1 font-mono text-sm font-bold text-foreground tabular-nums">
-                    {String(series.tube_front_mm)}×{String(series.tube_side_mm)} mm
-                  </dd>
-                </div>
-                <div className="rounded-lg border border-border bg-secondary/30 p-2.5">
-                  <dt className="text-muted-foreground">{copy.spec.holeDiameter}</dt>
-                  <dd className="mt-1 font-mono text-sm font-bold text-foreground tabular-nums">
-                    {String(series.hole_diameter_mm)} mm ({series.hole_diameter_nominal})
-                  </dd>
-                </div>
-                <div className="rounded-lg border border-border bg-secondary/30 p-2.5">
-                  <dt className="text-muted-foreground">{copy.spec.holeSpacingMain}</dt>
-                  <dd className="mt-1 font-mono text-sm font-bold text-foreground tabular-nums">
-                    {String(series.hole_spacing_main_mm)} mm
-                  </dd>
-                </div>
-                <div className="rounded-lg border border-border bg-secondary/30 p-2.5">
-                  <dt className="text-muted-foreground">{copy.spec.holeFaces}</dt>
-                  <dd className="mt-1 text-sm font-bold text-foreground tabular-nums">
-                    {series.hole_faces === 4 ? copy.common.fourSidedHoles : copy.common.twoSidedHoles}
-                  </dd>
-                </div>
-              </dl>
+        {/* Right Sticky 360px Column (grinderwiki product-desktop.png summary card) */}
+        <aside className="space-y-4 lg:sticky lg:top-24">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-pill">
+            {/* Large Headline Tube & Hole Readout */}
+            <div className="flex items-baseline gap-2">
+              <span className="font-heading text-2xl leading-8 font-bold tracking-tight text-foreground tabular-nums">
+                {String(series.tube_front_mm)}×{String(series.tube_side_mm)} mm
+              </span>
+              <span className="text-sm text-muted-foreground tabular-nums">
+                {holeFormatted} {ui.holesWord}
+              </span>
+            </div>
 
-              <div className="space-y-2">
-                <Button asChild variant="brand" className="w-full justify-between">
-                  <Link href={compatHref}>
-                    <span className="inline-flex items-center gap-2">
-                      <LayersIcon className="size-4" aria-hidden="true" />
-                      <span>{copy.detail.checkCompatibility}</span>
-                    </span>
-                    <ArrowRightIcon className="size-4" aria-hidden="true" />
-                  </Link>
-                </Button>
-
-                <Button asChild variant="default" className="w-full justify-between">
-                  <Link href={simHref}>
-                    <span className="inline-flex items-center gap-2">
-                      <CompassIcon className="size-4" aria-hidden="true" />
-                      <span>{copy.detail.simulateInGarage}</span>
-                    </span>
-                    <ArrowRightIcon className="size-4" aria-hidden="true" />
-                  </Link>
-                </Button>
-
-                <Button asChild variant="outline" className="w-full justify-between">
-                  <Link href={compareHref}>
-                    <span className="inline-flex items-center gap-2">
-                      <GitCompareArrowsIcon className="size-4" aria-hidden="true" />
-                      <span>{copy.detail.compareWithOthers}</span>
-                    </span>
-                    <ArrowRightIcon className="size-4" aria-hidden="true" />
-                  </Link>
-                </Button>
+            {/* 2x2 Bordered Key Physical Spec Grid (Airbnb / grinderwiki style) */}
+            <dl className="mt-4 grid grid-cols-2 overflow-hidden rounded-xl border border-border text-xs">
+              <div className="border-r border-b border-border p-3">
+                <dt className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  {copy.spec.tubeNominal}
+                </dt>
+                <dd className="mt-1 truncate text-sm font-medium text-foreground tabular-nums">
+                  {series.tube_width_nominal}
+                </dd>
               </div>
-            </CardContent>
-          </Card>
+              <div className="border-b border-border p-3">
+                <dt className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  {copy.spec.holeDiameter}
+                </dt>
+                <dd className="mt-1 truncate font-mono text-sm font-medium text-foreground tabular-nums">
+                  {String(series.hole_diameter_mm)} mm
+                </dd>
+              </div>
+              <div className="border-r border-border p-3">
+                <dt className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  {copy.spec.holeSpacingMain}
+                </dt>
+                <dd className="mt-1 truncate font-mono text-sm font-medium text-foreground tabular-nums">
+                  {spacingFormatted}
+                </dd>
+              </div>
+              <div className="p-3">
+                <dt className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  {copy.spec.holeFaces}
+                </dt>
+                <dd className="mt-1 truncate text-sm font-medium text-foreground">
+                  {series.hole_faces === 4 ? copy.common.fourSidedHoles : copy.common.twoSidedHoles}
+                </dd>
+              </div>
+            </dl>
 
-          {/* Regional Affiliate / Buy Card */}
+            {/* Primary Cast-Iron Red CTA + Neutral Secondary CTAs */}
+            <div className="mt-4 space-y-2.5">
+              <Button asChild variant="brand" className="h-11 w-full justify-between rounded-xl font-semibold">
+                <Link href={compatHref}>
+                  <span className="inline-flex items-center gap-2">
+                    <LayersIcon className="size-4" aria-hidden="true" />
+                    <span>{copy.detail.checkCompatibility}</span>
+                  </span>
+                  <ArrowRightIcon className="size-4" aria-hidden="true" />
+                </Link>
+              </Button>
+
+              <Button asChild variant="default" className="h-10 w-full justify-between rounded-xl">
+                <Link href={simHref}>
+                  <span className="inline-flex items-center gap-2">
+                    <CompassIcon className="size-4" aria-hidden="true" />
+                    <span>{copy.detail.simulateInGarage}</span>
+                  </span>
+                  <ArrowRightIcon className="size-4" aria-hidden="true" />
+                </Link>
+              </Button>
+
+              <Button asChild variant="outline" className="h-10 w-full justify-between rounded-xl">
+                <Link href={compareHref}>
+                  <span className="inline-flex items-center gap-2">
+                    <GitCompareArrowsIcon className="size-4" aria-hidden="true" />
+                    <span>{copy.detail.compareWithOthers}</span>
+                  </span>
+                  <ArrowRightIcon className="size-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+
+          {/* Regional Buy Card */}
           <RegionBuyCard
             locale={locale}
             brand={brand}
@@ -448,7 +636,7 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
             availableRegions={brand.regions}
           />
 
-          {/* Non-affiliate Alternatives & Universal Attachments (e.g., Eleiko / REP) */}
+          {/* Non-affiliate Alternatives & Universal Attachments (e.g. Eleiko) */}
           <AlternativesCard locale={locale} targetBrand={brand} targetSeries={series} targetModel={model} />
         </aside>
       </div>

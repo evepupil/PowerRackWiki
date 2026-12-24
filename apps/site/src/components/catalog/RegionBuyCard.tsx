@@ -48,7 +48,6 @@ export function RegionBuyCard({
       searchQuery: `${brand.name} ${productName}`,
     });
 
-    // Deduplicate identical URLs while keeping highest-priority retailer label
     const seenUrls = new Set<string>();
     return raw.filter((channel) => {
       if (seenUrls.has(channel.link.url)) {
@@ -77,10 +76,12 @@ export function RegionBuyCard({
   }));
 
   return (
-    <Card className={compact ? "py-4" : "py-5"}>
-      <CardHeader className="gap-2 px-4 pb-0 sm:px-5">
+    <Card
+      className={compact ? "rounded-2xl border-border py-4 shadow-none" : "rounded-2xl border-border py-5 shadow-none"}
+    >
+      <CardHeader className="gap-2 px-5 pb-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-base leading-6 font-semibold">{copy.commerce.buyTitle}</CardTitle>
+          <CardTitle className="font-heading text-base leading-6 font-semibold">{copy.commerce.buyTitle}</CardTitle>
           <SegmentedControl<Region>
             size="sm"
             value={region}
@@ -103,13 +104,13 @@ export function RegionBuyCard({
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-2.5 px-4 pt-3 sm:px-5">
+      <CardContent className="space-y-2.5 px-5 pt-3">
         {!brand.has_affiliate ? (
           <>
-            <p className="rounded-lg border border-border bg-secondary/45 px-3 py-2 text-xs leading-4 text-muted-foreground">
+            <p className="rounded-xl border border-border bg-secondary/45 px-3 py-2 text-xs leading-4 text-muted-foreground">
               {copy.commerce.noAffiliateNotice}
             </p>
-            <Button asChild variant="default" className="w-full justify-between">
+            <Button asChild variant="default" className="h-10 w-full justify-between rounded-xl">
               <a href={directOfficialLink.originalUrl} target="_blank" rel={directOfficialLink.rel}>
                 <span className="truncate">{copy.commerce.visitOfficial}</span>
                 <ExternalLinkIcon className="size-4 shrink-0" aria-hidden="true" />
@@ -121,8 +122,8 @@ export function RegionBuyCard({
             <Button
               key={channel.retailer.id}
               asChild
-              variant={index === 0 ? "brand" : "outline"}
-              className="w-full justify-between"
+              variant={index === 0 ? "default" : "outline"}
+              className="h-10 w-full justify-between rounded-xl"
             >
               <a href={channel.link.url} target="_blank" rel={channel.link.rel}>
                 <span className="truncate">
@@ -133,7 +134,7 @@ export function RegionBuyCard({
             </Button>
           ))
         ) : (
-          <Button asChild variant="brand" className="w-full justify-between">
+          <Button asChild variant="default" className="h-10 w-full justify-between rounded-xl">
             <a href={directOfficialLink.url} target="_blank" rel={directOfficialLink.rel}>
               <span className="truncate">
                 {translator.t("commerce.checkLatestPrice")} · {brand.name}

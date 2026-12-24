@@ -1,10 +1,16 @@
 import Link from "next/link";
 import { ExternalLinkIcon } from "lucide-react";
-import type { Brand, Locale } from "@powerrack/catalog";
+import { getDefaultUnitSystem, type Brand, type Locale, type RackVariant, type UnitSystem } from "@powerrack/catalog";
 
-import { getCatalogCopy, RackVisualPlaceholder } from "@/components/catalog";
 import {
-  Badge,
+  BrandLogoTile,
+  getCatalogCopy,
+  hasRealProductImage,
+  ProductCard,
+  resolveBrandMarks,
+  resolveProductImage,
+} from "@/components/catalog";
+import {
   Card,
   CardContent,
   CardHeader,
@@ -23,7 +29,7 @@ import {
   getSeriesByBrand,
   getVariantsByModel,
 } from "@/lib/data";
-import { formatMsrp, formatMsrpRange } from "@/lib/format";
+import { formatHeightDimension, formatHoleSize, formatMsrp, formatMsrpRange } from "@/lib/format";
 import { getTranslator } from "@/lib/i18n";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
@@ -34,16 +40,50 @@ export interface BrandDetailViewProps {
   readonly brand: Brand;
 }
 
+const BRAND_UI: Record<Locale, { readonly compare: string; readonly pinPrefix: string }> = {
+  en: { compare: "Compare", pinPrefix: "Pin" },
+  de: { compare: "Vergleichen", pinPrefix: "Bolzen" },
+  fr: { compare: "Comparer", pinPrefix: "Axe" },
+  es: { compare: "Comparar", pinPrefix: "Pin" },
+  ja: { compare: "比較", pinPrefix: "ピン" },
+  zh: { compare: "对比", pinPrefix: "插销" },
+};
+
+function extractDomain(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+function formatRackHeights(variants: readonly RackVariant[], unitSystem: UnitSystem): string | undefined {
+  if (variants.length === 0) return undefined;
+  const uniqueHeights = [...new Set(variants.map((v) => v.height_mm))].sort((a, b) => a - b);
+  if (uniqueHeights.length === 1) {
+    return formatHeightDimension(uniqueHeights[0]!, unitSystem, { compact: true });
+  }
+  return `${formatHeightDimension(uniqueHeights[0]!, unitSystem, { compact: true })} / ${formatHeightDimension(uniqueHeights[uniqueHeights.length - 1]!, unitSystem, { compact: true })}`;
+}
+
 export function BrandDetailView({ locale, brand }: BrandDetailViewProps) {
   const translator = getTranslator(locale);
   const copy = getCatalogCopy(locale);
+  const ui = BRAND_UI[locale];
+  const unitSystem = getDefaultUnitSystem(locale);
 
   const seriesList = getSeriesByBrand(brand.slug);
-  const models = getModelsByBrand(brand.slug);
-  const attachments = getAttachmentsByBrand(brand.slug);
+  const models = [...getModelsByBrand(brand.slug)].sort(
+    (a, b) => (hasRealProductImage(b) ? 1 : 0) - (hasRealProductImage(a) ? 1 : 0) || a.name.localeCompare(b.name),
+  );
+  const attachments = [...getAttachmentsByBrand(brand.slug)].sort(
+    (a, b) => (hasRealProductImage(b) ? 1 : 0) - (hasRealProductImage(a) ? 1 : 0) || a.name.localeCompare(b.name),
+  );
   const genDiffs = getGenerationDiffsByBrand(brand.slug);
   const seriesById = new Map(seriesList.map((s) => [s.id, s]));
   const countryName = copy.countriesMap[brand.country_code] ?? brand.country_code;
+  const { logoMark, iconMark } = resolveBrandMarks(brand);
+  const domain = extractDomain(brand.website_url);
 
   const breadcrumbs = [
     { name: copy.common.home, routePath: "/" },
@@ -55,107 +95,185 @@ export function BrandDetailView({ locale, brand }: BrandDetailViewProps) {
     <div className="space-y-8">
       <JsonLd data={buildBreadcrumbJsonLd(locale, breadcrumbs)} />
 
+      {/* Header with BrandLogoTile (logo wordmark or 56px BrandAvatar fallback) */}
       <div>
         <WikiBreadcrumbs locale={locale} items={breadcrumbs} />
-        <Card className="py-5">
-          <CardContent className="space-y-3 px-4 sm:px-6">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Link
-                    href={translator.path(`/countries/${brand.country_code.toLowerCase()}/`)}
-                    className="text-xs font-semibold text-brand hover:underline"
-                  >
-                    {countryName} ({brand.country_code})
-                  </Link>
-                  <Badge variant={brand.default_unit_system === "metric" ? "dimension" : "secondary"}>
-                    {brand.default_unit_system === "metric" ? copy.common.metric : copy.common.imperial}
-                  </Badge>
-                  {brand.regions.map((reg) => (
-                    <Badge key={reg} variant="outline" className="text-[11px]">
-                      {reg}
-                    </Badge>
-                  ))}
-                </div>
-                <h1 className="text-[28px] leading-[34px] font-bold tracking-tight text-foreground">{brand.name}</h1>
-              </div>
-
-              <a
-                href={brand.website_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-secondary/40 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-foreground"
-              >
-                <span>{copy.common.officialSite}</span>
-                <ExternalLinkIcon className="size-3.5" aria-hidden="true" />
-              </a>
+        <header className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <BrandLogoTile name={brand.name} logo={logoMark} icon={iconMark} />
+            <div className="min-w-0 space-y-1">
+              <h1 className="font-heading text-[26px] leading-[32px] font-bold tracking-tight text-foreground sm:text-[28px] sm:leading-[34px]">
+                {brand.name}
+              </h1>
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted-foreground">
+                <Link
+                  href={translator.path(`/countries/${brand.country_code.toLowerCase()}/`)}
+                  className="hover:text-foreground hover:underline"
+                >
+                  {countryName}
+                </Link>
+                <span>·</span>
+                <a
+                  href={brand.website_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-foreground"
+                >
+                  <span>{domain}</span>
+                  <ExternalLinkIcon className="size-3.5" aria-hidden="true" />
+                </a>
+                <span>·</span>
+                <span>{brand.default_unit_system === "metric" ? copy.common.metric : copy.common.imperial}</span>
+              </p>
             </div>
+          </div>
+        </header>
 
-            {brand.summary !== undefined ? (
-              <p className="max-w-3xl text-base leading-[26px] text-muted-foreground">{brand.summary}</p>
-            ) : null}
-
-            <p className="text-xs text-muted-foreground tabular-nums">
-              {String(seriesList.length)} {copy.common.seriesCount} · {String(models.length)} {copy.common.modelsCount}{" "}
-              · {String(attachments.length)} {copy.common.attachmentsCount} · {copy.common.verifiedOn}:{" "}
-              {translator.formatDate(brand.last_verified_at)}
-            </p>
-          </CardContent>
-        </Card>
+        {brand.summary !== undefined ? (
+          <p className="mt-4 max-w-3xl text-[15px] leading-6 text-muted-foreground">{brand.summary}</p>
+        ) : null}
       </div>
 
+      {/* Real-Photo ProductCard Grid for Racks */}
+      {models.length > 0 ? (
+        <section className="space-y-4">
+          <h2 className="font-heading text-xl font-semibold text-foreground md:text-[22px] tabular-nums">
+            {copy.common.racks} ({String(models.length)})
+          </h2>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-5 lg:grid-cols-4 xl:grid-cols-5">
+            {models.map((model, idx) => {
+              const series = seriesById.get(model.series_id);
+              const variants = getVariantsByModel(model.slug);
+              const price = formatMsrpRange(variants, locale);
+              const heightFallback = formatRackHeights(variants, unitSystem);
+              const tubeSpec = series
+                ? `${String(series.tube_front_mm)} mm · ${formatHoleSize(series.hole_diameter_mm, unitSystem)}`
+                : undefined;
+              const badge = series
+                ? Math.abs(series.tube_front_mm - 76.2) <= 0.4
+                  ? 'True 3×3"'
+                  : Math.abs(series.tube_front_mm - 75) <= 0.6
+                    ? "75 mm"
+                    : `${String(series.tube_front_mm)} mm`
+                : undefined;
+
+              return (
+                <ProductCard
+                  key={model.slug}
+                  href={translator.path(`/racks/${model.slug}/`)}
+                  title={model.name}
+                  ariaLabel={`${brand.name} ${model.name}`}
+                  headlineSpec={tubeSpec}
+                  subtitle={`${brand.name} · ${copy.structureTypes[model.structure_type]}`}
+                  emphasis={price ?? heightFallback}
+                  image={resolveProductImage(model)}
+                  fallbackKind="rack"
+                  fallbackStructureType={model.structure_type}
+                  badge={badge}
+                  compareHref={translator.path(`/compare/?items=${encodeURIComponent(model.slug)}`)}
+                  compareLabel={`${ui.compare} ${model.name}`}
+                  priority={idx < 5}
+                />
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+
+      {/* Real-Photo ProductCard Grid for Attachments */}
+      {attachments.length > 0 ? (
+        <section className="space-y-4">
+          <h2 className="font-heading text-xl font-semibold text-foreground md:text-[22px] tabular-nums">
+            {copy.common.attachments} ({String(attachments.length)})
+          </h2>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-5 lg:grid-cols-4 xl:grid-cols-5">
+            {attachments.map((att) => {
+              const price = formatMsrp(att.msrp_cents, att.currency, locale);
+              const pinSpec =
+                att.pin_diameter_mm !== null
+                  ? `${ui.pinPrefix} ${formatHoleSize(att.pin_diameter_mm, unitSystem)}`
+                  : undefined;
+              const tubeFallback =
+                att.target_tube_front_mm !== null && att.target_tube_side_mm !== null
+                  ? `${String(att.target_tube_front_mm)}×${String(att.target_tube_side_mm)} mm`
+                  : undefined;
+
+              return (
+                <ProductCard
+                  key={att.slug}
+                  href={translator.path(`/attachments/${att.slug}/`)}
+                  title={att.name}
+                  ariaLabel={`${brand.name} ${att.name}`}
+                  headlineSpec={pinSpec}
+                  subtitle={`${brand.name} · ${copy.attachmentCategories[att.category]}`}
+                  emphasis={price ?? tubeFallback}
+                  image={resolveProductImage(att)}
+                  fallbackKind="attachment"
+                  fallbackAttachmentCategory={att.category}
+                  badge={att.target_tube_front_mm !== null ? `${String(att.target_tube_front_mm)} mm` : undefined}
+                />
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+
       {/* Upright Series Specification Matrix */}
-      <Card className="overflow-hidden py-0">
-        <CardHeader className="border-b border-border bg-secondary/35 px-4 py-3 sm:px-5">
-          <CardTitle className="text-lg leading-6 font-semibold">{copy.spec.groupPhysical}</CardTitle>
-        </CardHeader>
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="pl-4 sm:pl-5">{copy.common.racks}</TableHead>
-                <TableHead>{copy.spec.tubeCrossSection}</TableHead>
-                <TableHead>{copy.spec.holeDiameter}</TableHead>
-                <TableHead>{copy.spec.holeSpacingMain}</TableHead>
-                <TableHead className="pr-4 sm:pr-5">{copy.spec.holeFaces}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {seriesList.map((series) => (
-                <TableRow key={series.id}>
-                  <TableCell className="pl-4 font-semibold text-foreground sm:pl-5">
-                    {series.name}{" "}
-                    <span className="ml-1 text-xs font-normal text-muted-foreground">({series.generation})</span>
-                  </TableCell>
-                  <TableCell className="font-mono text-xs tabular-nums">
-                    {String(series.tube_front_mm)}×{String(series.tube_side_mm)} mm
-                  </TableCell>
-                  <TableCell className="font-mono text-xs tabular-nums">
-                    {String(series.hole_diameter_mm)} mm ({series.hole_diameter_nominal})
-                  </TableCell>
-                  <TableCell className="font-mono text-xs tabular-nums">
-                    {String(series.hole_spacing_main_mm)} mm
-                    {series.hole_spacing_bench_mm !== null ? ` / ${String(series.hole_spacing_bench_mm)} mm` : ""}
-                  </TableCell>
-                  <TableCell className="pr-4 text-xs sm:pr-5">
-                    {series.hole_faces === 4 ? copy.common.fourSidedHoles : copy.common.twoSidedHoles}
-                  </TableCell>
+      {seriesList.length > 0 ? (
+        <Card className="overflow-hidden rounded-2xl border-border py-0 shadow-none">
+          <CardHeader className="border-b border-border px-4 py-3.5 sm:px-6">
+            <CardTitle className="font-heading text-base leading-6 font-semibold sm:text-lg">
+              {copy.spec.groupPhysical}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-secondary/35">
+                  <TableHead className="pl-4 sm:pl-6">{copy.common.racks}</TableHead>
+                  <TableHead>{copy.spec.tubeCrossSection}</TableHead>
+                  <TableHead>{copy.spec.holeDiameter}</TableHead>
+                  <TableHead>{copy.spec.holeSpacingMain}</TableHead>
+                  <TableHead className="pr-4 sm:pr-6">{copy.spec.holeFaces}</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+              </TableHeader>
+              <TableBody>
+                {seriesList.map((series) => (
+                  <TableRow key={series.id}>
+                    <TableCell className="pl-4 font-medium text-foreground sm:pl-6">
+                      {series.name}{" "}
+                      <span className="ml-1 text-xs font-normal text-muted-foreground">({series.generation})</span>
+                    </TableCell>
+                    <TableCell className="font-mono text-xs tabular-nums">
+                      {String(series.tube_front_mm)}×{String(series.tube_side_mm)} mm
+                    </TableCell>
+                    <TableCell className="font-mono text-xs tabular-nums">
+                      {String(series.hole_diameter_mm)} mm ({series.hole_diameter_nominal})
+                    </TableCell>
+                    <TableCell className="font-mono text-xs tabular-nums">
+                      {String(series.hole_spacing_main_mm)} mm
+                      {series.hole_spacing_bench_mm !== null ? ` / ${String(series.hole_spacing_bench_mm)} mm` : ""}
+                    </TableCell>
+                    <TableCell className="pr-4 text-xs sm:pr-6">
+                      {series.hole_faces === 4 ? copy.common.fourSidedHoles : copy.common.twoSidedHoles}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      ) : null}
 
       {/* Generation diffs if any */}
       {genDiffs.length > 0 ? (
-        <Card className="overflow-hidden border-status-warn-stroke/60 py-0">
-          <CardHeader className="border-b border-border bg-status-warn-bg/50 px-4 py-3 sm:px-5">
-            <CardTitle className="text-base font-semibold text-status-warn-fg">
+        <Card className="overflow-hidden rounded-2xl border-status-warn-stroke/60 py-0 shadow-none">
+          <CardHeader className="border-b border-border bg-status-warn-bg/50 px-4 py-3.5 sm:px-6">
+            <CardTitle className="font-heading text-base font-semibold text-status-warn-fg">
               {copy.detail.generationDiffTitle}
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3 p-4 sm:p-5">
+          <CardContent className="space-y-3 p-4 sm:p-6">
             {genDiffs.map((diff) => (
               <div key={`${diff.previous_series_id}-${diff.current_series_id}`} className="space-y-1.5 text-sm">
                 <p className="font-semibold text-foreground">
@@ -172,81 +290,6 @@ export function BrandDetailView({ locale, brand }: BrandDetailViewProps) {
             ))}
           </CardContent>
         </Card>
-      ) : null}
-
-      {/* Models Grid */}
-      {models.length > 0 ? (
-        <section className="space-y-3.5">
-          <h2 className="text-[22px] leading-7 font-bold text-foreground">
-            {brand.name} {copy.common.racks} ({String(models.length)})
-          </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {models.map((model) => {
-              const series = seriesById.get(model.series_id);
-              const variants = getVariantsByModel(model.slug);
-              const price = formatMsrpRange(variants, locale);
-              return (
-                <Link key={model.slug} href={translator.path(`/racks/${model.slug}/`)} className="group block">
-                  <Card className="h-full overflow-hidden py-0 transition-colors group-hover:border-foreground">
-                    <div className="p-4">
-                      <RackVisualPlaceholder
-                        kind="rack"
-                        structureType={model.structure_type}
-                        imagePublicPath={model.image_public_path}
-                        imageAlt={model.image_alt ?? model.name}
-                        dimensionTag={
-                          series !== undefined
-                            ? `${String(series.tube_front_mm)}×${String(series.tube_side_mm)} mm`
-                            : undefined
-                        }
-                      />
-                      <p className="mt-3 text-xs text-muted-foreground">{copy.structureTypes[model.structure_type]}</p>
-                      <h3 className="mt-0.5 line-clamp-2 text-[15px] leading-[22px] font-semibold text-foreground group-hover:underline">
-                        {model.name}
-                      </h3>
-                      <p className="mt-2 text-sm font-bold text-foreground tabular-nums">
-                        {price ?? copy.variants.msrpNotListed}
-                      </p>
-                    </div>
-                  </Card>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      ) : null}
-
-      {/* Attachments Grid */}
-      {attachments.length > 0 ? (
-        <section className="space-y-3.5">
-          <h2 className="text-[22px] leading-7 font-bold text-foreground">
-            {brand.name} {copy.common.attachments} ({String(attachments.length)})
-          </h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {attachments.map((att) => (
-              <Link key={att.slug} href={translator.path(`/attachments/${att.slug}/`)} className="group block">
-                <Card className="h-full py-3.5 transition-colors group-hover:border-foreground">
-                  <CardContent className="flex items-start justify-between gap-2 px-4">
-                    <div className="min-w-0">
-                      <p className="text-[11px] text-muted-foreground">{copy.attachmentCategories[att.category]}</p>
-                      <h3 className="mt-0.5 line-clamp-2 text-sm font-semibold text-foreground group-hover:underline">
-                        {att.name}
-                      </h3>
-                      <p className="mt-1 font-mono text-[11px] text-muted-foreground tabular-nums">
-                        {att.pin_diameter_mm !== null
-                          ? `Ø ${String(att.pin_diameter_mm)} mm`
-                          : copy.mountTypes[att.mount_type]}
-                      </p>
-                    </div>
-                    <span className="shrink-0 text-xs font-bold text-foreground tabular-nums">
-                      {formatMsrp(att.msrp_cents, att.currency, locale) ?? "—"}
-                    </span>
-                  </CardContent>
-                </Card>
-              </Link>
-            ))}
-          </div>
-        </section>
       ) : null}
     </div>
   );

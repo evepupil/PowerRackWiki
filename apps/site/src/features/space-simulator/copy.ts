@@ -51,6 +51,16 @@ export interface SpaceSimulatorCopy {
   readonly validRangePrefix: string;
   readonly effectiveCeilingLabel: string;
   readonly scoreboardHeading: string;
+  readonly blueprintCardTitle: string;
+  readonly fixesHeading: string;
+  readonly allClearNotice: string;
+  readonly shortChecks: {
+    readonly plate_loading: string;
+    readonly sleeve_pinch: string;
+    readonly rack_height: string;
+    readonly pullup_headroom: string;
+    readonly overhead_press: string;
+  };
   readonly checks: {
     readonly plate_loading: string;
     readonly sleeve_pinch: string;
@@ -127,6 +137,16 @@ const COPY_BY_LOCALE: Record<Locale, SpaceSimulatorCopy> = {
     validRangePrefix: "Valid range:",
     effectiveCeilingLabel: "Eff. Ceiling",
     scoreboardHeading: "5-Point Clearance Check",
+    blueprintCardTitle: "Dual-View 2D Garage Blueprint",
+    fixesHeading: "Room Fixes & Options",
+    allClearNotice: "All 5 clearances pass — clear for setup.",
+    shortChecks: {
+      plate_loading: "Plate Loading",
+      sleeve_pinch: "Sleeve Gap",
+      rack_height: "Rack Height",
+      pullup_headroom: "Pull-Up",
+      overhead_press: "OHP",
+    },
     checks: {
       plate_loading: "Plate Loading (Min Side)",
       sleeve_pinch: "Sleeve Pinch Gap",
@@ -231,6 +251,16 @@ const COPY_BY_LOCALE: Record<Locale, SpaceSimulatorCopy> = {
     validRangePrefix: "Gültiger Bereich:",
     effectiveCeilingLabel: "Nutzhöhe",
     scoreboardHeading: "5-Punkte-Freiraumprüfung",
+    blueprintCardTitle: "2D-Garagen-Bauplan (Draufsicht & Profil)",
+    fixesHeading: "Lösungen & Optionen",
+    allClearNotice: "Alle 5 Freiraumprüfungen bestanden.",
+    shortChecks: {
+      plate_loading: "Scheiben",
+      sleeve_pinch: "Hülsenspalt",
+      rack_height: "Rack-Höhe",
+      pullup_headroom: "Klimmzug",
+      overhead_press: "OHP",
+    },
     checks: {
       plate_loading: "Scheiben-Abstand (min)",
       sleeve_pinch: "Hülsenspalt",
@@ -333,6 +363,16 @@ const COPY_BY_LOCALE: Record<Locale, SpaceSimulatorCopy> = {
     validRangePrefix: "Plage valide :",
     effectiveCeilingLabel: "Plafond utile",
     scoreboardHeading: "Bilan 5 points",
+    blueprintCardTitle: "Plan 2D Garage (Dessus & Profil)",
+    fixesHeading: "Solutions & Options",
+    allClearNotice: "Les 5 vérifications d'espace sont conformes.",
+    shortChecks: {
+      plate_loading: "Disques",
+      sleeve_pinch: "Manchon",
+      rack_height: "Hauteur rack",
+      pullup_headroom: "Tractions",
+      overhead_press: "OHP",
+    },
     checks: {
       plate_loading: "Chargement disques",
       sleeve_pinch: "Jeu manchon",
@@ -435,6 +475,16 @@ const COPY_BY_LOCALE: Record<Locale, SpaceSimulatorCopy> = {
     validRangePrefix: "Rango válido:",
     effectiveCeilingLabel: "Techo útil",
     scoreboardHeading: "Chequeo de 5 holguras",
+    blueprintCardTitle: "Plano 2D de Garaje (Planta y Alzado)",
+    fixesHeading: "Soluciones y Opciones",
+    allClearNotice: "Las 5 comprobaciones de espacio son correctas.",
+    shortChecks: {
+      plate_loading: "Discos",
+      sleeve_pinch: "Manga",
+      rack_height: "Altura rack",
+      pullup_headroom: "Dominadas",
+      overhead_press: "OHP",
+    },
     checks: {
       plate_loading: "Carga de discos",
       sleeve_pinch: "Holgura manga",
@@ -537,6 +587,16 @@ const COPY_BY_LOCALE: Record<Locale, SpaceSimulatorCopy> = {
     validRangePrefix: "有効範囲:",
     effectiveCeilingLabel: "有効天井高",
     scoreboardHeading: "5項目クリアランス診断",
+    blueprintCardTitle: "2D ガレージ設計図（上面・側面）",
+    fixesHeading: "改善オプション・修正提案",
+    allClearNotice: "5項目のクリアランス診断をすべてクリアしました。",
+    shortChecks: {
+      plate_loading: "装填余白",
+      sleeve_pinch: "スリーブ",
+      rack_height: "ラック高",
+      pullup_headroom: "懸垂",
+      overhead_press: "OHP",
+    },
     checks: {
       plate_loading: "左右プレート装填余白",
       sleeve_pinch: "スリーブ挟み込み隙間",
@@ -639,6 +699,16 @@ const COPY_BY_LOCALE: Record<Locale, SpaceSimulatorCopy> = {
     validRangePrefix: "合法范围：",
     effectiveCeilingLabel: "有效净高",
     scoreboardHeading: "5 项核心空间体检",
+    blueprintCardTitle: "2D 车库俯视 / 侧视工程蓝图",
+    fixesHeading: "空间优化与一键修复方案",
+    allClearNotice: "全部 5 项空间体检均已安全通过。",
+    shortChecks: {
+      plate_loading: "装片净空",
+      sleeve_pinch: "套筒距",
+      rack_height: "架高余量",
+      pullup_headroom: "引体净空",
+      overhead_press: "站姿 OHP",
+    },
     checks: {
       plate_loading: "两侧装片净空",
       sleeve_pinch: "套筒夹手距",

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AlertTriangleIcon, ArrowRightIcon, CheckCircle2Icon, WrenchIcon, XCircleIcon } from "lucide-react";
+import { AlertTriangleIcon, ArrowRightIcon, CheckCircle2Icon, WrenchIcon, XCircleIcon, XIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { CompatibilityLevel, Locale } from "@powerrack/catalog";
 import { compareRacks } from "@powerrack/rack-core";
@@ -163,66 +163,70 @@ export function DynamicCompareClient({ locale, initialSlugs }: DynamicCompareCli
 
   return (
     <div className="space-y-6">
-      {/* Rack selector controls */}
-      <Card className="py-4">
-        <CardContent className="flex flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-          <div className="space-y-1">
-            <p className="text-sm font-semibold text-foreground">{copy.compare.selectRacks}</p>
-            <div className="flex flex-wrap gap-1.5">
-              {columns.map((col) => (
-                <Badge key={col.model.slug} variant="secondary" className="gap-1.5 py-1 pr-1.5 pl-2.5 text-xs">
-                  <span className="max-w-[180px] truncate">{col.model.name}</span>
-                  <button
-                    type="button"
-                    onClick={() => handleRemove(col.model.slug)}
-                    className="rounded-full bg-card px-1 text-[10px] text-muted-foreground hover:text-foreground"
-                  >
-                    ×
-                  </button>
-                </Badge>
-              ))}
-            </div>
+      {/* Rack selector toolbar */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div className="space-y-1.5">
+          <p className="text-xs font-semibold text-muted-foreground">{copy.compare.selectRacks}</p>
+          <div className="flex flex-wrap gap-2">
+            {columns.map((col) => (
+              <span
+                key={col.model.slug}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/50 py-1 pr-2 pl-3 text-xs font-medium text-foreground"
+              >
+                <span className="max-w-[180px] truncate">{col.model.name}</span>
+                <button
+                  type="button"
+                  aria-label={`${copy.compare.remove} ${col.model.name}`}
+                  onClick={() => handleRemove(col.model.slug)}
+                  className="rounded-full p-0.5 text-muted-foreground hover:text-foreground"
+                >
+                  <XIcon className="size-3" aria-hidden="true" />
+                </button>
+              </span>
+            ))}
           </div>
+        </div>
 
-          {selectedSlugs.length < 4 ? (
-            <div className="w-full sm:w-[280px]">
-              <Select value={addValue} onValueChange={handleAdd}>
-                <SelectTrigger aria-label={copy.compare.addRackPlaceholder}>
-                  <SelectValue placeholder={copy.compare.addRackPlaceholder} />
-                </SelectTrigger>
-                <SelectContent>
-                  {availableToAdd.map((m) => (
-                    <SelectItem key={m.slug} value={m.slug}>
-                      {m.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          ) : null}
-        </CardContent>
-      </Card>
+        {selectedSlugs.length < 4 ? (
+          <div className="w-full sm:w-[280px]">
+            <Select value={addValue} onValueChange={handleAdd}>
+              <SelectTrigger aria-label={copy.compare.addRackPlaceholder} className="rounded-full bg-card">
+                <SelectValue placeholder={copy.compare.addRackPlaceholder} />
+              </SelectTrigger>
+              <SelectContent>
+                {availableToAdd.map((m) => (
+                  <SelectItem key={m.slug} value={m.slug}>
+                    {m.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        ) : null}
+      </div>
 
       {columns.length < 2 ? (
-        <Card className="py-8 text-center">
-          <CardContent className="text-sm text-muted-foreground">{copy.compare.needTwoRacks}</CardContent>
-        </Card>
+        <div className="rounded-2xl border border-border bg-card px-6 py-10 text-center text-sm text-muted-foreground">
+          {copy.compare.needTwoRacks}
+        </div>
       ) : (
         <>
           <CompareTable locale={locale} items={columns} onRemove={handleRemove} />
 
           {/* Directional Tolerance Analysis (First vs Second selected rack) */}
           {pairwiseDiff !== null ? (
-            <Card className="py-5">
-              <CardHeader className="px-4 pb-0 sm:px-5">
+            <Card className="rounded-2xl border-border py-5 shadow-none">
+              <CardHeader className="px-4 pb-0 sm:px-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <CardTitle className="text-lg leading-6 font-semibold">{copy.compare.directionalTitle}</CardTitle>
+                    <CardTitle className="font-heading text-base leading-6 font-semibold sm:text-lg">
+                      {copy.compare.directionalTitle}
+                    </CardTitle>
                     <CardDescription className="mt-0.5 text-xs">
                       {pairwiseDiff.leftLabel} ⇄ {pairwiseDiff.rightLabel} · {copy.compare.directionalSub}
                     </CardDescription>
                   </div>
-                  <Button asChild size="sm" variant="outline">
+                  <Button asChild size="sm" variant="outline" className="rounded-full">
                     <Link
                       href={`${translator.path("/compatibility/")}?mode=diff&left=${encodeURIComponent(pairwiseDiff.leftSeries.id)}&right=${encodeURIComponent(pairwiseDiff.rightSeries.id)}`}
                     >
@@ -247,19 +251,19 @@ export function DynamicCompareClient({ locale, initialSlugs }: DynamicCompareCli
                 </div>
               </CardHeader>
 
-              <CardContent className="mt-4 grid grid-cols-1 gap-3 px-4 sm:grid-cols-2 sm:px-5">
+              <CardContent className="mt-4 grid grid-cols-1 gap-3 px-4 sm:grid-cols-2 sm:px-6">
                 {pairwiseDiff.syntheticProbes.map((probe) => (
-                  <div key={probe.probeType} className="rounded-lg border border-border bg-secondary/20 p-3.5">
+                  <div key={probe.probeType} className="rounded-xl border border-border bg-secondary/20 p-3.5">
                     <p className="text-sm font-semibold text-foreground">{probeLabel(probe.probeType)}</p>
                     <div className="mt-2.5 space-y-2 text-xs">
-                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card px-2.5 py-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2">
                         <span className="text-muted-foreground">{copy.compare.directionAToB}</span>
                         <Badge variant={getCompatBadgeVariant(probe.leftOnRight.level)}>
                           <CompatIcon level={probe.leftOnRight.level} />
                           <span>{translator.t(`compat.level.${probe.leftOnRight.level}`)}</span>
                         </Badge>
                       </div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card px-2.5 py-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2">
                         <span className="text-muted-foreground">{copy.compare.directionBToA}</span>
                         <Badge variant={getCompatBadgeVariant(probe.rightOnLeft.level)}>
                           <CompatIcon level={probe.rightOnLeft.level} />

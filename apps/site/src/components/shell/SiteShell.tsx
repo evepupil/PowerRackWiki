@@ -12,7 +12,7 @@ export interface SiteShellProps {
 }
 
 /**
- * 全站公共壳层：组合 SitePreferencesProvider + 无障碍跳链 + 72px 吸顶顶栏 + 1280px 主容器 + 合规页脚。
+ * 全站公共壳层：组合 SitePreferencesProvider + 无障碍跳链 + 80px 吸顶顶栏 + 1280px 主容器 + 简洁页脚。
  */
 export function SiteShell({ locale, children }: SiteShellProps) {
   const copy = getShellCopy(locale);

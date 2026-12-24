@@ -30,6 +30,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-tile: var(--tile);
+  --color-tile-inverse: var(--tile-inverse);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -102,12 +103,13 @@
   --popover: #ffffff;
   --popover-foreground: #222222;
   --tile: #ffffff;
+  --tile-inverse: #222222;
   --foreground: #222222;
   --primary: #222222;
   --primary-foreground: #ffffff;
-  --muted-foreground: #666666;
-  --border: #e6e6e6;
-  --input: #d8d8d8;
+  --muted-foreground: #6a6a6a;
+  --border: #e8e8e8;
+  --input: #dddddd;
   --secondary: #ebebeb;
   --secondary-foreground: #222222;
   --muted: #ebebeb;
@@ -156,6 +158,7 @@
     --popover: #1f1f1f;
     --popover-foreground: #ededed;
     --tile: #ececec;
+    --tile-inverse: #222222;
     --foreground: #ededed;
     --primary: #ededed;
     --primary-foreground: #121212;
@@ -204,6 +207,7 @@
   --popover: #1f1f1f;
   --popover-foreground: #ededed;
   --tile: #ececec;
+  --tile-inverse: #222222;
   --foreground: #ededed;
   --primary: #ededed;
   --primary-foreground: #121212;
@@ -244,6 +248,13 @@
   --blueprint-grid: #242424;
 }
 
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
@@ -256,6 +267,18 @@
   html {
     @apply font-sans antialiased;
     color-scheme: light dark;
+  }
+
+  html:lang(ja) {
+    font-family:
+      "Figtree", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans JP",
+      sans-serif;
+  }
+
+  html:lang(zh) {
+    font-family:
+      "Figtree", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC",
+      "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
   }
 
   html.light {

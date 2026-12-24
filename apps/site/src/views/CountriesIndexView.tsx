@@ -1,10 +1,13 @@
-import Link from "next/link";
-import { ArrowRightIcon } from "lucide-react";
-import type { Locale } from "@powerrack/catalog";
+import type { Brand, Locale, RackModel } from "@powerrack/catalog";
 
-import { getCatalogCopy } from "@/components/catalog";
-import { Badge, Card, CardContent } from "@/components/ui";
-import { getCountriesSummary } from "@/lib/data";
+import {
+  CountryCard,
+  getCatalogCopy,
+  hasRealProductImage,
+  resolveProductImage,
+  type ImageStripItem,
+} from "@/components/catalog";
+import { getCountriesSummary, getModelsByBrand } from "@/lib/data";
 import { getTranslator } from "@/lib/i18n";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
@@ -14,14 +17,49 @@ export interface CountriesIndexViewProps {
   readonly locale: Locale;
 }
 
-const INTRO_BY_LOCALE: Record<Locale, string> = {
-  en: "Explore power rack brands grouped by country of origin alongside each nation's metric versus imperial upright ecosystem.",
-  de: "Entdecke Power-Rack-Marken nach Herkunftsland samt metrischem vs. imperialem Pfosten-Ökosystem.",
-  fr: "Explorez les marques de power racks par pays d'origine et la répartition métrique / impérial de chaque écosystème.",
-  es: "Explora marcas de power racks por país de origen junto con su ecosistema métrico frente a imperial.",
-  ja: "ブランド原産国別にパワーラックメーカーを整理し、各国のメートル法・インチ規格の分布を比較できます。",
-  zh: "按品牌产地国汇总深蹲架厂商、收录架型与配件规模，并直观查看各国公制与英制管材生态分布。",
+const RACKS_UNIT: Record<Locale, string> = {
+  en: "racks",
+  de: "Racks",
+  fr: "racks",
+  es: "racks",
+  ja: "ラック",
+  zh: "款架子",
 };
+
+function selectCountryShowcase(brands: readonly Brand[]): ImageStripItem[] {
+  const chosen: RackModel[] = [];
+  const usedSlugs = new Set<string>();
+
+  for (const brand of brands) {
+    if (chosen.length >= 3) break;
+    const models = [...getModelsByBrand(brand.slug)].sort(
+      (a, b) => (hasRealProductImage(b) ? 1 : 0) - (hasRealProductImage(a) ? 1 : 0),
+    );
+    const candidate = models.find((m) => !usedSlugs.has(m.slug));
+    if (candidate !== undefined) {
+      chosen.push(candidate);
+      usedSlugs.add(candidate.slug);
+    }
+  }
+
+  if (chosen.length < 3) {
+    const pool = brands
+      .flatMap((brand) => getModelsByBrand(brand.slug).filter((m) => !usedSlugs.has(m.slug)))
+      .sort((a, b) => (hasRealProductImage(b) ? 1 : 0) - (hasRealProductImage(a) ? 1 : 0));
+    for (const model of pool) {
+      if (chosen.length >= 3) break;
+      chosen.push(model);
+      usedSlugs.add(model.slug);
+    }
+  }
+
+  return chosen.map((model) => ({
+    key: model.slug,
+    image: resolveProductImage(model),
+    fallbackKind: "rack" as const,
+    fallbackStructureType: model.structure_type,
+  }));
+}
 
 export function CountriesIndexView({ locale }: CountriesIndexViewProps) {
   const translator = getTranslator(locale);
@@ -34,71 +72,31 @@ export function CountriesIndexView({ locale }: CountriesIndexViewProps) {
   ];
 
   return (
-    <div>
+    <div className="space-y-6">
       <JsonLd data={buildBreadcrumbJsonLd(locale, breadcrumbs)} />
-      <WikiBreadcrumbs locale={locale} items={breadcrumbs} />
 
-      <header className="mb-6 space-y-2">
-        <h1 className="text-[28px] leading-[34px] font-bold tracking-tight text-foreground">{copy.common.countries}</h1>
-        <p className="max-w-3xl text-[15px] leading-[22px] text-muted-foreground">{INTRO_BY_LOCALE[locale]}</p>
-      </header>
+      <div>
+        <WikiBreadcrumbs locale={locale} items={breadcrumbs} />
+        <header>
+          <h1 className="font-heading text-[26px] leading-[32px] font-bold tracking-tight text-foreground sm:text-[28px] sm:leading-[34px]">
+            {copy.common.countries}
+          </h1>
+        </header>
+      </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-5 lg:grid-cols-4">
         {countries.map((summary) => {
           const countryName = copy.countriesMap[summary.code] ?? summary.code;
-          const metricPct =
-            summary.brandCount > 0 ? Math.round((summary.metricBrandCount / summary.brandCount) * 100) : 0;
-
+          const brandList = summary.brands.map((b) => b.name).join(", ");
+          const showcase = selectCountryShowcase(summary.brands);
           return (
-            <Link
+            <CountryCard
               key={summary.code}
               href={translator.path(`/countries/${summary.code.toLowerCase()}/`)}
-              className="group block"
-            >
-              <Card className="flex h-full flex-col justify-between py-4 transition-colors group-hover:border-foreground">
-                <CardContent className="space-y-3 px-4 sm:px-5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h2 className="text-lg leading-6 font-bold text-foreground group-hover:underline">
-                        {countryName}
-                      </h2>
-                      <p className="font-mono text-xs text-muted-foreground">{summary.code}</p>
-                    </div>
-                    <Badge variant={summary.dominantUnitSystem === "metric" ? "dimension" : "secondary"}>
-                      {summary.dominantUnitSystem === "metric" ? copy.common.metric : copy.common.imperial}
-                    </Badge>
-                  </div>
-
-                  {/* Metric vs Imperial split bar */}
-                  <div className="space-y-1">
-                    <div className="flex justify-between text-[11px] text-muted-foreground tabular-nums">
-                      <span>mm/kg: {String(summary.metricBrandCount)}</span>
-                      <span>in/lb: {String(summary.imperialBrandCount)}</span>
-                    </div>
-                    <div className="flex h-2 w-full overflow-hidden rounded-full bg-secondary">
-                      <div className="h-full bg-dimension-stroke" style={{ width: `${String(metricPct)}%` }} />
-                      <div className="h-full bg-brand" style={{ width: `${String(100 - metricPct)}%` }} />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5">
-                    {summary.brands.map((brand) => (
-                      <Badge key={brand.slug} variant="outline" className="text-[11px]">
-                        {brand.name}
-                      </Badge>
-                    ))}
-                  </div>
-                </CardContent>
-
-                <div className="mt-4 flex items-center justify-between border-t border-border px-4 pt-3 text-xs text-muted-foreground tabular-nums sm:px-5">
-                  <span>
-                    {String(summary.brandCount)} {copy.common.brandsCount} · {String(summary.modelCount)}{" "}
-                    {copy.common.modelsCount} · {String(summary.attachmentCount)} {copy.common.attachmentsCount}
-                  </span>
-                  <ArrowRightIcon className="size-3.5 text-foreground" aria-hidden="true" />
-                </div>
-              </Card>
-            </Link>
+              name={countryName}
+              summaryLine={`${String(summary.modelCount)} ${RACKS_UNIT[locale]} · ${brandList}`}
+              showcase={showcase}
+            />
           );
         })}
       </div>

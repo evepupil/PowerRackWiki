@@ -8,17 +8,27 @@ import {
   WrenchIcon,
   XCircleIcon,
 } from "lucide-react";
-import type { Attachment, Brand, CompatibilityLevel, Locale } from "@powerrack/catalog";
+import {
+  getDefaultUnitSystem,
+  type Attachment,
+  type Brand,
+  type CompatibilityLevel,
+  type Locale,
+} from "@powerrack/catalog";
 import { compareCompatibilityLevels, evaluateCompatibility } from "@powerrack/rack-core";
 
 import {
   AttachmentSpecTable,
+  BrandAvatar,
   getCatalogCopy,
   getCompatBadgeVariant,
-  getConfidenceBadgeVariant,
-  RackVisualPlaceholder,
+  PhotoLightbox,
+  ProductTile,
   RegionBuyCard,
+  resolveBrandMarks,
+  resolveProductImage,
 } from "@/components/catalog";
+import { DetailActionBar } from "@/components/catalog/SpecTable";
 import {
   Badge,
   Button,
@@ -37,11 +47,12 @@ import {
 import {
   getAllBrands,
   getAllSeries,
+  getAttachmentsByBrand,
   getModelsBySeries,
   getOverridesForAttachment,
   getSourcesForEntity,
 } from "@/lib/data";
-import { formatMsrp } from "@/lib/format";
+import { formatHoleSize, formatMsrp } from "@/lib/format";
 import { getTranslator } from "@/lib/i18n";
 import { buildAttachmentProductJsonLd, buildBreadcrumbJsonLd } from "@/lib/seo";
 
@@ -51,6 +62,68 @@ export interface AttachmentDetailViewProps {
   readonly locale: Locale;
   readonly attachment: Attachment;
   readonly brand: Brand;
+}
+
+const ATT_UI_COPY: Record<
+  Locale,
+  {
+    readonly viewPhoto: string;
+    readonly closePhoto: string;
+    readonly madeBy: string;
+    readonly attachmentsHere: string;
+    readonly pinWord: string;
+  }
+> = {
+  en: {
+    viewPhoto: "View photo",
+    closePhoto: "Close",
+    madeBy: "Made by",
+    attachmentsHere: "attachments here",
+    pinWord: "pin",
+  },
+  de: {
+    viewPhoto: "Foto ansehen",
+    closePhoto: "Schließen",
+    madeBy: "Hergestellt von",
+    attachmentsHere: "Zubehörteile hier",
+    pinWord: "Bolzen",
+  },
+  fr: {
+    viewPhoto: "Voir la photo",
+    closePhoto: "Fermer",
+    madeBy: "Fabriqué par",
+    attachmentsHere: "accessoires ici",
+    pinWord: "axe",
+  },
+  es: {
+    viewPhoto: "Ver foto",
+    closePhoto: "Cerrar",
+    madeBy: "Fabricado por",
+    attachmentsHere: "accesorios aquí",
+    pinWord: "pin",
+  },
+  ja: {
+    viewPhoto: "写真を見る",
+    closePhoto: "閉じる",
+    madeBy: "メーカー",
+    attachmentsHere: "パーツ収録",
+    pinWord: "ピン",
+  },
+  zh: {
+    viewPhoto: "查看大图",
+    closePhoto: "关闭",
+    madeBy: "品牌制造商",
+    attachmentsHere: "款配件已收录",
+    pinWord: "插销",
+  },
+};
+
+function extractDomain(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
 }
 
 function CompatIcon({ level }: { readonly level: CompatibilityLevel }) {
@@ -69,11 +142,14 @@ function CompatIcon({ level }: { readonly level: CompatibilityLevel }) {
 export function AttachmentDetailView({ locale, attachment, brand }: AttachmentDetailViewProps) {
   const translator = getTranslator(locale);
   const copy = getCatalogCopy(locale);
+  const ui = ATT_UI_COPY[locale];
+  const unitSystem = getDefaultUnitSystem(locale);
 
   const sources = getSourcesForEntity("attachment", attachment.slug);
   const overrides = getOverridesForAttachment(attachment.slug);
   const allSeries = getAllSeries();
   const brandMap = new Map(getAllBrands().map((b) => [b.slug, b]));
+  const brandAttachmentCount = getAttachmentsByBrand(brand.slug).length;
 
   const seriesFitList = allSeries
     .map((series) => {
@@ -101,6 +177,10 @@ export function AttachmentDetailView({ locale, attachment, brand }: AttachmentDe
 
   const compatibleSeries = seriesFitList.filter((item) => item.evaluation.level !== "L4_incompatible");
   const priceLabel = formatMsrp(attachment.msrp_cents, attachment.currency, locale);
+  const productImage = resolveProductImage(attachment);
+  const { iconMark } = resolveBrandMarks(brand);
+  const countryName = copy.countriesMap[brand.country_code] ?? brand.country_code;
+  const brandDomain = extractDomain(brand.website_url);
 
   const breadcrumbs = [
     { name: copy.common.home, routePath: "/" },
@@ -109,91 +189,151 @@ export function AttachmentDetailView({ locale, attachment, brand }: AttachmentDe
     { name: attachment.name, routePath: `/attachments/${attachment.slug}/` },
   ];
 
-  const dimTag =
+  const targetTubeLabel =
     attachment.target_tube_front_mm !== null && attachment.target_tube_side_mm !== null
       ? `${String(attachment.target_tube_front_mm)}×${String(attachment.target_tube_side_mm)} mm`
-      : attachment.pin_diameter_mm !== null
-        ? `Ø ${String(attachment.pin_diameter_mm)} mm`
-        : undefined;
+      : null;
+  const pinLabel = attachment.pin_diameter_mm !== null ? formatHoleSize(attachment.pin_diameter_mm, unitSystem) : null;
+
+  const keySpecParts = [
+    targetTubeLabel,
+    pinLabel ? `${pinLabel} ${ui.pinWord}` : null,
+    copy.mountTypes[attachment.mount_type],
+    attachment.uhmw_lined ? copy.common.uhmwLined : null,
+  ].filter((part): part is string => part !== null);
 
   return (
-    <div>
+    <div className="space-y-6">
       <JsonLd data={buildBreadcrumbJsonLd(locale, breadcrumbs)} />
       <JsonLd data={buildAttachmentProductJsonLd(locale, { attachment, brand })} />
-      <WikiBreadcrumbs locale={locale} items={breadcrumbs} />
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+      {/* Top Breadcrumbs + Title Row */}
+      <div>
+        <WikiBreadcrumbs locale={locale} items={breadcrumbs} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+            <h1 className="font-heading text-[26px] leading-[32px] font-bold tracking-tight text-foreground sm:text-[28px] sm:leading-[34px]">
+              {attachment.name}
+            </h1>
+            <Badge variant="outline" className="text-xs font-medium">
+              {copy.attachmentCategories[attachment.category]}
+            </Badge>
+          </div>
+          <DetailActionBar locale={locale} />
+        </div>
+      </div>
+
+      {/* Full-Width Wide Centered Real-Photo Showcase Stage */}
+      <div className="relative aspect-[16/9] max-h-[420px] w-full overflow-hidden rounded-2xl border border-border/70 md:aspect-[21/9]">
+        <ProductTile
+          image={productImage}
+          fit="contain"
+          priority
+          alt={attachment.image_alt ?? `${brand.name} ${attachment.name}`}
+          fallbackKind="attachment"
+          fallbackAttachmentCategory={attachment.category}
+          className="size-full"
+        />
+
+        {productImage !== null ? (
+          <PhotoLightbox
+            image={productImage}
+            alt={attachment.image_alt ?? `${brand.name} ${attachment.name}`}
+            title={`${brand.name} ${attachment.name}`}
+            caption={keySpecParts.join(" · ")}
+            triggerLabel={ui.viewPhoto}
+            closeLabel={ui.closePhoto}
+            className="absolute right-4 bottom-4 z-10"
+          />
+        ) : null}
+      </div>
+
+      {/* Below Photo Stage: 2-Column Layout */}
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
         {/* Left Main Content */}
         <div className="min-w-0 space-y-6">
-          <Card className="overflow-hidden py-0">
-            <div className="grid grid-cols-1 gap-5 p-4 sm:grid-cols-[200px_minmax(0,1fr)] sm:p-5">
-              <RackVisualPlaceholder
-                kind="attachment"
-                attachmentCategory={attachment.category}
-                imagePublicPath={attachment.image_public_path}
-                imageAlt={attachment.image_alt ?? `${brand.name} ${attachment.name}`}
-                dimensionTag={dimTag}
-                aspect="square"
-              />
+          <div className="space-y-1.5">
+            <h2 className="font-heading text-xl leading-7 font-semibold text-foreground sm:text-[22px]">
+              {copy.attachmentCategories[attachment.category]} · {copy.mountTypes[attachment.mount_type]}
+            </h2>
+            <p className="text-sm leading-5 text-muted-foreground tabular-nums">{keySpecParts.join(" · ")}</p>
+          </div>
 
-              <div className="flex flex-col justify-between gap-3">
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <Link
-                      href={translator.path(`/brands/${brand.slug}/`)}
-                      className="font-semibold text-brand hover:underline"
-                    >
-                      {brand.name}
-                    </Link>
-                    <Badge variant="secondary">{copy.attachmentCategories[attachment.category]}</Badge>
-                    <Badge variant="outline">{copy.mountTypes[attachment.mount_type]}</Badge>
-                    <Badge variant={getConfidenceBadgeVariant(attachment.confidence)}>
-                      {translator.t(`confidence.${attachment.confidence}`)}
-                    </Badge>
-                  </div>
-
-                  <h1 className="text-[28px] leading-[34px] font-bold tracking-tight text-foreground">
-                    {attachment.name}
-                  </h1>
-
-                  {attachment.notes !== undefined ? (
-                    <p className="text-base leading-[26px] text-foreground/90">{attachment.notes}</p>
-                  ) : null}
-
-                  {attachment.is_safety_critical ? (
-                    <div className="flex items-start gap-2 rounded-lg border border-status-warn-stroke/60 bg-status-warn-bg/60 px-3 py-2 text-xs leading-5 text-status-warn-fg">
-                      <ShieldAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                      <span>{translator.t("compat.safetyWarning")}</span>
-                    </div>
-                  ) : null}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3 text-xs text-muted-foreground tabular-nums">
-                  <span>
-                    {copy.common.verifiedOn}:{" "}
-                    <strong className="text-foreground">{translator.formatDate(attachment.last_verified_at)}</strong>
-                  </span>
-                  {attachment.uhmw_lined ? (
-                    <>
-                      <span>·</span>
-                      <Badge variant="l1" className="text-[11px]">
-                        {copy.common.uhmwLined}
-                      </Badge>
-                    </>
-                  ) : null}
-                </div>
-              </div>
+          {/* Real Brand Avatar Row (40px BrandAvatar) */}
+          <div className="flex items-center gap-3.5 border-y border-border py-5">
+            <Link href={translator.path(`/brands/${brand.slug}/`)} className="shrink-0 rounded-full">
+              <BrandAvatar name={brand.name} icon={iconMark} size="md" />
+            </Link>
+            <div className="min-w-0">
+              <p className="text-[15px] leading-5 font-medium text-foreground">
+                {ui.madeBy}{" "}
+                <Link
+                  href={translator.path(`/brands/${brand.slug}/`)}
+                  className="font-semibold underline underline-offset-3 hover:opacity-75"
+                >
+                  {brand.name}
+                </Link>
+              </p>
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm leading-5 text-muted-foreground tabular-nums">
+                <Link
+                  href={translator.path(`/countries/${brand.country_code.toLowerCase()}/`)}
+                  className="hover:text-foreground hover:underline"
+                >
+                  {countryName}
+                </Link>
+                <span>·</span>
+                <span>
+                  {String(brandAttachmentCount)} {ui.attachmentsHere}
+                </span>
+                <span>·</span>
+                <a
+                  href={brand.website_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-2 hover:text-foreground"
+                >
+                  {brandDomain}
+                </a>
+              </p>
             </div>
-          </Card>
+          </div>
 
+          {/* Notes + Safety Warning + Verified Date */}
+          <div className="space-y-3 border-b border-border pb-6">
+            {attachment.notes !== undefined ? (
+              <p className="text-base leading-7 text-foreground/90">{attachment.notes}</p>
+            ) : null}
+
+            {attachment.is_safety_critical ? (
+              <div
+                role="alert"
+                className="flex items-start gap-2.5 rounded-xl border border-status-warn-stroke/60 bg-status-warn-bg/60 px-3.5 py-2.5 text-xs leading-5 text-status-warn-fg"
+              >
+                <ShieldAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <span>{translator.t("compat.safetyWarning")}</span>
+              </div>
+            ) : null}
+
+            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground tabular-nums">
+              <span>
+                {copy.common.verifiedOn}: {translator.formatDate(attachment.last_verified_at)}
+              </span>
+              <span>·</span>
+              <span>{translator.t(`confidence.${attachment.confidence}`)}</span>
+            </div>
+          </div>
+
+          {/* Clean 2-Column Grouped Spec Table */}
           <AttachmentSpecTable locale={locale} attachment={attachment} sources={sources} />
 
-          {/* Compatible Rack Series Quick Overview */}
-          <Card className="overflow-hidden py-0">
-            <CardHeader className="border-b border-border bg-secondary/35 px-4 py-3.5 sm:px-5">
+          {/* Compatible Rack Series Quick Overview with Real Thumbnails */}
+          <Card className="overflow-hidden rounded-2xl border-border py-0 shadow-none">
+            <CardHeader className="border-b border-border px-4 py-4 sm:px-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <CardTitle className="text-lg leading-6 font-semibold">{copy.detail.compatRacksTitle}</CardTitle>
+                  <CardTitle className="font-heading text-base leading-6 font-semibold sm:text-lg">
+                    {copy.detail.compatRacksTitle}
+                  </CardTitle>
                   <CardDescription className="mt-0.5 text-xs">{copy.detail.compatRacksSub}</CardDescription>
                 </div>
                 <Badge variant="l1" className="tabular-nums">
@@ -205,11 +345,11 @@ export function AttachmentDetailView({ locale, attachment, brand }: AttachmentDe
             <CardContent className="p-0">
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead className="pl-4 text-xs sm:pl-5">{copy.common.racks}</TableHead>
+                  <TableRow className="bg-secondary/35">
+                    <TableHead className="pl-4 text-xs sm:pl-6">{copy.common.racks}</TableHead>
                     <TableHead className="text-xs">{copy.spec.tubeCrossSection}</TableHead>
                     <TableHead className="text-xs">{copy.spec.holeDiameter}</TableHead>
-                    <TableHead className="pr-4 text-xs sm:pr-5">{copy.detail.genImpact}</TableHead>
+                    <TableHead className="pr-4 text-xs sm:pr-6">{copy.detail.genImpact}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -220,19 +360,32 @@ export function AttachmentDetailView({ locale, attachment, brand }: AttachmentDe
                         : translator.path(`/brands/${item.series.brand_slug}/`);
                     return (
                       <TableRow key={item.series.id}>
-                        <TableCell className="py-3 pl-4 sm:pl-5">
-                          <Link href={targetHref} className="font-semibold text-foreground hover:underline">
-                            {item.seriesBrand?.name ?? item.series.brand_slug} {item.series.name}
-                          </Link>
-                          {item.evaluation.recommendedShimMm !== null ? (
-                            <p className="mt-0.5 font-mono text-[11px] text-status-warn-fg tabular-nums">
-                              UHMW: {String(item.evaluation.recommendedShimMm)} mm / side
-                            </p>
-                          ) : item.evaluation.adapterNote !== null ? (
-                            <p className="mt-0.5 line-clamp-2 text-[11px] text-status-adapter-fg">
-                              {item.evaluation.adapterNote}
-                            </p>
-                          ) : null}
+                        <TableCell className="py-3 pl-4 sm:pl-6">
+                          <div className="flex items-center gap-3">
+                            <ProductTile
+                              image={resolveProductImage(item.firstModel)}
+                              useThumb
+                              fit="contain"
+                              alt=""
+                              fallbackKind="rack"
+                              fallbackStructureType={item.firstModel?.structure_type}
+                              className="size-10 shrink-0 rounded-lg ring-1 ring-border/70"
+                            />
+                            <div className="min-w-0">
+                              <Link href={targetHref} className="font-semibold text-foreground hover:underline">
+                                {item.seriesBrand?.name ?? item.series.brand_slug} {item.series.name}
+                              </Link>
+                              {item.evaluation.recommendedShimMm !== null ? (
+                                <p className="mt-0.5 font-mono text-[11px] text-status-warn-fg tabular-nums">
+                                  UHMW: {String(item.evaluation.recommendedShimMm)} mm / side
+                                </p>
+                              ) : item.evaluation.adapterNote !== null ? (
+                                <p className="mt-0.5 line-clamp-2 text-[11px] text-status-adapter-fg">
+                                  {item.evaluation.adapterNote}
+                                </p>
+                              ) : null}
+                            </div>
+                          </div>
                         </TableCell>
                         <TableCell className="font-mono text-xs tabular-nums">
                           {String(item.series.tube_front_mm)}×{String(item.series.tube_side_mm)} mm
@@ -240,7 +393,7 @@ export function AttachmentDetailView({ locale, attachment, brand }: AttachmentDe
                         <TableCell className="font-mono text-xs tabular-nums">
                           Ø {String(item.series.hole_diameter_mm)} mm
                         </TableCell>
-                        <TableCell className="pr-4 sm:pr-5">
+                        <TableCell className="pr-4 sm:pr-6">
                           <Badge variant={getCompatBadgeVariant(item.evaluation.level)}>
                             <CompatIcon level={item.evaluation.level} />
                             <span>{translator.t(`compat.level.${item.evaluation.level}`)}</span>
@@ -255,44 +408,58 @@ export function AttachmentDetailView({ locale, attachment, brand }: AttachmentDe
           </Card>
         </div>
 
-        {/* Right Sticky 360px Sidebar */}
-        <aside className="space-y-4 lg:sticky lg:top-[88px]">
-          <Card className="py-5">
-            <CardHeader className="px-4 pb-0 sm:px-5">
-              <CardTitle className="text-base leading-6 font-semibold">{copy.detail.mountSummary}</CardTitle>
-            </CardHeader>
-            <CardContent className="mt-3 space-y-4 px-4 sm:px-5">
-              <dl className="grid grid-cols-2 gap-2.5 text-xs">
-                <div className="rounded-lg border border-border bg-secondary/30 p-2.5">
-                  <dt className="text-muted-foreground">{copy.spec.targetUpright}</dt>
-                  <dd className="mt-1 font-mono text-sm font-bold text-foreground tabular-nums">
-                    {attachment.target_tube_front_mm !== null && attachment.target_tube_side_mm !== null
-                      ? `${String(attachment.target_tube_front_mm)}×${String(attachment.target_tube_side_mm)} mm`
-                      : "—"}
-                  </dd>
-                </div>
-                <div className="rounded-lg border border-border bg-secondary/30 p-2.5">
-                  <dt className="text-muted-foreground">{copy.spec.pinDiameter}</dt>
-                  <dd className="mt-1 font-mono text-sm font-bold text-foreground tabular-nums">
-                    {attachment.pin_diameter_mm !== null ? `${String(attachment.pin_diameter_mm)} mm` : "—"}
-                  </dd>
-                </div>
-                <div className="rounded-lg border border-border bg-secondary/30 p-2.5">
-                  <dt className="text-muted-foreground">{copy.spec.pinCount}</dt>
-                  <dd className="mt-1 font-mono text-sm font-bold text-foreground tabular-nums">
-                    {String(attachment.pin_count)}
-                  </dd>
-                </div>
-                <div className="rounded-lg border border-border bg-secondary/30 p-2.5">
-                  <dt className="text-muted-foreground">{copy.spec.mountType}</dt>
-                  <dd className="mt-1 text-xs font-semibold text-foreground">
-                    {copy.mountTypes[attachment.mount_type]}
-                  </dd>
-                </div>
-              </dl>
+        {/* Right Sticky 360px Column */}
+        <aside className="space-y-4 lg:sticky lg:top-24">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-pill">
+            <div className="flex items-baseline gap-2">
+              <span className="font-heading text-2xl leading-8 font-bold tracking-tight text-foreground tabular-nums">
+                {targetTubeLabel ?? (pinLabel ? `${pinLabel} ${ui.pinWord}` : copy.mountTypes[attachment.mount_type])}
+              </span>
+              {targetTubeLabel && pinLabel ? (
+                <span className="text-sm text-muted-foreground tabular-nums">
+                  {pinLabel} {ui.pinWord}
+                </span>
+              ) : null}
+            </div>
 
-              <Button asChild variant="brand" className="w-full justify-between">
-                <Link href={translator.path("/compatibility/")}>
+            <dl className="mt-4 grid grid-cols-2 overflow-hidden rounded-xl border border-border text-xs">
+              <div className="border-r border-b border-border p-3">
+                <dt className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  {copy.spec.targetUpright}
+                </dt>
+                <dd className="mt-1 truncate font-mono text-sm font-medium text-foreground tabular-nums">
+                  {targetTubeLabel ?? "—"}
+                </dd>
+              </div>
+              <div className="border-b border-border p-3">
+                <dt className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  {copy.spec.pinDiameter}
+                </dt>
+                <dd className="mt-1 truncate font-mono text-sm font-medium text-foreground tabular-nums">
+                  {attachment.pin_diameter_mm !== null ? `${String(attachment.pin_diameter_mm)} mm` : "—"}
+                </dd>
+              </div>
+              <div className="border-r border-border p-3">
+                <dt className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  {copy.spec.pinCount}
+                </dt>
+                <dd className="mt-1 truncate font-mono text-sm font-medium text-foreground tabular-nums">
+                  {String(attachment.pin_count)}
+                </dd>
+              </div>
+              <div className="p-3">
+                <dt className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  {copy.spec.mountType}
+                </dt>
+                <dd className="mt-1 truncate text-sm font-medium text-foreground">
+                  {copy.mountTypes[attachment.mount_type]}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="mt-4">
+              <Button asChild variant="brand" className="h-11 w-full justify-between rounded-xl font-semibold">
+                <Link href={`${translator.path("/compatibility/")}?a=${encodeURIComponent(attachment.slug)}`}>
                   <span className="inline-flex items-center gap-2">
                     <LayersIcon className="size-4" aria-hidden="true" />
                     <span>{copy.detail.checkCompatibility}</span>
@@ -300,8 +467,8 @@ export function AttachmentDetailView({ locale, attachment, brand }: AttachmentDe
                   <ArrowRightIcon className="size-4" aria-hidden="true" />
                 </Link>
               </Button>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
           <RegionBuyCard
             locale={locale}

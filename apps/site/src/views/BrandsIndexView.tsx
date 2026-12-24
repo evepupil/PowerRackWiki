@@ -1,10 +1,17 @@
 import Link from "next/link";
-import { ArrowRightIcon } from "lucide-react";
-import type { Locale } from "@powerrack/catalog";
+import { ChevronRightIcon } from "lucide-react";
+import type { Attachment, Locale, RackModel } from "@powerrack/catalog";
 
-import { getCatalogCopy } from "@/components/catalog";
-import { Badge, Card, CardContent } from "@/components/ui";
-import { getAllBrands, getAttachmentsByBrand, getModelsByBrand, getSeriesByBrand } from "@/lib/data";
+import {
+  BrandAvatar,
+  getCatalogCopy,
+  hasRealProductImage,
+  ImageStrip,
+  resolveBrandMarks,
+  resolveProductImage,
+  type ImageStripItem,
+} from "@/components/catalog";
+import { getAttachmentsByBrand, getCountriesSummary, getModelsByBrand } from "@/lib/data";
 import { getTranslator } from "@/lib/i18n";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
@@ -14,19 +21,55 @@ export interface BrandsIndexViewProps {
   readonly locale: Locale;
 }
 
-const INTRO_BY_LOCALE: Record<Locale, string> = {
-  en: "Every tracked power rack manufacturer, including upright millimeter standard, country of origin, native unit ecosystem, and full series/attachment coverage.",
-  de: "Alle erfassten Power-Rack-Hersteller mit Pfosten-Millimeterstandard, Herkunftsland, Einheitensystem sowie Serien- und Zubehörabdeckung.",
-  fr: "Tous les fabricants suivis avec leur standard de montant en millimètres, pays d'origine, système d'unités et gamme complète.",
-  es: "Todos los fabricantes registrados con su estándar de poste en milímetros, país de origen, sistema de unidades y catálogo completo.",
-  ja: "収録している全パワーラックメーカーの支柱ミリ規格・原産国・標準単位系・シリーズおよびアタッチメント収録数の一覧です。",
-  zh: "汇总全站收录的所有深蹲架品牌，展示各品牌产地国、原生公英制体系、立柱系列数量与配件生态覆盖。",
+const BRAND_NOUN: Record<Locale, { readonly racks: string; readonly attachments: string }> = {
+  en: { racks: "racks", attachments: "attachments" },
+  de: { racks: "Racks", attachments: "Zubehör" },
+  fr: { racks: "racks", attachments: "accessoires" },
+  es: { racks: "racks", attachments: "accesorios" },
+  ja: { racks: "ラック", attachments: "パーツ" },
+  zh: { racks: "款架子", attachments: "款配件" },
 };
+
+function extractDomain(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+function selectBrandShowcase(models: readonly RackModel[], attachments: readonly Attachment[]): ImageStripItem[] {
+  const sortedModels = [...models].sort((a, b) => (hasRealProductImage(b) ? 1 : 0) - (hasRealProductImage(a) ? 1 : 0));
+  const items: ImageStripItem[] = sortedModels.slice(0, 3).map((m) => ({
+    key: `rack:${m.slug}`,
+    image: resolveProductImage(m),
+    fallbackKind: "rack" as const,
+    fallbackStructureType: m.structure_type,
+  }));
+
+  if (items.length < 3) {
+    const sortedAtts = [...attachments].sort(
+      (a, b) => (hasRealProductImage(b) ? 1 : 0) - (hasRealProductImage(a) ? 1 : 0),
+    );
+    for (const att of sortedAtts) {
+      if (items.length >= 3) break;
+      items.push({
+        key: `att:${att.slug}`,
+        image: resolveProductImage(att),
+        fallbackKind: "attachment" as const,
+        fallbackAttachmentCategory: att.category,
+      });
+    }
+  }
+
+  return items;
+}
 
 export function BrandsIndexView({ locale }: BrandsIndexViewProps) {
   const translator = getTranslator(locale);
   const copy = getCatalogCopy(locale);
-  const brands = getAllBrands();
+  const nouns = BRAND_NOUN[locale];
+  const countries = getCountriesSummary();
 
   const breadcrumbs = [
     { name: copy.common.home, routePath: "/" },
@@ -34,67 +77,80 @@ export function BrandsIndexView({ locale }: BrandsIndexViewProps) {
   ];
 
   return (
-    <div>
+    <div className="space-y-10">
       <JsonLd data={buildBreadcrumbJsonLd(locale, breadcrumbs)} />
-      <WikiBreadcrumbs locale={locale} items={breadcrumbs} />
 
-      <header className="mb-6 space-y-2">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h1 className="text-[28px] leading-[34px] font-bold tracking-tight text-foreground">{copy.common.brands}</h1>
-          <span className="text-xs font-medium text-muted-foreground tabular-nums">
-            {String(brands.length)} {copy.common.brandsCount}
-          </span>
-        </div>
-        <p className="max-w-3xl text-[15px] leading-[22px] text-muted-foreground">{INTRO_BY_LOCALE[locale]}</p>
-      </header>
+      <div>
+        <WikiBreadcrumbs locale={locale} items={breadcrumbs} />
+        <header>
+          <h1 className="font-heading text-[26px] leading-[32px] font-bold tracking-tight text-foreground sm:text-[28px] sm:leading-[34px]">
+            {copy.common.brands}
+          </h1>
+        </header>
+      </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {brands.map((brand) => {
-          const series = getSeriesByBrand(brand.slug);
-          const models = getModelsByBrand(brand.slug);
-          const attachments = getAttachmentsByBrand(brand.slug);
-          const countryName = copy.countriesMap[brand.country_code] ?? brand.country_code;
+      {/* Brands grouped by country (largest count first, clickable country heading with chevron) */}
+      <div className="space-y-10">
+        {countries.map((country) => {
+          const countryName = copy.countriesMap[country.code] ?? country.code;
+          const sortedBrands = [...country.brands].sort(
+            (a, b) => getModelsByBrand(b.slug).length - getModelsByBrand(a.slug).length || a.name.localeCompare(b.name),
+          );
 
           return (
-            <Link key={brand.slug} href={translator.path(`/brands/${brand.slug}/`)} className="group block">
-              <Card className="flex h-full flex-col justify-between py-4 transition-colors group-hover:border-foreground">
-                <CardContent className="space-y-3 px-4 sm:px-5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h2 className="text-lg leading-6 font-bold text-foreground group-hover:underline">
-                        {brand.name}
-                      </h2>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        {countryName} ({brand.country_code})
-                      </p>
-                    </div>
-                    <Badge variant={brand.default_unit_system === "metric" ? "dimension" : "secondary"}>
-                      {brand.default_unit_system === "metric" ? "mm / kg" : "in / lb"}
-                    </Badge>
-                  </div>
+            <section key={country.code} aria-labelledby={`country-brands-${country.code}`}>
+              <div className="mb-4 flex items-center justify-between gap-4">
+                <h2
+                  id={`country-brands-${country.code}`}
+                  className="font-heading text-xl font-semibold tracking-[-0.01em] text-foreground md:text-[22px]"
+                >
+                  <Link
+                    href={translator.path(`/countries/${country.code.toLowerCase()}/`)}
+                    className="group inline-flex items-center gap-1 rounded-md"
+                  >
+                    <span>{countryName}</span>
+                    <ChevronRightIcon
+                      className="size-5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5"
+                      strokeWidth={2.5}
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </h2>
+              </div>
 
-                  {brand.summary !== undefined ? (
-                    <p className="line-clamp-2 text-xs leading-5 text-muted-foreground">{brand.summary}</p>
-                  ) : null}
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {sortedBrands.map((brand) => {
+                  const models = getModelsByBrand(brand.slug);
+                  const attachments = getAttachmentsByBrand(brand.slug);
+                  const { iconMark } = resolveBrandMarks(brand);
+                  const showcase = selectBrandShowcase(models, attachments);
+                  const domain = extractDomain(brand.website_url);
 
-                  <div className="flex flex-wrap gap-1.5">
-                    {brand.regions.map((region) => (
-                      <Badge key={region} variant="outline" className="text-[11px]">
-                        {region}
-                      </Badge>
-                    ))}
-                  </div>
-                </CardContent>
-
-                <div className="mt-4 flex items-center justify-between border-t border-border px-4 pt-3 text-xs text-muted-foreground tabular-nums sm:px-5">
-                  <span>
-                    {String(series.length)} {copy.common.seriesCount} · {String(models.length)}{" "}
-                    {copy.common.modelsCount} · {String(attachments.length)} {copy.common.attachmentsCount}
-                  </span>
-                  <ArrowRightIcon className="size-3.5 text-foreground" aria-hidden="true" />
-                </div>
-              </Card>
-            </Link>
+                  return (
+                    <article key={brand.slug} className="group relative">
+                      <ImageStrip items={showcase} />
+                      <div className="mt-3 flex items-center gap-2.5">
+                        <BrandAvatar name={brand.name} icon={iconMark} size="sm" />
+                        <div className="min-w-0 flex-1">
+                          <h3 className="truncate text-[15px] leading-5 font-medium text-foreground">
+                            <Link
+                              href={translator.path(`/brands/${brand.slug}/`)}
+                              className="after:absolute after:inset-0 after:rounded-xl"
+                            >
+                              {brand.name}
+                            </Link>
+                          </h3>
+                          <p className="truncate text-xs leading-4 text-muted-foreground tabular-nums">
+                            {String(models.length)} {nouns.racks} · {String(attachments.length)} {nouns.attachments} ·{" "}
+                            {domain}
+                          </p>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
           );
         })}
       </div>

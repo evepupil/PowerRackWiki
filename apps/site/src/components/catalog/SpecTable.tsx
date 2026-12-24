@@ -1,6 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import Link from "next/link";
+import { CheckIcon, ChevronDownIcon, PlusIcon, ShareIcon } from "lucide-react";
 import type {
   Attachment,
   ConfidenceLevel,
@@ -12,17 +14,7 @@ import type {
   SourceRecord,
 } from "@powerrack/catalog";
 
-import {
-  Badge,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Table,
-  TableBody,
-  TableCell,
-  TableRow,
-} from "@/components/ui";
+import { Badge, cn } from "@/components/ui";
 import { useUnits } from "@/lib/unit-context";
 
 import { getCatalogCopy } from "./catalog-copy";
@@ -57,6 +49,70 @@ export interface AttachmentSpecTableProps {
   readonly sources?: readonly SourceRecord[] | undefined;
 }
 
+export interface DetailActionBarProps {
+  readonly locale: Locale;
+  readonly compareHref?: string | undefined;
+  readonly compareLabel?: string | undefined;
+}
+
+const ACTION_COPY: Record<Locale, { readonly share: string; readonly copied: string; readonly compare: string }> = {
+  en: { share: "Share", copied: "Copied", compare: "Compare" },
+  de: { share: "Teilen", copied: "Kopiert", compare: "Vergleichen" },
+  fr: { share: "Partager", copied: "Copié", compare: "Comparer" },
+  es: { share: "Compartir", copied: "Copiado", compare: "Comparar" },
+  ja: { share: "共有", copied: "コピー済", compare: "比較" },
+  zh: { share: "分享", copied: "已复制", compare: "对比" },
+};
+
+/**
+ * Title-row right-side Share (copy URL) + Compare action buttons matching grinderwiki product-desktop.png.
+ */
+export function DetailActionBar({ locale, compareHref, compareLabel }: DetailActionBarProps) {
+  const [copied, setCopied] = useState(false);
+  const copy = ACTION_COPY[locale];
+
+  const handleShare = async () => {
+    if (typeof window === "undefined") return;
+    const url = window.location.href;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(url);
+      }
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+      <button
+        type="button"
+        onClick={() => void handleShare()}
+        className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-foreground underline-offset-4 transition-colors hover:bg-secondary"
+      >
+        {copied ? (
+          <CheckIcon className="size-4" strokeWidth={2} aria-hidden="true" />
+        ) : (
+          <ShareIcon className="size-4" strokeWidth={1.75} aria-hidden="true" />
+        )}
+        <span className="underline">{copied ? copy.copied : copy.share}</span>
+      </button>
+
+      {compareHref ? (
+        <Link
+          href={compareHref}
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-foreground underline-offset-4 transition-colors hover:bg-secondary"
+        >
+          <PlusIcon className="size-4" strokeWidth={2} aria-hidden="true" />
+          <span className="underline">{compareLabel ?? copy.compare}</span>
+        </Link>
+      ) : null}
+    </div>
+  );
+}
+
 function findFieldSource(
   sources: readonly SourceRecord[] | undefined,
   fieldNames: readonly string[],
@@ -85,7 +141,21 @@ function renderMissingOrValue(
   return <MissingTriStateBadge locale={locale} reason={missingMeta?.reason ?? fallbackReason} meta={missingMeta} />;
 }
 
-function SpecGroupsCard({ locale, groups }: { readonly locale: Locale; readonly groups: readonly SpecGroup[] }) {
+/**
+ * Clean 2-column grouped specification table matching wiki-tpl & grinderwiki:
+ * - Subtle hairline dividers between rows and groups
+ * - Numbered source footnote popovers inline with labels
+ * - Responsive mobile collapsible groups (all content kept in DOM for SEO)
+ */
+function SpecGroupsSection({ locale, groups }: { readonly locale: Locale; readonly groups: readonly SpecGroup[] }) {
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
+    const init: Record<string, boolean> = {};
+    groups.forEach((g, idx) => {
+      init[g.title] = idx === 0;
+    });
+    return init;
+  });
+
   const numberedGroups = groups.reduce<{
     readonly counter: number;
     readonly items: readonly {
@@ -111,50 +181,75 @@ function SpecGroupsCard({ locale, groups }: { readonly locale: Locale; readonly 
     { counter: 0, items: [] },
   ).items;
 
+  const toggleGroup = (title: string) => {
+    setOpenGroups((prev) => ({ ...prev, [title]: !(prev[title] ?? false) }));
+  };
+
   return (
-    <div className="space-y-4">
-      {numberedGroups.map((group) => (
-        <Card key={group.title} className="overflow-hidden py-0">
-          <CardHeader className="border-b border-border bg-secondary/35 px-4 py-3 sm:px-5">
-            <CardTitle className="text-base leading-6 font-semibold">{group.title}</CardTitle>
-          </CardHeader>
-          <CardContent className="p-0">
-            <Table>
-              <TableBody>
-                {group.rows.map((row) => {
-                  const hasSource =
-                    row.sourceUrl !== undefined && row.confidence !== undefined && row.verifiedAt !== undefined;
-                  return (
-                    <TableRow key={row.key}>
-                      <TableCell className="w-[46%] py-3 pl-4 text-sm text-muted-foreground sm:w-[42%] sm:pl-5">
-                        <span className="inline-flex items-center">
-                          <span>{row.label}</span>
-                          {hasSource &&
-                          row.sourceUrl !== undefined &&
-                          row.confidence !== undefined &&
-                          row.verifiedAt !== undefined ? (
-                            <SourceFootnotePopover
-                              locale={locale}
-                              sourceUrl={row.sourceUrl}
-                              confidence={row.confidence}
-                              verifiedAt={row.verifiedAt}
-                              indexLabel={row.footnoteIndex}
-                              excerpt={row.excerpt}
-                            />
-                          ) : null}
-                        </span>
-                      </TableCell>
-                      <TableCell className="py-3 pr-4 text-sm font-medium text-foreground tabular-nums sm:pr-5">
-                        {row.value}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-      ))}
+    <div className="divide-y divide-border rounded-2xl border border-border bg-card">
+      {numberedGroups.map((group) => {
+        const isOpenMobile = openGroups[group.title] ?? false;
+        return (
+          <section key={group.title} className="px-4 py-4 sm:px-6 sm:py-6">
+            <button
+              type="button"
+              onClick={() => toggleGroup(group.title)}
+              aria-expanded={isOpenMobile}
+              className="flex w-full items-center justify-between gap-3 text-left sm:pointer-events-none"
+            >
+              <h3 className="font-heading text-base leading-6 font-semibold text-foreground sm:text-lg">
+                {group.title}
+              </h3>
+              <ChevronDownIcon
+                className={cn(
+                  "size-4 shrink-0 text-muted-foreground transition-transform duration-200 sm:hidden",
+                  isOpenMobile && "rotate-180",
+                )}
+                aria-hidden="true"
+              />
+            </button>
+
+            <dl
+              className={cn(
+                "mt-3 grid grid-cols-1 gap-x-8 sm:mt-4 sm:grid",
+                group.rows.length > 2 ? "sm:grid-cols-2" : "sm:grid-cols-2",
+                !isOpenMobile && "hidden sm:grid",
+              )}
+            >
+              {group.rows.map((row) => {
+                const hasSource =
+                  row.sourceUrl !== undefined && row.confidence !== undefined && row.verifiedAt !== undefined;
+                return (
+                  <div
+                    key={row.key}
+                    className="flex items-baseline justify-between gap-4 border-b border-border/70 py-3 last:border-b-0 sm:last:border-b"
+                  >
+                    <dt className="flex min-w-0 items-center text-sm text-muted-foreground">
+                      <span>{row.label}</span>
+                      {hasSource &&
+                      row.sourceUrl !== undefined &&
+                      row.confidence !== undefined &&
+                      row.verifiedAt !== undefined ? (
+                        <SourceFootnotePopover
+                          locale={locale}
+                          sourceUrl={row.sourceUrl}
+                          confidence={row.confidence}
+                          verifiedAt={row.verifiedAt}
+                          indexLabel={row.footnoteIndex}
+                          excerpt={row.excerpt}
+                        />
+                      ) : null}
+                    </dt>
+                    <dd className="shrink-0 text-right text-sm font-medium text-foreground tabular-nums">
+                      {row.value}
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </section>
+        );
+      })}
     </div>
   );
 }
@@ -195,7 +290,7 @@ export function RackSpecTable({ locale, model, series, sources }: RackSpecTableP
           key: "tube_cross_section",
           label: copy.spec.tubeCrossSection,
           value: (
-            <span className="font-mono text-sm">
+            <span className="font-mono text-[13px]">
               {units.formatTube(series.tube_front_mm, series.tube_side_mm, series.tube_width_nominal)}
             </span>
           ),
@@ -205,7 +300,7 @@ export function RackSpecTable({ locale, model, series, sources }: RackSpecTableP
           key: "hole_diameter",
           label: copy.spec.holeDiameter,
           value: (
-            <span className="font-mono text-sm">
+            <span className="font-mono text-[13px]">
               {units.formatHole(series.hole_diameter_mm)} ({series.hole_diameter_mm} mm)
             </span>
           ),
@@ -214,14 +309,14 @@ export function RackSpecTable({ locale, model, series, sources }: RackSpecTableP
         {
           key: "hole_clearance",
           label: copy.spec.holeClearance,
-          value: <span className="font-mono text-sm">+{series.hole_clearance_mm.toFixed(2)} mm</span>,
+          value: <span className="font-mono text-[13px]">+{series.hole_clearance_mm.toFixed(2)} mm</span>,
           ...resolveSrc(["hole_clearance_mm"], seriesFallback),
         },
         {
           key: "hole_spacing_main",
           label: copy.spec.holeSpacingMain,
           value: (
-            <span className="font-mono text-sm">
+            <span className="font-mono text-[13px]">
               {units.formatHoleSpacing(series.hole_spacing_main_mm, null)} ({series.hole_spacing_main_mm} mm)
             </span>
           ),
@@ -232,7 +327,7 @@ export function RackSpecTable({ locale, model, series, sources }: RackSpecTableP
           label: copy.spec.holeSpacingBench,
           value:
             series.hole_spacing_bench_mm !== null ? (
-              <span className="font-mono text-sm">
+              <span className="font-mono text-[13px]">
                 {units.formatLength(series.hole_spacing_bench_mm)} ({series.hole_spacing_bench_mm} mm)
               </span>
             ) : (
@@ -251,7 +346,7 @@ export function RackSpecTable({ locale, model, series, sources }: RackSpecTableP
           label: copy.spec.keyholeSlots,
           value:
             series.has_keyhole_slots && series.keyhole_pin_mm !== null ? (
-              <span className="font-mono text-sm">
+              <span className="font-mono text-[13px]">
                 {copy.common.yes} ({units.formatHole(series.keyhole_pin_mm)})
               </span>
             ) : (
@@ -339,7 +434,7 @@ export function RackSpecTable({ locale, model, series, sources }: RackSpecTableP
           value: model.anchor_required ? (
             <Badge variant="warn">{copy.common.anchorRequired}</Badge>
           ) : (
-            <Badge variant="l1">{copy.common.freeStanding}</Badge>
+            <span>{copy.common.freeStanding}</span>
           ),
           ...resolveSrc(["anchor_required"], modelFallback),
         },
@@ -352,11 +447,9 @@ export function RackSpecTable({ locale, model, series, sources }: RackSpecTableP
           key: "bottom_gusset",
           label: copy.spec.bottomGusset,
           value: model.has_bottom_gusset ? (
-            <span className="inline-flex flex-wrap items-center gap-1.5">
-              <Badge variant="warn">
-                {copy.spec.blockedBottomHoles}: {String(model.gusset_blocked_holes)}
-              </Badge>
-            </span>
+            <Badge variant="warn">
+              {copy.spec.blockedBottomHoles}: {String(model.gusset_blocked_holes)}
+            </Badge>
           ) : (
             <span className="text-muted-foreground">{copy.spec.noneBlocked}</span>
           ),
@@ -368,14 +461,14 @@ export function RackSpecTable({ locale, model, series, sources }: RackSpecTableP
           value: model.is_proprietary_frame ? (
             <Badge variant="l4">{copy.common.proprietaryFrame}</Badge>
           ) : (
-            <Badge variant="l1">{copy.common.yes}</Badge>
+            <span>{copy.common.yes}</span>
           ),
         },
       ],
     },
   ];
 
-  return <SpecGroupsCard locale={locale} groups={groups} />;
+  return <SpecGroupsSection locale={locale} groups={groups} />;
 }
 
 export function AttachmentSpecTable({ locale, attachment, sources }: AttachmentSpecTableProps) {
@@ -427,7 +520,7 @@ export function AttachmentSpecTable({ locale, attachment, sources }: AttachmentS
           value: renderMissingOrValue(
             locale,
             attachment.target_tube_front_mm !== null && attachment.target_tube_side_mm !== null ? (
-              <span className="font-mono text-sm">
+              <span className="font-mono text-[13px]">
                 {units.formatTube(
                   attachment.target_tube_front_mm,
                   attachment.target_tube_side_mm,
@@ -446,7 +539,7 @@ export function AttachmentSpecTable({ locale, attachment, sources }: AttachmentS
           value: renderMissingOrValue(
             locale,
             attachment.pin_diameter_mm !== null ? (
-              <span className="font-mono text-sm">
+              <span className="font-mono text-[13px]">
                 {units.formatHole(attachment.pin_diameter_mm)} ({attachment.pin_diameter_mm} mm)
               </span>
             ) : null,
@@ -467,7 +560,7 @@ export function AttachmentSpecTable({ locale, attachment, sources }: AttachmentS
           value: renderMissingOrValue(
             locale,
             attachment.pin_center_span_mm !== null ? (
-              <span className="font-mono text-sm">
+              <span className="font-mono text-[13px]">
                 {units.formatLength(attachment.pin_center_span_mm)} ({attachment.pin_center_span_mm} mm)
               </span>
             ) : null,
@@ -514,7 +607,7 @@ export function AttachmentSpecTable({ locale, attachment, sources }: AttachmentS
           key: "uhmw_lined",
           label: copy.spec.uhmwLined,
           value: attachment.uhmw_lined ? (
-            <Badge variant="l1">{copy.common.yes}</Badge>
+            <span>{copy.common.yes}</span>
           ) : (
             <span className="text-muted-foreground">{copy.common.no}</span>
           ),
@@ -532,19 +625,11 @@ export function AttachmentSpecTable({ locale, attachment, sources }: AttachmentS
         {
           key: "regions",
           label: copy.spec.availableRegions,
-          value: (
-            <div className="flex flex-wrap gap-1.5">
-              {attachment.regions.map((region) => (
-                <Badge key={region} variant="secondary">
-                  {region}
-                </Badge>
-              ))}
-            </div>
-          ),
+          value: <span className="font-mono text-xs">{attachment.regions.join(" · ")}</span>,
         },
       ],
     },
   ];
 
-  return <SpecGroupsCard locale={locale} groups={groups} />;
+  return <SpecGroupsSection locale={locale} groups={groups} />;
 }

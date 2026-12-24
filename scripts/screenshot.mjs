@@ -193,6 +193,17 @@ async function waitForStablePaint(page, fullPage) {
         window.scrollTo(0, y);
         await new Promise((resolve) => setTimeout(resolve, 40));
       }
+      // Also trigger lazy-loaded images inside horizontal carousels so all slides decode cleanly
+      const scrollers = [...document.querySelectorAll("*")].filter((el) => el.scrollWidth > el.clientWidth + 20);
+      for (const el of scrollers) {
+        el.scrollIntoView({ block: "center" });
+        await new Promise((resolve) => setTimeout(resolve, 40));
+        for (let x = 0; x <= el.scrollWidth; x += Math.max(200, Math.floor(el.clientWidth * 0.8))) {
+          el.scrollLeft = x;
+          await new Promise((resolve) => setTimeout(resolve, 40));
+        }
+        el.scrollLeft = 0;
+      }
       window.scrollTo(0, 0);
     });
     await page.waitForLoadState("networkidle").catch(() => undefined);

@@ -151,9 +151,9 @@ function fmtCompactIn(inches: number, unitSystem: UnitSystem): string {
 
 const SVG_W = 560;
 const SVG_H = 440;
-const PAD_LEFT = 54;
-const PAD_RIGHT = 64;
-const PAD_TOP = 54;
+const PAD_LEFT = 68;
+const PAD_RIGHT = 90;
+const PAD_TOP = 56;
 const PAD_BOTTOM = 44;
 
 /**
@@ -524,100 +524,151 @@ export function GarageTopViewSvg({
           </text>
         </g>
 
-        {/* Right exterior dimension: Room Depth */}
-        <g>
-          <line
-            x1={ox + drawnRoomW + 14}
-            y1={oy}
-            x2={ox + drawnRoomW + 14}
-            y2={oy + drawnRoomH}
-            stroke="var(--dimension-stroke)"
-            strokeWidth="1.4"
-          />
-          <line
-            x1={ox + drawnRoomW + 9}
-            y1={oy}
-            x2={ox + drawnRoomW + 19}
-            y2={oy}
-            stroke="var(--dimension-stroke)"
-            strokeWidth="1.4"
-          />
-          <line
-            x1={ox + drawnRoomW + 9}
-            y1={oy + drawnRoomH}
-            x2={ox + drawnRoomW + 19}
-            y2={oy + drawnRoomH}
-            stroke="var(--dimension-stroke)"
-            strokeWidth="1.4"
-          />
-          <text
-            x={ox + drawnRoomW + 24}
-            y={oy + drawnRoomH / 2}
-            textAnchor="middle"
-            fill="var(--dimension-fg)"
-            fontSize="11"
-            fontWeight="700"
-            transform={`rotate(90 ${String(ox + drawnRoomW + 24)} ${String(oy + drawnRoomH / 2)})`}
-            style={{ fontVariantNumeric: "tabular-nums" }}
-          >
-            {fmtIn(simulation.roomDepthIn, unitSystem)}
-          </text>
-        </g>
+        {/* Right exterior dimension: Room Depth (positioned outside the right plate-loading badge for zero collision) */}
+        {(() => {
+          const badgeW = 46;
+          const badgeH = 20;
+          const leftBadgeX = Math.max(6, ox - badgeW - 10);
+          const rightBadgeX = ox + drawnRoomW + 10;
+          const depthDimX = rightBadgeX + badgeW + 10;
+          const depthTextX = depthDimX + 12;
+          return (
+            <>
+              {/* Right Room Depth dimension line + subtle architectural extension ticks */}
+              <g>
+                <line
+                  x1={ox + drawnRoomW + 4}
+                  y1={oy}
+                  x2={depthDimX + 5}
+                  y2={oy}
+                  stroke="var(--dimension-stroke)"
+                  strokeOpacity="0.45"
+                  strokeWidth="1"
+                />
+                <line
+                  x1={ox + drawnRoomW + 4}
+                  y1={oy + drawnRoomH}
+                  x2={depthDimX + 5}
+                  y2={oy + drawnRoomH}
+                  stroke="var(--dimension-stroke)"
+                  strokeOpacity="0.45"
+                  strokeWidth="1"
+                />
+                <line
+                  x1={depthDimX}
+                  y1={oy}
+                  x2={depthDimX}
+                  y2={oy + drawnRoomH}
+                  stroke="var(--dimension-stroke)"
+                  strokeWidth="1.4"
+                />
+                <line
+                  x1={depthDimX - 4}
+                  y1={oy}
+                  x2={depthDimX + 4}
+                  y2={oy}
+                  stroke="var(--dimension-stroke)"
+                  strokeWidth="1.4"
+                />
+                <line
+                  x1={depthDimX - 4}
+                  y1={oy + drawnRoomH}
+                  x2={depthDimX + 4}
+                  y2={oy + drawnRoomH}
+                  stroke="var(--dimension-stroke)"
+                  strokeWidth="1.4"
+                />
+                <text
+                  x={depthTextX}
+                  y={oy + drawnRoomH / 2}
+                  textAnchor="middle"
+                  fill="var(--dimension-fg)"
+                  fontSize="11"
+                  fontWeight="700"
+                  transform={`rotate(90 ${String(depthTextX)} ${String(oy + drawnRoomH / 2)})`}
+                  style={{ fontVariantNumeric: "tabular-nums" }}
+                >
+                  {fmtIn(simulation.roomDepthIn, unitSystem)}
+                </text>
+              </g>
 
-        {/* Left & Right plate-loading clearance callout badges */}
-        <g>
-          <rect
-            x={Math.max(8, ox - 44)}
-            y={barY - 10}
-            width="42"
-            height="20"
-            rx="4"
-            fill={leftTok.bg}
-            stroke={leftTok.stroke}
-            strokeWidth="1.1"
-            strokeDasharray={leftTok.dash}
-          />
-          <text
-            x={Math.max(8, ox - 44) + 21}
-            y={barY + 3.5}
-            textAnchor="middle"
-            fill={leftTok.fg}
-            fontSize="10"
-            fontWeight="700"
-            style={{ fontVariantNumeric: "tabular-nums" }}
-          >
-            {fmtCompactIn(loadingZones.left.clearanceIn, unitSystem)}
-          </text>
-        </g>
-        <g>
-          <rect
-            x={Math.min(SVG_W - 50, ox + drawnRoomW + 2)}
-            y={barY - 10}
-            width="42"
-            height="20"
-            rx="4"
-            fill={rightTok.bg}
-            stroke={rightTok.stroke}
-            strokeWidth="1.1"
-            strokeDasharray={rightTok.dash}
-          />
-          <text
-            x={Math.min(SVG_W - 50, ox + drawnRoomW + 2) + 21}
-            y={barY + 3.5}
-            textAnchor="middle"
-            fill={rightTok.fg}
-            fontSize="10"
-            fontWeight="700"
-            style={{ fontVariantNumeric: "tabular-nums" }}
-          >
-            {fmtCompactIn(loadingZones.right.clearanceIn, unitSystem)}
-          </text>
-        </g>
+              {/* Left plate-loading clearance callout badge + leader tick (10px clear of wall) */}
+              <g>
+                <line
+                  x1={leftBadgeX + badgeW}
+                  y1={barY}
+                  x2={ox - 2}
+                  y2={barY}
+                  stroke={leftTok.stroke}
+                  strokeWidth="1.2"
+                  strokeDasharray={leftTok.dash}
+                />
+                <rect
+                  x={leftBadgeX}
+                  y={barY - badgeH / 2}
+                  width={badgeW}
+                  height={badgeH}
+                  rx="4"
+                  fill={leftTok.bg}
+                  stroke={leftTok.stroke}
+                  strokeWidth="1.1"
+                  strokeDasharray={leftTok.dash}
+                />
+                <text
+                  x={leftBadgeX + badgeW / 2}
+                  y={barY + 3.5}
+                  textAnchor="middle"
+                  fill={leftTok.fg}
+                  fontSize="10"
+                  fontWeight="700"
+                  style={{ fontVariantNumeric: "tabular-nums" }}
+                >
+                  {fmtCompactIn(loadingZones.left.clearanceIn, unitSystem)}
+                </text>
+              </g>
+
+              {/* Right plate-loading clearance callout badge + leader tick (10px clear of wall & dimension line) */}
+              <g>
+                <line
+                  x1={ox + drawnRoomW + 2}
+                  y1={barY}
+                  x2={rightBadgeX}
+                  y2={barY}
+                  stroke={rightTok.stroke}
+                  strokeWidth="1.2"
+                  strokeDasharray={rightTok.dash}
+                />
+                <rect
+                  x={rightBadgeX}
+                  y={barY - badgeH / 2}
+                  width={badgeW}
+                  height={badgeH}
+                  rx="4"
+                  fill={rightTok.bg}
+                  stroke={rightTok.stroke}
+                  strokeWidth="1.1"
+                  strokeDasharray={rightTok.dash}
+                />
+                <text
+                  x={rightBadgeX + badgeW / 2}
+                  y={barY + 3.5}
+                  textAnchor="middle"
+                  fill={rightTok.fg}
+                  fontSize="10"
+                  fontWeight="700"
+                  style={{ fontVariantNumeric: "tabular-nums" }}
+                >
+                  {fmtCompactIn(loadingZones.right.clearanceIn, unitSystem)}
+                </text>
+              </g>
+            </>
+          );
+        })()}
 
         {/* Bottom engineering bar: Barbell length & Sleeve pinch gap */}
         <g>
           <text
-            x={ox}
+            x="16"
             y={SVG_H - 14}
             fill="var(--dimension-fg)"
             fontSize="10.5"
@@ -627,7 +678,7 @@ export function GarageTopViewSvg({
             {`${copy.barTag}: ${fmtCompactIn(simulation.barbellLengthIn, unitSystem)}`}
           </text>
           <text
-            x={ox + drawnRoomW}
+            x={SVG_W - 16}
             y={SVG_H - 14}
             textAnchor="end"
             fill={sleeveTok.fg}

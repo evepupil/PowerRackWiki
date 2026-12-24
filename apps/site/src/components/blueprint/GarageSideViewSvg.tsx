@@ -144,8 +144,8 @@ function fmtCompact(inches: number, unitSystem: UnitSystem): string {
 const SVG_W = 560;
 const SVG_H = 440;
 const PAD_LEFT = 58;
-const PAD_RIGHT = 62;
-const PAD_TOP = 64;
+const PAD_RIGHT = 64;
+const PAD_TOP = 74;
 const PAD_BOTTOM = 48;
 
 /**
@@ -511,35 +511,73 @@ export function GarageSideViewSvg({
           <circle cx={ohpX} cy={ohpHandY} r="2.5" fill="var(--dimension-fg)" />
 
           {/* OHP collision hatch zone above effective ceiling */}
-          {ohpEnvelope.collisionZoneRect !== null ? (
-            <g>
-              <rect
-                x={sx(ohpEnvelope.collisionZoneRect.x)}
-                y={sy(ohpEnvelope.collisionZoneRect.y + ohpEnvelope.collisionZoneRect.height)}
-                width={sl(ohpEnvelope.collisionZoneRect.width)}
-                height={Math.max(5, sl(ohpEnvelope.collisionZoneRect.height))}
-                fill={`url(#side-danger-hatch-${uid})`}
-                stroke="var(--status-l4-stroke)"
-                strokeWidth="1.8"
-              />
-              <text
-                x={ohpX}
-                y={
-                  Math.min(
-                    sy(ohpEnvelope.peakY),
-                    sy(ohpEnvelope.collisionZoneRect.y + ohpEnvelope.collisionZoneRect.height),
-                    ceilingY,
-                  ) - 7
-                }
-                textAnchor="middle"
-                fill="var(--status-l4-fg)"
-                fontSize="9.5"
-                fontWeight="700"
-              >
-                {copy.hitTag}
-              </text>
-            </g>
-          ) : null}
+          {ohpEnvelope.collisionZoneRect !== null
+            ? (() => {
+                const collisionTopY = sy(ohpEnvelope.collisionZoneRect.y + ohpEnvelope.collisionZoneRect.height);
+                const pullupTopY =
+                  pullupHeadArc.collisionRect !== null
+                    ? sy(pullupHeadArc.collisionRect.y + pullupHeadArc.collisionRect.height)
+                    : ceilingY;
+                const clearCeilingAnchorY = Math.min(sy(ohpEnvelope.peakY), collisionTopY, pullupTopY, ceilingY);
+                const pillW = Math.max(66, Math.round(copy.hitTag.length * 6.5 + 18));
+                const pillH = 18;
+                const pillY = Math.max(32, clearCeilingAnchorY - pillH - 10);
+                const pullupRightEdge =
+                  pullupHeadArc.collisionRect !== null
+                    ? sx(pullupHeadArc.collisionRect.x + pullupHeadArc.collisionRect.width) + 8
+                    : ox;
+                const minPillCenterX = Math.max(ox + pillW / 2, pullupRightEdge + pillW / 2);
+                const maxPillCenterX = ox + drawnW - pillW / 2;
+                const pillCenterX =
+                  minPillCenterX <= maxPillCenterX
+                    ? Math.min(maxPillCenterX, Math.max(minPillCenterX, ohpX))
+                    : Math.min(maxPillCenterX, Math.max(ox + pillW / 2, ohpX));
+
+                return (
+                  <g>
+                    <rect
+                      x={sx(ohpEnvelope.collisionZoneRect.x)}
+                      y={collisionTopY}
+                      width={sl(ohpEnvelope.collisionZoneRect.width)}
+                      height={Math.max(5, sl(ohpEnvelope.collisionZoneRect.height))}
+                      fill={`url(#side-danger-hatch-${uid})`}
+                      stroke="var(--status-l4-stroke)"
+                      strokeWidth="1.8"
+                    />
+                    <line
+                      x1={ohpX}
+                      y1={pillY + pillH}
+                      x2={ohpX}
+                      y2={Math.min(sy(ohpEnvelope.peakY), collisionTopY) - 1}
+                      stroke="var(--status-l4-stroke)"
+                      strokeWidth="1.2"
+                      strokeDasharray="2 2"
+                    />
+                    <rect
+                      x={pillCenterX - pillW / 2}
+                      y={pillY}
+                      width={pillW}
+                      height={pillH}
+                      rx="4"
+                      fill="var(--status-l4-bg)"
+                      stroke="var(--status-l4-stroke)"
+                      strokeWidth="1.2"
+                    />
+                    <text
+                      x={pillCenterX}
+                      y={pillY + 12.5}
+                      textAnchor="middle"
+                      fill="var(--status-l4-fg)"
+                      fontSize="9.5"
+                      fontWeight="700"
+                      letterSpacing="0.04em"
+                    >
+                      {copy.hitTag}
+                    </text>
+                  </g>
+                );
+              })()
+            : null}
         </g>
 
         {/* Room architectural frame (0px sharp corners) */}
@@ -630,7 +668,7 @@ export function GarageSideViewSvg({
         {/* Bottom engineering footer readout */}
         <g>
           <text
-            x={ox}
+            x="16"
             y={SVG_H - 14}
             fill={pullupTok.fg}
             fontSize="10.5"
@@ -640,7 +678,7 @@ export function GarageSideViewSvg({
             {`${copy.pullupTag}: ${fmtCompact(evaluation.checks.pullupHeadroom.value.inches, unitSystem)}`}
           </text>
           <text
-            x={ox + drawnW / 2}
+            x={SVG_W / 2}
             y={SVG_H - 14}
             textAnchor="middle"
             fill="var(--muted-foreground)"
@@ -652,7 +690,7 @@ export function GarageSideViewSvg({
               : `${copy.matTag}: ${fmtCompact(simulation.matThicknessIn, unitSystem)}`}
           </text>
           <text
-            x={ox + drawnW}
+            x={SVG_W - 16}
             y={SVG_H - 14}
             textAnchor="end"
             fill={ohpTok.fg}

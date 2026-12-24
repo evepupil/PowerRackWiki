@@ -358,8 +358,8 @@ export function CompatibilityWorkbench({ locale }: CompatibilityWorkbenchProps) 
         </div>
       ) : null}
 
-      {/* Header + Centered Mode Switch + Share Controls (Zero Ads / Zero Affiliate Buttons) */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
+      {/* Clean airy header + Centered Mode Switch + Share Controls (Zero Ads / Zero Affiliate Links) */}
+      <div className="flex flex-col gap-3.5">
         <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
             <h1 className="font-heading text-2xl leading-8 font-bold tracking-tight text-foreground sm:text-[28px] sm:leading-[34px]">
@@ -394,7 +394,7 @@ export function CompatibilityWorkbench({ locale }: CompatibilityWorkbenchProps) 
           </div>
         </div>
 
-        <div className="flex justify-center pt-1">
+        <div className="flex justify-center">
           <SegmentedControl<CompatibilityToolMode>
             value={mode}
             onValueChange={setMode}

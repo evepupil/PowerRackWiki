@@ -89,18 +89,20 @@ export function VariantMatrix({ locale, modelSlug, variants }: VariantMatrixProp
   }
 
   return (
-    <Card className="overflow-hidden py-0">
-      <CardHeader className="border-b border-border bg-secondary/35 px-4 py-3.5 sm:px-5">
+    <Card className="overflow-hidden rounded-2xl border-border py-0 shadow-none">
+      <CardHeader className="border-b border-border px-4 py-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <CardTitle className="text-base leading-6 font-semibold">{copy.variants.title}</CardTitle>
+            <CardTitle className="font-heading text-base leading-6 font-semibold sm:text-lg">
+              {copy.variants.title}
+            </CardTitle>
             <CardDescription className="mt-0.5 text-xs">{copy.variants.subtitle}</CardDescription>
           </div>
           {matrix.allColors.length > 0 ? (
             <button
               type="button"
               onClick={() => setColorsExpanded((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-foreground"
+              className="inline-flex items-center gap-1.5 rounded-full border border-input bg-card px-3 py-1 text-xs font-medium text-foreground transition-colors hover:border-foreground"
             >
               <span className="flex items-center -space-x-1">
                 {matrix.allColors.slice(0, 5).map((color) => (
@@ -124,7 +126,7 @@ export function VariantMatrix({ locale, modelSlug, variants }: VariantMatrixProp
         </div>
 
         {colorsExpanded && matrix.allColors.length > 0 ? (
-          <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-border/70 pt-2.5">
+          <div className="mt-3 flex flex-wrap gap-1.5 border-t border-border/70 pt-3">
             {matrix.allColors.map((color) => (
               <span
                 key={color}
@@ -141,12 +143,12 @@ export function VariantMatrix({ locale, modelSlug, variants }: VariantMatrixProp
       <CardContent className="p-0">
         <Table>
           <TableHeader>
-            <TableRow className="bg-secondary/20">
-              <TableHead className="sticky left-0 z-10 w-[135px] bg-card px-4 py-2.5 text-xs font-semibold text-foreground sm:px-5">
+            <TableRow className="bg-secondary/35">
+              <TableHead className="sticky left-0 z-10 w-[135px] bg-card px-4 py-3 text-xs font-semibold text-muted-foreground sm:px-6">
                 {copy.variants.heightRow} \ {copy.variants.depthCol}
               </TableHead>
               {matrix.sortedDepths.map((depthMm) => (
-                <TableHead key={depthMm} className="px-4 py-2.5 text-xs font-semibold text-foreground tabular-nums">
+                <TableHead key={depthMm} className="px-4 py-3 text-xs font-semibold text-muted-foreground tabular-nums">
                   {units.formatDepth(depthMm)}
                 </TableHead>
               ))}
@@ -155,20 +157,20 @@ export function VariantMatrix({ locale, modelSlug, variants }: VariantMatrixProp
           <TableBody>
             {matrix.sortedHeights.map((heightMm) => (
               <TableRow key={heightMm}>
-                <TableCell className="sticky left-0 z-10 bg-card px-4 py-3 text-sm font-semibold text-foreground tabular-nums sm:px-5">
+                <TableCell className="sticky left-0 z-10 bg-card px-4 py-3.5 text-sm font-semibold text-foreground tabular-nums sm:px-6">
                   {units.formatHeight(heightMm, { compact: true })}
                 </TableCell>
                 {matrix.sortedDepths.map((depthMm) => {
                   const items = matrix.cellMap.get(`${String(heightMm)}::${String(depthMm)}`);
                   if (items === undefined || items.length === 0) {
                     return (
-                      <TableCell key={depthMm} className="px-4 py-3 text-xs text-muted-foreground">
+                      <TableCell key={depthMm} className="px-4 py-3.5 text-xs text-muted-foreground">
                         —
                       </TableCell>
                     );
                   }
                   return (
-                    <TableCell key={depthMm} className="px-4 py-3 align-top">
+                    <TableCell key={depthMm} className="px-4 py-3.5 align-top">
                       <div className="space-y-2">
                         {items.map((variant) => {
                           const priceText = units.formatPrice(variant.msrp_cents, variant.currency);
@@ -185,7 +187,7 @@ export function VariantMatrix({ locale, modelSlug, variants }: VariantMatrixProp
                                   </Badge>
                                 ) : null}
                               </div>
-                              <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                                 {variant.footprint_depth_mm !== undefined && variant.footprint_depth_mm !== null ? (
                                   <span className="tabular-nums">
                                     {copy.variants.footprintDepth}: {units.formatDepth(variant.footprint_depth_mm)}
@@ -193,7 +195,7 @@ export function VariantMatrix({ locale, modelSlug, variants }: VariantMatrixProp
                                 ) : null}
                                 <Link
                                   href={simHref}
-                                  className="inline-flex items-center gap-1 font-medium text-dimension-fg hover:underline"
+                                  className="inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-2 hover:opacity-75"
                                 >
                                   <CompassIcon className="size-3" aria-hidden="true" />
                                   <span>{copy.variants.simulateSize}</span>
