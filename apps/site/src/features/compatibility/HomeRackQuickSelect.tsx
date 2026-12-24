@@ -50,7 +50,7 @@ export function HomeRackQuickSelect({ locale }: HomeRackQuickSelectProps) {
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2 sm:flex-row">
         <Select value={seriesId} onValueChange={setSeriesId}>
-          <SelectTrigger className="w-full flex-1">
+          <SelectTrigger className="w-full min-w-0 flex-1">
             <SelectValue placeholder={copy.quickSelectPlaceholder} />
           </SelectTrigger>
           <SelectContent>

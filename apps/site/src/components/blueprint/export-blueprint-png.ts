@@ -287,11 +287,13 @@ function drawStatusIcon(
 }
 
 function fmtDim(inches: number, unitSystem: UnitSystem): string {
+  const sign = inches < 0 ? "-" : "";
+  const absIn = Math.abs(inches);
   if (unitSystem === "metric") {
-    const mm = inchesToMm(inches, 1);
-    return Math.abs(mm) >= 1000 ? `${String(roundTo(mm / 1000, 2))} m` : `${String(roundTo(mm / 10, 1))} cm`;
+    const mm = inchesToMm(absIn, 1);
+    return mm >= 1000 ? `${sign}${String(roundTo(mm / 1000, 2))} m` : `${sign}${String(roundTo(mm / 10, 1))} cm`;
   }
-  return `${String(roundTo(inches, 1))}"`;
+  return `${sign}${String(roundTo(absIn, 1))}"`;
 }
 
 function fmtRoomDim(inches: number, unitSystem: UnitSystem): string {

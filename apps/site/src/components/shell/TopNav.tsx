@@ -104,14 +104,14 @@ export function TopNav({ locale }: TopNavProps) {
   return (
     <>
       <header className="sticky top-0 z-40 h-[72px] border-b border-border bg-card/95 backdrop-blur-md">
-        <div className="mx-auto flex h-full w-full max-w-[1280px] items-center justify-between gap-2 px-5 sm:px-6">
+        <div className="mx-auto flex h-full w-full max-w-[1280px] items-center justify-between gap-1.5 px-3.5 sm:gap-2 sm:px-6">
           {/* 左侧：铸铁红站标 + 站点名 */}
           <Link
             href={translator.path("/")}
-            className="flex shrink-0 items-center gap-2.5 rounded-lg py-1 transition-opacity hover:opacity-90"
+            className="flex shrink-0 items-center gap-1.5 rounded-lg py-1 transition-opacity hover:opacity-90 sm:gap-2.5"
           >
-            <BrandMark />
-            <span className="font-heading text-lg leading-6 font-bold tracking-tight text-foreground sm:text-[22px] sm:leading-7">
+            <BrandMark className="size-7 sm:size-8" />
+            <span className="font-heading text-[15px] leading-5 font-bold tracking-tight text-foreground sm:text-[22px] sm:leading-7">
               {siteName}
             </span>
           </Link>
@@ -126,7 +126,7 @@ export function TopNav({ locale }: TopNavProps) {
                   href={translator.path(item.routePath)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "inline-flex h-9 shrink-0 items-center rounded-full px-2.5 text-[13px] leading-5 whitespace-nowrap transition-colors xl:px-3 xl:text-[15px] xl:leading-[22px]",
+                    "inline-flex h-9 shrink-0 items-center rounded-full px-2 text-[13px] leading-5 whitespace-nowrap transition-colors xl:px-2.5 xl:text-[14px] xl:leading-5",
                     active
                       ? "bg-secondary font-semibold text-foreground"
                       : "font-medium text-muted-foreground hover:bg-secondary/65 hover:text-foreground",
@@ -139,12 +139,12 @@ export function TopNav({ locale }: TopNavProps) {
           </nav>
 
           {/* 右侧：胶囊快搜 + 公英制切换 + 六语切换 + 明暗主题 + 移动端抽屉按钮 */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             {/* <640px 图标快搜按钮 */}
             <Button
               type="button"
               variant="outline"
-              size="icon"
+              size="icon-sm"
               className="rounded-full sm:hidden"
               aria-label={copy.searchButtonLabel}
               onClick={() => setSearchOpen(true)}
@@ -157,10 +157,10 @@ export function TopNav({ locale }: TopNavProps) {
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label={copy.searchButtonLabel}
-              className="hidden h-9 items-center gap-2 rounded-full border border-input bg-card px-3 text-sm text-muted-foreground shadow-pill transition-colors hover:border-foreground/50 hover:text-foreground sm:inline-flex"
+              className="hidden h-9 items-center gap-2 rounded-full border border-input bg-card px-2.5 text-sm text-muted-foreground shadow-pill transition-colors hover:border-foreground/50 hover:text-foreground sm:inline-flex xl:px-3"
             >
               <SearchIcon className="size-4 shrink-0" aria-hidden="true" />
-              <span className="hidden max-w-28 truncate xl:inline">{copy.searchModalTitle}</span>
+              <span className="hidden max-w-24 truncate 2xl:inline">{copy.searchModalTitle}</span>
               <kbd className="inline-flex h-5 items-center justify-center rounded border border-border bg-secondary px-1.5 font-mono text-[11px] font-medium text-muted-foreground">
                 /
               </kbd>
@@ -239,7 +239,7 @@ export function TopNav({ locale }: TopNavProps) {
                 <Button
                   type="button"
                   variant="outline"
-                  size="icon"
+                  size="icon-sm"
                   className="rounded-full lg:hidden"
                   aria-label={copy.menuOpenLabel}
                 >

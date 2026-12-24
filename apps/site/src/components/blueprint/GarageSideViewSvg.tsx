@@ -133,10 +133,12 @@ function fmtHeight(inches: number, unitSystem: UnitSystem): string {
 }
 
 function fmtCompact(inches: number, unitSystem: UnitSystem): string {
+  const sign = inches < 0 ? "-" : "";
+  const absIn = Math.abs(inches);
   if (unitSystem === "metric") {
-    return `${String(roundTo(inchesToMm(inches, 1) / 10, 1))} cm`;
+    return `${sign}${String(roundTo(inchesToMm(absIn, 1) / 10, 1))} cm`;
   }
-  return `${String(roundTo(inches, 1))}"`;
+  return `${sign}${String(roundTo(absIn, 1))}"`;
 }
 
 const SVG_W = 560;
@@ -522,7 +524,13 @@ export function GarageSideViewSvg({
               />
               <text
                 x={ohpX}
-                y={sy(ohpEnvelope.peakY) - 6}
+                y={
+                  Math.min(
+                    sy(ohpEnvelope.peakY),
+                    sy(ohpEnvelope.collisionZoneRect.y + ohpEnvelope.collisionZoneRect.height),
+                    ceilingY,
+                  ) - 7
+                }
                 textAnchor="middle"
                 fill="var(--status-l4-fg)"
                 fontSize="9.5"

@@ -50,10 +50,16 @@ function normalizeFriendlyCompatibilityQuery(search: string): {
     out.set("m", aliasMode);
     out.delete("mode");
   }
-  const aliasSeries = raw.get("series");
+  const aliasSeries = raw.get("series") ?? raw.get("left");
   if (aliasSeries !== null && !out.has("r")) {
     out.set("r", aliasSeries);
     out.delete("series");
+    out.delete("left");
+  }
+  const aliasRight = raw.get("right");
+  if (aliasRight !== null && !out.has("r2")) {
+    out.set("r2", aliasRight);
+    out.delete("right");
   }
   const aliasAttachment = raw.get("attachment");
   if (aliasAttachment !== null && !out.has("a")) {
@@ -393,7 +399,7 @@ export function CompatibilityWorkbench({ locale }: CompatibilityWorkbenchProps) 
             value={mode}
             onValueChange={setMode}
             ariaLabel={copy.modeSwitchAria}
-            className="max-w-full overflow-x-auto"
+            stackOnMobile
             options={[
               { value: "discover", label: translator.t("compat.mode.discover") },
               { value: "diff", label: translator.t("compat.mode.diff") },

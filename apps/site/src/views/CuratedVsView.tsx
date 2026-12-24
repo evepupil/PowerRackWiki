@@ -320,7 +320,7 @@ export function CuratedVsView({ locale, entry }: CuratedVsViewProps) {
             </div>
             <Button asChild size="sm" variant="outline">
               <Link
-                href={`${translator.path("/compatibility/")}?mode=diff&left=${encodeURIComponent(leftSeries.id)}&right=${encodeURIComponent(rightSeries.id)}`}
+                href={`${translator.path("/compatibility/")}?m=diff&r=${encodeURIComponent(leftSeries.id)}&r2=${encodeURIComponent(rightSeries.id)}`}
               >
                 <span>{copy.compare.openInMatrix}</span>
                 <ArrowRightIcon className="size-3.5" aria-hidden="true" />
@@ -356,36 +356,50 @@ export function CuratedVsView({ locale, entry }: CuratedVsViewProps) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {diff.specDiffs.map((row) => (
-                  <TableRow key={row.field}>
-                    <TableCell className="font-mono text-xs text-muted-foreground">{row.field}</TableCell>
-                    <TableCell className="font-mono text-xs tabular-nums">
-                      {row.leftMm !== null ? String(row.leftMm) : "—"}
-                    </TableCell>
-                    <TableCell className="font-mono text-xs tabular-nums">
-                      {row.rightMm !== null ? String(row.rightMm) : "—"}
-                    </TableCell>
-                    <TableCell className="font-mono text-xs font-semibold tabular-nums">
-                      {row.deltaMm !== null
-                        ? row.field === "hole_faces"
-                          ? String(row.deltaMm)
-                          : formatToleranceDeltaMm(row.deltaMm)
-                        : "—"}
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={row.impact === "breaking" ? "l4" : row.impact === "minor" ? "l2" : "l1"}
-                        className="text-[11px]"
-                      >
-                        {row.impact === "breaking"
-                          ? copy.detail.impactBreaking
-                          : row.impact === "minor"
-                            ? copy.detail.impactMinor
-                            : copy.detail.impactNone}
-                      </Badge>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {diff.specDiffs.map((row) => {
+                  const specFieldLabel: Record<string, string> = {
+                    tube_front_mm: `${copy.spec.tubeCrossSection} (Front)`,
+                    tube_side_mm: `${copy.spec.tubeCrossSection} (Side)`,
+                    hole_diameter_mm: copy.spec.holeDiameter,
+                    hole_spacing_main_mm: copy.spec.holeSpacingMain,
+                    hole_spacing_bench_mm: copy.spec.holeSpacingBench,
+                    hole_faces: copy.spec.holeFaces,
+                    inside_width_mm: copy.spec.insideWidth,
+                    outside_width_mm: copy.spec.outsideWidth,
+                  };
+                  return (
+                    <TableRow key={row.field}>
+                      <TableCell className="text-xs font-medium text-foreground">
+                        {specFieldLabel[row.field] ?? row.field}
+                      </TableCell>
+                      <TableCell className="font-mono text-xs tabular-nums">
+                        {row.leftMm !== null ? String(row.leftMm) : "—"}
+                      </TableCell>
+                      <TableCell className="font-mono text-xs tabular-nums">
+                        {row.rightMm !== null ? String(row.rightMm) : "—"}
+                      </TableCell>
+                      <TableCell className="font-mono text-xs font-semibold tabular-nums">
+                        {row.deltaMm !== null
+                          ? row.field === "hole_faces"
+                            ? String(row.deltaMm)
+                            : formatToleranceDeltaMm(row.deltaMm)
+                          : "—"}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={row.impact === "breaking" ? "l4" : row.impact === "minor" ? "l2" : "l1"}
+                          className="text-[11px]"
+                        >
+                          {row.impact === "breaking"
+                            ? copy.detail.impactBreaking
+                            : row.impact === "minor"
+                              ? copy.detail.impactMinor
+                              : copy.detail.impactNone}
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </div>

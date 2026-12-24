@@ -31,7 +31,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "flex w-fit items-center justify-between gap-2 rounded-lg border border-input bg-card px-3 py-1.5 text-sm leading-5 whitespace-nowrap text-foreground transition-colors outline-none select-none data-[placeholder]:text-muted-foreground not-disabled:hover:border-[color-mix(in_oklch,var(--input),var(--foreground)_35%)] focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-40 aria-invalid:border-status-l4-stroke aria-invalid:ring-2 aria-invalid:ring-status-l4-stroke/25 data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "flex w-fit min-w-0 items-center justify-between gap-2 rounded-lg border border-input bg-card px-3 py-1.5 text-sm leading-5 whitespace-nowrap text-foreground transition-colors outline-none select-none data-[placeholder]:text-muted-foreground not-disabled:hover:border-[color-mix(in_oklch,var(--input),var(--foreground)_35%)] focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-40 aria-invalid:border-status-l4-stroke aria-invalid:ring-2 aria-invalid:ring-status-l4-stroke/25 data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}

@@ -247,34 +247,46 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {diff.changes.map((chg) => (
-                          <TableRow key={chg.field}>
-                            <TableCell className="pl-4 font-mono text-xs text-muted-foreground sm:pl-5">
-                              {chg.field}
-                            </TableCell>
-                            <TableCell className="font-mono text-xs tabular-nums">{chg.previous}</TableCell>
-                            <TableCell className="font-mono text-xs font-semibold tabular-nums">
-                              {chg.current}
-                            </TableCell>
-                            <TableCell className="pr-4 sm:pr-5">
-                              <Badge
-                                variant={
-                                  chg.compatibility_impact === "breaking"
-                                    ? "l4"
+                        {diff.changes.map((chg) => {
+                          const genFieldLabel: Record<string, string> = {
+                            tube_front_mm: `${copy.spec.tubeCrossSection} (Front)`,
+                            tube_side_mm: `${copy.spec.tubeCrossSection} (Side)`,
+                            hole_diameter_mm: copy.spec.holeDiameter,
+                            hole_spacing_main_mm: copy.spec.holeSpacingMain,
+                            hole_spacing_bench_mm: copy.spec.holeSpacingBench,
+                            hole_faces: copy.spec.holeFaces,
+                            has_keyhole_slots: copy.spec.keyholeSlots,
+                            hardware_bolt_size: copy.spec.hardwareBolt,
+                          };
+                          return (
+                            <TableRow key={chg.field}>
+                              <TableCell className="pl-4 text-xs font-medium text-foreground sm:pl-5">
+                                {genFieldLabel[chg.field] ?? chg.field}
+                              </TableCell>
+                              <TableCell className="font-mono text-xs tabular-nums">{chg.previous}</TableCell>
+                              <TableCell className="font-mono text-xs font-semibold tabular-nums">
+                                {chg.current}
+                              </TableCell>
+                              <TableCell className="pr-4 sm:pr-5">
+                                <Badge
+                                  variant={
+                                    chg.compatibility_impact === "breaking"
+                                      ? "l4"
+                                      : chg.compatibility_impact === "minor"
+                                        ? "l2"
+                                        : "muted"
+                                  }
+                                >
+                                  {chg.compatibility_impact === "breaking"
+                                    ? copy.detail.impactBreaking
                                     : chg.compatibility_impact === "minor"
-                                      ? "l2"
-                                      : "muted"
-                                }
-                              >
-                                {chg.compatibility_impact === "breaking"
-                                  ? copy.detail.impactBreaking
-                                  : chg.compatibility_impact === "minor"
-                                    ? copy.detail.impactMinor
-                                    : copy.detail.impactNone}
-                              </Badge>
-                            </TableCell>
-                          </TableRow>
-                        ))}
+                                      ? copy.detail.impactMinor
+                                      : copy.detail.impactNone}
+                                </Badge>
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
                       </TableBody>
                     </Table>
                   </div>

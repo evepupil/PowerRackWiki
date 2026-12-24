@@ -149,7 +149,11 @@ export function DiffPanel({
 
   const leftTarget = React.useMemo<RackComparisonTarget>(() => {
     const brand = getBrandBySlug(leftSeries.brand_slug);
-    const defaultModel = getModelsBySeries(leftSeries.id)[0];
+    const models = getModelsBySeries(leftSeries.id);
+    const defaultModel =
+      models.find((m) => !m.is_proprietary_frame && !m.has_bottom_gusset) ??
+      models.find((m) => !m.is_proprietary_frame) ??
+      models[0];
     return {
       label: `${brand?.name ?? leftSeries.brand_slug} ${leftSeries.name}`,
       series: leftSeries,
@@ -170,7 +174,11 @@ export function DiffPanel({
       });
     }
     const brand = getBrandBySlug(rightSeries.brand_slug);
-    const defaultModel = getModelsBySeries(rightSeries.id)[0];
+    const models = getModelsBySeries(rightSeries.id);
+    const defaultModel =
+      models.find((m) => !m.is_proprietary_frame && !m.has_bottom_gusset) ??
+      models.find((m) => !m.is_proprietary_frame) ??
+      models[0];
     return {
       label: `${brand?.name ?? rightSeries.brand_slug} ${rightSeries.name}`,
       series: rightSeries,

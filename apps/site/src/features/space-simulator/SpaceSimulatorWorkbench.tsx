@@ -65,6 +65,28 @@ function normalizeFriendlySpaceQuery(search: string): {
     out.delete("rack");
   }
 
+  // Handle short room aliases (?w=..., ?d=..., ?h=...) with invalid/negative recovery warnings
+  const roomAliases: readonly { readonly alias: string; readonly target: string; readonly mmThreshold: number }[] = [
+    { alias: "w", target: "rw", mmThreshold: 600 },
+    { alias: "d", target: "rd", mmThreshold: 600 },
+    { alias: "h", target: "rh", mmThreshold: 240 },
+  ];
+  for (const entry of roomAliases) {
+    const rawVal = raw.get(entry.alias);
+    if (rawVal !== null) {
+      if (!out.has(entry.target)) {
+        const num = Number(rawVal);
+        if (Number.isFinite(num) && num > 0) {
+          const asIn = num > entry.mmThreshold ? mmToInches(num, 2) : num;
+          out.set(entry.target, String(roundTo(asIn, 2)));
+        } else {
+          extraWarnings.push(`Invalid ${entry.alias} parameter ignored.`);
+        }
+      }
+      out.delete(entry.alias);
+    }
+  }
+
   // Handle ?height=... & ?depth=... from detail page links (auto-detect mm vs inches)
   const aliasHeight = raw.get("height");
   if (aliasHeight !== null && !out.has("rkh")) {
