@@ -8,7 +8,7 @@ import {
   SourceKindSchema,
 } from "../missing/tri-state";
 import { CurrencyCodeSchema, SlugSchema } from "./brand";
-import { AvailabilityStatusSchema, Sha256HexSchema } from "./rack";
+import { AvailabilityStatusSchema, ProductImageMetaSchema, Sha256HexSchema } from "./rack";
 
 export const ATTACHMENT_CATEGORIES = [
   "j_cup",
@@ -69,6 +69,7 @@ export const AttachmentSchema = z
     image_sha256: Sha256HexSchema.nullable().optional(),
     image_public_path: z.string().min(1).nullable().optional(),
     image_alt: z.string().min(1).nullable().optional(),
+    image_meta: ProductImageMetaSchema.nullable().optional(),
   })
   .superRefine((attachment, ctx) => {
     if (attachment.pin_count >= 2 && attachment.pin_center_span_mm === null) {

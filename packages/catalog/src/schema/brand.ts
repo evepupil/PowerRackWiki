@@ -35,6 +35,14 @@ export const CURRENCY_CODES = ["USD", "EUR", "GBP", "JPY", "CAD", "AUD"] as cons
 export type CurrencyCode = (typeof CURRENCY_CODES)[number];
 export const CurrencyCodeSchema = z.enum(CURRENCY_CODES);
 
+export const BrandMarkMetaSchema = z.object({
+  src: z.string().min(1),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  tone: z.enum(["dark", "light"]),
+});
+export type BrandMarkMeta = z.infer<typeof BrandMarkMetaSchema>;
+
 export const BrandSchema = z.object({
   slug: SlugSchema,
   name: z.string().min(1).max(120),
@@ -47,6 +55,8 @@ export const BrandSchema = z.object({
   affiliate_note: z.string().min(1).optional(),
   summary: z.string().min(1).optional(),
   last_verified_at: IsoDateSchema,
+  logo_mark: BrandMarkMetaSchema.nullable().optional(),
+  icon_mark: BrandMarkMetaSchema.nullable().optional(),
 });
 
 export type Brand = z.infer<typeof BrandSchema>;

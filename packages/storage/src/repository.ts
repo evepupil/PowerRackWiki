@@ -19,6 +19,7 @@ import {
   type SourceRecord,
 } from "@powerrack/catalog";
 import type { SqliteDatabase } from "./db.js";
+import { SHA256_LOWER_HEX_REGEX } from "./images.js";
 
 export interface IngestSummary {
   readonly brands: number;
@@ -890,4 +891,45 @@ export function findStaleSources(
   }
 
   return stale.sort((a, b) => b.age_days - a.age_days);
+}
+
+export interface EntityImageUpdateParams {
+  readonly slug: string;
+  readonly imageSha256: string | null;
+  readonly imagePublicPath: string | null;
+  readonly imageAlt: string | null;
+}
+
+/**
+ * 更新指定深蹲架型号的图片引用字段（sha256、公开路径、alt 文本）。
+ */
+export function updateRackModelImage(db: SqliteDatabase, params: EntityImageUpdateParams): boolean {
+  if (params.imageSha256 !== null && !SHA256_LOWER_HEX_REGEX.test(params.imageSha256)) {
+    throw new Error(`imageSha256 must match /^[0-9a-f]{64}$/ (received: ${params.imageSha256})`);
+  }
+  const result = db
+    .prepare(
+      `UPDATE rack_models
+       SET image_sha256 = ?, image_public_path = ?, image_alt = ?
+       WHERE slug = ?`,
+    )
+    .run(params.imageSha256, params.imagePublicPath, params.imageAlt, params.slug);
+  return result.changes > 0;
+}
+
+/**
+ * 更新指定配件的图片引用字段（sha256、公开路径、alt 文本）。
+ */
+export function updateAttachmentImage(db: SqliteDatabase, params: EntityImageUpdateParams): boolean {
+  if (params.imageSha256 !== null && !SHA256_LOWER_HEX_REGEX.test(params.imageSha256)) {
+    throw new Error(`imageSha256 must match /^[0-9a-f]{64}$/ (received: ${params.imageSha256})`);
+  }
+  const result = db
+    .prepare(
+      `UPDATE attachments
+       SET image_sha256 = ?, image_public_path = ?, image_alt = ?
+       WHERE slug = ?`,
+    )
+    .run(params.imageSha256, params.imagePublicPath, params.imageAlt, params.slug);
+  return result.changes > 0;
 }

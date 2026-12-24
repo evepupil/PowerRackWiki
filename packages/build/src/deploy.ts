@@ -2,7 +2,12 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { exportCatalogBundles, type ExportCatalogResult } from "./export-catalog.js";
-import { exportCatalogImages, type ExportImagesResult } from "./export-images.js";
+import {
+  exportBrandMarks,
+  exportCatalogImages,
+  type ExportBrandMarksResult,
+  type ExportImagesResult,
+} from "./export-images.js";
 import { exportOpenDataAssets, isValidIndexNowKey, type ExportOpenDataResult } from "./export-open-data.js";
 import {
   evaluateIndexNowPlan,
@@ -41,6 +46,7 @@ export interface ExportAllStaticAssetsOptions {
   readonly useSeed?: boolean;
   readonly allowSeedFallback?: boolean;
   readonly strictI18n?: boolean;
+  readonly enforceImageCoverage?: boolean;
   readonly previewMode?: boolean;
   readonly indexNowKey?: string;
   readonly generatedAt?: string;
@@ -49,6 +55,7 @@ export interface ExportAllStaticAssetsOptions {
 export interface ExportAllStaticAssetsResult {
   readonly catalog: ExportCatalogResult;
   readonly images: ExportImagesResult;
+  readonly brandMarks: ExportBrandMarksResult;
   readonly openData: ExportOpenDataResult;
   readonly sitemap: WriteSitemapResult;
 }
@@ -112,8 +119,8 @@ export function buildWranglerStaticAssetsConfig(options: {
 
 /**
  * 一键执行 L4 全套静态导出：
- * 1. `catalog-core.json` + 6 份 `i18n-<locale>.json` + `site-content.json`（写入 `apps/site/src/data/`）
- * 2. Sharp 按 SHA-256 压缩 WebP 主图/缩略图（写入 `apps/site/public/catalog-images/`）
+ * 1. Sharp 按 SHA-256 压缩 WebP 产品主图/缩略图（`apps/site/public/catalog-images/`）与品牌标志（`apps/site/public/brand-marks/`）
+ * 2. `catalog-core.json`（含 `image_meta`、`logo_mark`、`icon_mark` 与覆盖率门禁）+ 6 份 `i18n-<locale>.json` + `site-content.json`（`apps/site/src/data/`）
  * 3. GEO 与开放数据资产（`llms.txt`, `llms-full.txt`, `md/**`, `data/**`, `robots.txt`, `_headers`）
  * 4. 6 语言 `sitemap.xml`（含 `xhtml:link` 与 `x-default`）
  */
@@ -123,6 +130,23 @@ export async function exportAllStaticAssets(
   const projectRoot = resolve(options.projectRoot ?? process.cwd());
   const outDataDir = resolve(options.outDataDir ?? join(projectRoot, "apps", "site", "src", "data"));
   const outPublicDir = resolve(options.outPublicDir ?? join(projectRoot, "apps", "site", "public"));
+  const skipDb = options.useSeed === true;
+
+  const [images, brandMarks] = await Promise.all([
+    exportCatalogImages({
+      projectRoot,
+      ...(options.dbPath !== undefined ? { dbPath: options.dbPath } : {}),
+      ...(options.localImagesDir !== undefined ? { localImagesDir: options.localImagesDir } : {}),
+      outImagesDir: join(outPublicDir, "catalog-images"),
+      skipDb,
+    }),
+    exportBrandMarks({
+      projectRoot,
+      ...(options.dbPath !== undefined ? { dbPath: options.dbPath } : {}),
+      outBrandMarksDir: join(outPublicDir, "brand-marks"),
+      skipDb,
+    }),
+  ]);
 
   const catalog = await exportCatalogBundles({
     projectRoot,
@@ -134,14 +158,9 @@ export async function exportAllStaticAssets(
     ...(options.allowSeedFallback !== undefined ? { allowSeedFallback: options.allowSeedFallback } : {}),
     ...(options.strictI18n !== undefined ? { strictI18n: options.strictI18n } : {}),
     ...(options.generatedAt !== undefined ? { generatedAt: options.generatedAt } : {}),
-  });
-
-  const images = await exportCatalogImages({
-    projectRoot,
-    ...(options.dbPath !== undefined ? { dbPath: options.dbPath } : {}),
-    ...(options.localImagesDir !== undefined ? { localImagesDir: options.localImagesDir } : {}),
-    outImagesDir: join(outPublicDir, "catalog-images"),
-    ...(options.useSeed === true ? { skipDb: true } : {}),
+    imageMetaBySha256: images.metaBySha256,
+    brandMarksByBrand: brandMarks.marksByBrand,
+    ...(options.enforceImageCoverage !== undefined ? { enforceImageCoverage: options.enforceImageCoverage } : {}),
   });
 
   const openData = await exportOpenDataAssets({
@@ -158,7 +177,7 @@ export async function exportAllStaticAssets(
     outFilePath: resolveDefaultSitemapPath(outPublicDir),
   });
 
-  return { catalog, images, openData, sitemap };
+  return { catalog, images, brandMarks, openData, sitemap };
 }
 
 function defaultRunNextBuild(projectRoot: string, outSiteDir: string): void {
@@ -237,7 +256,7 @@ export async function runDeployPipeline(options: DeployPipelineOptions = {}): Pr
     });
     siteUrl = siteUrl ?? exportResult.catalog.siteContent.site.siteUrl;
     log(
-      `      Exported ${String(exportResult.catalog.bundle.rack_models.length)} models, ${String(exportResult.catalog.bundle.attachments.length)} attachments, ${String(exportResult.images.exportedCount)} new WebP images, ${String(exportResult.sitemap.urls.length)} sitemap URLs.`,
+      `      Exported ${String(exportResult.catalog.bundle.rack_models.length)} models, ${String(exportResult.catalog.bundle.attachments.length)} attachments, ${String(exportResult.images.exportedCount)} new WebP images, ${String(exportResult.brandMarks.exportedCount)} brand marks, ${String(exportResult.sitemap.urls.length)} sitemap URLs.`,
     );
   } else {
     log("[1/4] Skipping export step (--skip-export).");
@@ -256,6 +275,12 @@ export async function runDeployPipeline(options: DeployPipelineOptions = {}): Pr
 
   log(`[3/4] Running release gate verification on ${outSiteDir}...`);
   const verifyReport = await verifyStaticExportDir(outSiteDir, {
+    ...(exportResult !== undefined
+      ? {
+          catalogCorePath: join(exportResult.catalog.outDataDir, "catalog-core.json"),
+          checkImageCoverage: !exportResult.catalog.usedSeedFallback,
+        }
+      : {}),
     ...options.verifyOptions,
     ...(siteUrl !== undefined ? { siteUrl } : {}),
   });

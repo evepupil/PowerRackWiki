@@ -35,13 +35,16 @@ export async function runExportCommand(args: ParsedCliArgs): Promise<void> {
     ...(indexNowKey !== undefined && indexNowKey !== "" ? { indexNowKey } : {}),
   });
 
-  const { bundle } = result.catalog;
+  const { bundle, imageCoverage } = result.catalog;
   console.log(`[export] Source: ${result.catalog.sourceLabel}`);
   console.log(
     `[export] Data (${result.catalog.outDataDir}): ${String(result.catalog.writtenFiles.length)} file(s) — ${String(bundle.brands.length)} brands, ${String(bundle.rack_series.length)} series, ${String(bundle.rack_models.length)} models, ${String(bundle.rack_variants.length)} variants, ${String(bundle.attachments.length)} attachments, ${String(bundle.compatibility_overrides.length)} overrides`,
   );
   console.log(
-    `[export] Images (${result.images.outImagesDir}): total=${String(result.images.totalImages)}, exported=${String(result.images.exportedCount)}, skipped=${String(result.images.skippedCount)}`,
+    `[export] Images (${result.images.outImagesDir}): total=${String(result.images.totalImages)}, exported=${String(result.images.exportedCount)}, skipped=${String(result.images.skippedCount)} — coverage: racks ${String(imageCoverage.currentRacksWithImage)}/${String(imageCoverage.currentRacksTotal)} (${(imageCoverage.currentRackCoverage * 100).toFixed(1)}%), attachments ${String(imageCoverage.currentAttachmentsWithImage)}/${String(imageCoverage.currentAttachmentsTotal)} (${(imageCoverage.currentAttachmentCoverage * 100).toFixed(1)}%)`,
+  );
+  console.log(
+    `[export] Brand Marks (${result.brandMarks.outBrandMarksDir}): total=${String(result.brandMarks.totalMarks)}, exported=${String(result.brandMarks.exportedCount)}, brandsCovered=${String(result.brandMarks.marksByBrand.size)}/${String(bundle.brands.length)}`,
   );
   console.log(
     `[export] Open Data & GEO (${result.openData.outPublicDir}): ${String(result.openData.writtenFiles.length)} file(s), sitemap=${String(result.sitemap.urls.length)} localized URLs across ${String(result.sitemap.routeSpecs.length)} canonical routes`,

@@ -15,6 +15,8 @@ import {
   computeAllGenerationDiffs,
   computeAllModelPercentiles,
   hashSourceMessage,
+  type Brand,
+  type BrandMarkMeta,
   type CatalogCoreBundle,
   type CuratedVsEntry,
   type GlossaryEntry,
@@ -23,10 +25,15 @@ import {
   type InboxCatalogSubmission,
   type Locale,
   type MessageDictionary,
+  type ProductImageMeta,
   type RetailerEntry,
   type SiteConfig,
 } from "@powerrack/catalog";
 import { createSampleCatalogSeed, openCatalogDatabase, readFullCatalog } from "@powerrack/storage";
+import type { BrandMarkPair, ExportedProductImageMeta } from "./export-images.js";
+
+export const MIN_CURRENT_RACK_IMAGE_COVERAGE = 0.9;
+export const MIN_CURRENT_ATTACHMENT_IMAGE_COVERAGE = 0.85;
 
 export interface SiteContentBundle {
   readonly schema_version: 1;
@@ -36,6 +43,20 @@ export interface SiteContentBundle {
   readonly curated_vs: readonly CuratedVsEntry[];
   readonly guides: readonly GuideEntry[];
   readonly glossary: readonly GlossaryEntry[];
+}
+
+export interface ImageCoverageReport {
+  readonly ok: boolean;
+  readonly currentRacksTotal: number;
+  readonly currentRacksWithImage: number;
+  readonly currentRackCoverage: number;
+  readonly currentAttachmentsTotal: number;
+  readonly currentAttachmentsWithImage: number;
+  readonly currentAttachmentCoverage: number;
+  readonly missingShopifyRackSlugs: Readonly<Record<string, readonly string[]>>;
+  readonly missingShopifyAttachmentSlugs: Readonly<Record<string, readonly string[]>>;
+  readonly brandsMissingMarks: readonly string[];
+  readonly errors: readonly string[];
 }
 
 export interface ExportCatalogOptions {
@@ -48,6 +69,9 @@ export interface ExportCatalogOptions {
   readonly allowSeedFallback?: boolean;
   readonly strictI18n?: boolean;
   readonly generatedAt?: string;
+  readonly imageMetaBySha256?: ReadonlyMap<string, ExportedProductImageMeta>;
+  readonly brandMarksByBrand?: ReadonlyMap<string, BrandMarkPair>;
+  readonly enforceImageCoverage?: boolean;
 }
 
 export interface ExportCatalogResult {
@@ -58,6 +82,7 @@ export interface ExportCatalogResult {
   readonly sourceLabel: string;
   readonly outDataDir: string;
   readonly writtenFiles: readonly string[];
+  readonly imageCoverage: ImageCoverageReport;
 }
 
 async function readJsonFile(filePath: string): Promise<unknown> {
@@ -171,9 +196,113 @@ export async function loadAndValidateI18nBundles(
   return bundles;
 }
 
+function hasExportedRealWebpImage(meta: ProductImageMeta | null | undefined): boolean {
+  return meta?.src.toLowerCase().endsWith(".webp") === true;
+}
+
+function hasExportedBrandMark(mark: BrandMarkMeta | null | undefined): boolean {
+  return mark?.src.startsWith("/brand-marks/") === true && mark.src.toLowerCase().endsWith(".webp");
+}
+
+function isShopifyBrand(brand: Brand): boolean {
+  return brand.ingest_mode === "shopify_json" || brand.ingest_mode === "shopify_plus_page";
+}
+
+/**
+ * 核验真实图片与品牌标志覆盖率硬门禁：
+ * 1. 在售深蹲架实拍/官方 WebP 图片覆盖率 ≥ 90%
+ * 2. 在售配件 WebP 图片覆盖率 ≥ 85%
+ * 3. 所有 Shopify 品牌（shopify_json / shopify_plus_page）在售深蹲架与配件必须 100% 有图
+ * 4. 所有品牌至少具备导出后的 `icon_mark` 或 `logo_mark`（`/brand-marks/*.webp`）
+ */
+export function evaluateImageCoverageGate(bundle: CatalogCoreBundle): ImageCoverageReport {
+  const errors: string[] = [];
+
+  const currentRacks = bundle.rack_models.filter((m) => m.availability === "current");
+  const currentRacksWithImage = currentRacks.filter((m) => hasExportedRealWebpImage(m.image_meta)).length;
+  const currentRackCoverage = currentRacks.length === 0 ? 1 : currentRacksWithImage / currentRacks.length;
+
+  const currentAttachments = bundle.attachments.filter((a) => a.availability === "current");
+  const currentAttachmentsWithImage = currentAttachments.filter((a) => hasExportedRealWebpImage(a.image_meta)).length;
+  const currentAttachmentCoverage =
+    currentAttachments.length === 0 ? 1 : currentAttachmentsWithImage / currentAttachments.length;
+
+  if (currentRackCoverage < MIN_CURRENT_RACK_IMAGE_COVERAGE) {
+    errors.push(
+      `Current rack real-image coverage is ${(currentRackCoverage * 100).toFixed(1)}% (${String(currentRacksWithImage)}/${String(currentRacks.length)}), below required ${(MIN_CURRENT_RACK_IMAGE_COVERAGE * 100).toFixed(0)}% threshold`,
+    );
+  }
+
+  if (currentAttachmentCoverage < MIN_CURRENT_ATTACHMENT_IMAGE_COVERAGE) {
+    errors.push(
+      `Current attachment real-image coverage is ${(currentAttachmentCoverage * 100).toFixed(1)}% (${String(currentAttachmentsWithImage)}/${String(currentAttachments.length)}), below required ${(MIN_CURRENT_ATTACHMENT_IMAGE_COVERAGE * 100).toFixed(0)}% threshold`,
+    );
+  }
+
+  const missingShopifyRackSlugs: Record<string, string[]> = {};
+  const missingShopifyAttachmentSlugs: Record<string, string[]> = {};
+  const brandsMissingMarks: string[] = [];
+
+  for (const brand of bundle.brands) {
+    if (!hasExportedBrandMark(brand.logo_mark) && !hasExportedBrandMark(brand.icon_mark)) {
+      brandsMissingMarks.push(brand.slug);
+    }
+
+    if (isShopifyBrand(brand)) {
+      const missingRacks = currentRacks
+        .filter((m) => m.brand_slug === brand.slug && !hasExportedRealWebpImage(m.image_meta))
+        .map((m) => m.slug);
+      if (missingRacks.length > 0) {
+        missingShopifyRackSlugs[brand.slug] = missingRacks;
+        errors.push(
+          `Shopify brand "${brand.slug}" (${brand.ingest_mode}) requires 100% current rack images; missing (${String(missingRacks.length)}): ${missingRacks.join(", ")}`,
+        );
+      }
+
+      const missingAttachments = currentAttachments
+        .filter((a) => a.brand_slug === brand.slug && !hasExportedRealWebpImage(a.image_meta))
+        .map((a) => a.slug);
+      if (missingAttachments.length > 0) {
+        missingShopifyAttachmentSlugs[brand.slug] = missingAttachments;
+        errors.push(
+          `Shopify brand "${brand.slug}" (${brand.ingest_mode}) requires 100% current attachment images; missing (${String(missingAttachments.length)}): ${missingAttachments.join(", ")}`,
+        );
+      }
+    }
+  }
+
+  if (brandsMissingMarks.length > 0) {
+    errors.push(
+      `Brand(s) missing exported brand mark (logo_mark or icon_mark in /brand-marks/): ${brandsMissingMarks.join(", ")}`,
+    );
+  }
+
+  return {
+    ok: errors.length === 0,
+    currentRacksTotal: currentRacks.length,
+    currentRacksWithImage,
+    currentRackCoverage,
+    currentAttachmentsTotal: currentAttachments.length,
+    currentAttachmentsWithImage,
+    currentAttachmentCoverage,
+    missingShopifyRackSlugs,
+    missingShopifyAttachmentSlugs,
+    brandsMissingMarks,
+    errors,
+  };
+}
+
+export function assertImageCoverageGate(bundle: CatalogCoreBundle): ImageCoverageReport {
+  const report = evaluateImageCoverageGate(bundle);
+  if (!report.ok) {
+    throw new Error(`Real-image coverage gate failed:\n  - ${report.errors.join("\n  - ")}`);
+  }
+  return report;
+}
+
 /**
  * 从本机 SQLite 主库（或 `--seed` 样板种子）导出：
- * 1. 语言无关物理主包 `apps/site/src/data/catalog-core.json`（含同类百分位与跨代差异）
+ * 1. 语言无关物理主包 `apps/site/src/data/catalog-core.json`（含同类百分位、跨代差异、真实图片元数据与品牌标志）
  * 2. 6 份轻量多语文案包 `apps/site/src/data/i18n-<locale>.json`
  * 3. 汇总站点配置与专题内容 `apps/site/src/data/site-content.json`
  */
@@ -212,17 +341,82 @@ export async function exportCatalogBundles(options: ExportCatalogOptions = {}): 
     throw new Error(`SQLite master database not found: ${dbPath}`);
   }
 
-  const modelPercentiles = computeAllModelPercentiles(submission.rack_models, submission.rack_variants);
+  const brandNameBySlug = new Map(submission.brands.map((b) => [b.slug, b.name]));
+
+  const enrichedBrands = submission.brands.map((brand) => {
+    const marks = options.brandMarksByBrand?.get(brand.slug);
+    const logoMark = marks?.logo ?? brand.logo_mark ?? null;
+    const iconMark = marks?.icon ?? brand.icon_mark ?? null;
+    return {
+      ...brand,
+      logo_mark: logoMark,
+      icon_mark: iconMark,
+    };
+  });
+
+  const enrichedModels = submission.rack_models.map((model) => {
+    const exportedMeta =
+      model.image_sha256 !== null && model.image_sha256 !== undefined
+        ? options.imageMetaBySha256?.get(model.image_sha256)
+        : undefined;
+    if (exportedMeta === undefined) {
+      return model;
+    }
+    const brandName = brandNameBySlug.get(model.brand_slug) ?? model.brand_slug;
+    const alt = model.image_alt ?? `${brandName} ${model.name}`;
+    return {
+      ...model,
+      image_public_path: model.image_public_path ?? exportedMeta.mainPublicPath,
+      image_alt: alt,
+      image_meta: {
+        src: exportedMeta.mainPublicPath,
+        thumb_src: exportedMeta.thumbPublicPath,
+        width: exportedMeta.width,
+        height: exportedMeta.height,
+        alt,
+        opaque: exportedMeta.opaque,
+        background: exportedMeta.background,
+      },
+    };
+  });
+
+  const enrichedAttachments = submission.attachments.map((attachment) => {
+    const exportedMeta =
+      attachment.image_sha256 !== null && attachment.image_sha256 !== undefined
+        ? options.imageMetaBySha256?.get(attachment.image_sha256)
+        : undefined;
+    if (exportedMeta === undefined) {
+      return attachment;
+    }
+    const brandName = brandNameBySlug.get(attachment.brand_slug) ?? attachment.brand_slug;
+    const alt = attachment.image_alt ?? `${brandName} ${attachment.name}`;
+    return {
+      ...attachment,
+      image_public_path: attachment.image_public_path ?? exportedMeta.mainPublicPath,
+      image_alt: alt,
+      image_meta: {
+        src: exportedMeta.mainPublicPath,
+        thumb_src: exportedMeta.thumbPublicPath,
+        width: exportedMeta.width,
+        height: exportedMeta.height,
+        alt,
+        opaque: exportedMeta.opaque,
+        background: exportedMeta.background,
+      },
+    };
+  });
+
+  const modelPercentiles = computeAllModelPercentiles(enrichedModels, submission.rack_variants);
   const generationDiffs = computeAllGenerationDiffs(submission.rack_series);
 
   const bundle = CatalogCoreBundleSchema.parse({
     schema_version: 1,
     generated_at: generatedAt,
-    brands: submission.brands,
+    brands: enrichedBrands,
     rack_series: submission.rack_series,
-    rack_models: submission.rack_models,
+    rack_models: enrichedModels,
     rack_variants: submission.rack_variants,
-    attachments: submission.attachments,
+    attachments: enrichedAttachments,
     compatibility_overrides: submission.compatibility_overrides,
     sources: submission.sources,
     derived: {
@@ -230,6 +424,11 @@ export async function exportCatalogBundles(options: ExportCatalogOptions = {}): 
       generation_diffs: generationDiffs,
     },
   });
+
+  const shouldEnforceImageCoverage = options.enforceImageCoverage ?? (options.useSeed !== true && !usedSeedFallback);
+  const imageCoverage = shouldEnforceImageCoverage
+    ? assertImageCoverageGate(bundle)
+    : evaluateImageCoverageGate(bundle);
 
   const [siteContent, i18nBundles] = await Promise.all([
     loadAndValidateSiteContent(contentDir, generatedAt),
@@ -259,5 +458,6 @@ export async function exportCatalogBundles(options: ExportCatalogOptions = {}): 
     sourceLabel,
     outDataDir,
     writtenFiles,
+    imageCoverage,
   };
 }

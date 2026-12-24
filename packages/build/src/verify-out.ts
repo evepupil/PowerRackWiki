@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import { readdir, readFile, stat } from "node:fs/promises";
 import path, { join, resolve } from "node:path";
-import { LOCALES, type Locale } from "@powerrack/catalog";
+import { CatalogCoreBundleSchema, LOCALES, type Locale } from "@powerrack/catalog";
+import { evaluateImageCoverageGate } from "./export-catalog.js";
 
 export const FILE_COUNT_WARNING_THRESHOLD = 15_000;
 export const FILE_COUNT_HARD_LIMIT = 19_500;
@@ -25,7 +26,9 @@ export type StaticExportIssueCode =
   | "HREFLANG_TARGET_MISSING"
   | "HREFLANG_ASYMMETRIC"
   | "TOOL_PAGE_AD_DETECTED"
-  | "FORBIDDEN_COPY_APP";
+  | "FORBIDDEN_COPY_APP"
+  | "MISSING_CATALOG_MEDIA_ASSET"
+  | "IMAGE_COVERAGE_BELOW_THRESHOLD";
 
 export interface StaticExportIssue {
   readonly code: StaticExportIssueCode;
@@ -49,6 +52,8 @@ export interface VerifyStaticExportOptions {
   readonly requiredFiles?: readonly string[];
   readonly checkHreflang?: boolean;
   readonly checkCommunityCompliance?: boolean;
+  readonly catalogCorePath?: string;
+  readonly checkImageCoverage?: boolean;
 }
 
 export interface VerifyStaticExportReport {
@@ -891,6 +896,59 @@ export async function verifyStaticExportDir(
             message: `Inconsistent x-default between ${page.routePath} (${xDefaultHref ?? ""}) and ${targetRoute} (${targetXDefault ?? ""})`,
           });
         }
+      }
+    }
+  }
+
+  // 7. Verify referenced catalog-images/*.webp & brand-marks/*.webp exist in out/, plus optional real-image coverage gate
+  if (options?.catalogCorePath !== undefined && existsSync(options.catalogCorePath)) {
+    const rawCore = JSON.parse(await readFile(options.catalogCorePath, "utf8")) as unknown;
+    const bundle = CatalogCoreBundleSchema.parse(rawCore);
+
+    const checkAssetRef = (assetPath: string | null | undefined, ownerLabel: string): void => {
+      if (assetPath === null || assetPath === undefined) {
+        return;
+      }
+      const normalized = safeDecodeUriPath(assetPath).replace(/^\/+/, "");
+      if (
+        (normalized.startsWith("catalog-images/") || normalized.startsWith("brand-marks/")) &&
+        normalized.toLowerCase().endsWith(".webp") &&
+        !filesSet.has(normalized)
+      ) {
+        errors.push({
+          code: "MISSING_CATALOG_MEDIA_ASSET",
+          severity: "error",
+          filePath: normalized,
+          targetUrl: assetPath,
+          message: `Catalog media asset "${assetPath}" referenced by ${ownerLabel} is missing from static export directory`,
+        });
+      }
+    };
+
+    for (const brand of bundle.brands) {
+      checkAssetRef(brand.logo_mark?.src, `brand:${brand.slug}.logo_mark`);
+      checkAssetRef(brand.icon_mark?.src, `brand:${brand.slug}.icon_mark`);
+    }
+    for (const model of bundle.rack_models) {
+      checkAssetRef(model.image_public_path, `rack:${model.slug}.image_public_path`);
+      checkAssetRef(model.image_meta?.src, `rack:${model.slug}.image_meta.src`);
+      checkAssetRef(model.image_meta?.thumb_src, `rack:${model.slug}.image_meta.thumb_src`);
+    }
+    for (const attachment of bundle.attachments) {
+      checkAssetRef(attachment.image_public_path, `attachment:${attachment.slug}.image_public_path`);
+      checkAssetRef(attachment.image_meta?.src, `attachment:${attachment.slug}.image_meta.src`);
+      checkAssetRef(attachment.image_meta?.thumb_src, `attachment:${attachment.slug}.image_meta.thumb_src`);
+    }
+
+    if (options.checkImageCoverage ?? true) {
+      const coverage = evaluateImageCoverageGate(bundle);
+      for (const coverageError of coverage.errors) {
+        errors.push({
+          code: "IMAGE_COVERAGE_BELOW_THRESHOLD",
+          severity: "error",
+          filePath: options.catalogCorePath,
+          message: coverageError,
+        });
       }
     }
   }

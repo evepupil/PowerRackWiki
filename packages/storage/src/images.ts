@@ -6,6 +6,8 @@ import type { Metadata } from "sharp";
 import type { SqliteDatabase } from "./db.js";
 
 export type SupportedRasterMimeType = "image/jpeg" | "image/png" | "image/webp" | "image/avif";
+export type BrandMarkRole = "logo" | "icon";
+export type SupportedBrandMarkMimeType = "image/svg+xml" | SupportedRasterMimeType;
 
 export interface InspectedImageBlob {
   readonly sha256: string;
@@ -13,6 +15,22 @@ export interface InspectedImageBlob {
   readonly mimeType: SupportedRasterMimeType;
   readonly width: number;
   readonly height: number;
+}
+
+export interface InspectedBrandMarkBlob {
+  readonly sha256: string;
+  readonly bytes: Buffer;
+  readonly mimeType: SupportedBrandMarkMimeType;
+}
+
+export interface StoredBrandMarkRow {
+  readonly brandSlug: string;
+  readonly role: BrandMarkRole;
+  readonly sha256: string;
+  readonly bytes: Buffer;
+  readonly mimeType: SupportedBrandMarkMimeType;
+  readonly sourceUrl: string | null;
+  readonly createdAt: string;
 }
 
 export interface StoredImageRow {
@@ -264,6 +282,157 @@ export function listImageSummaries(db: SqliteDatabase): StoredImageSummary[] {
     width: row.width,
     height: row.height,
     byteLength: row.byte_length,
+    sourceUrl: row.source_url,
+    createdAt: row.created_at,
+  }));
+}
+
+function isIcoBuffer(bytes: Uint8Array): boolean {
+  return (
+    bytes.byteLength >= 4 &&
+    bytes[0] === 0x00 &&
+    bytes[1] === 0x00 &&
+    (bytes[2] === 0x01 || bytes[2] === 0x02) &&
+    bytes[3] === 0x00
+  );
+}
+
+function looksLikeSvg(bytes: Buffer): boolean {
+  const text = bytes
+    .toString("utf8")
+    .replace(/^\uFEFF/, "")
+    .trim();
+  return /<svg\b/i.test(text) && /<\/svg>/i.test(text);
+}
+
+/**
+ * 校验品牌标志（SVG 或 PNG/JPEG/WebP/AVIF），显式拒绝 `.ico` 与不可解码文件。
+ */
+export async function inspectBrandMarkBuffer(
+  inputBytes: Uint8Array,
+  hintPath?: string,
+): Promise<InspectedBrandMarkBlob> {
+  if (hintPath?.toLowerCase().endsWith(".ico") === true) {
+    throw new Error(`ICO files are not supported for brand marks: ${hintPath}`);
+  }
+  if (inputBytes.byteLength === 0) {
+    throw new Error("Brand mark buffer must not be empty");
+  }
+  if (inputBytes.byteLength > MAX_IMAGE_BYTES) {
+    throw new Error("Brand mark exceeds the 20 MiB maximum file size");
+  }
+  if (isIcoBuffer(inputBytes)) {
+    throw new Error("ICO binary format is not supported for brand marks; use SVG, PNG, JPEG, WebP, or AVIF");
+  }
+
+  const buffer = Buffer.from(inputBytes);
+  if (looksLikeSvg(buffer)) {
+    await sharp(buffer, { density: 300, limitInputPixels: MAX_IMAGE_PIXELS }).png().toBuffer();
+    return {
+      sha256: computeImageSha256(buffer),
+      bytes: buffer,
+      mimeType: "image/svg+xml",
+    };
+  }
+
+  const raster = await inspectImageBuffer(buffer);
+  return {
+    sha256: raster.sha256,
+    bytes: raster.bytes,
+    mimeType: raster.mimeType,
+  };
+}
+
+/**
+ * 幂等写入或更新品牌标志（按 `(brand_slug, role)` 主键覆盖）。
+ */
+export function upsertBrandMark(
+  db: SqliteDatabase,
+  mark: {
+    readonly brandSlug: string;
+    readonly role: BrandMarkRole;
+    readonly sha256?: string;
+    readonly bytes: Uint8Array;
+    readonly mimeType: SupportedBrandMarkMimeType;
+    readonly sourceUrl?: string | null;
+  },
+): {
+  readonly brandSlug: string;
+  readonly role: BrandMarkRole;
+  readonly sha256: string;
+  readonly updated: boolean;
+} {
+  if (mark.bytes.byteLength === 0) {
+    throw new Error("Brand mark bytes must not be empty");
+  }
+  const computed = computeImageSha256(mark.bytes);
+  if (mark.sha256 !== undefined) {
+    if (!SHA256_LOWER_HEX_REGEX.test(mark.sha256)) {
+      throw new Error(`Brand mark sha256 must match /^[0-9a-f]{64}$/ (received: ${mark.sha256})`);
+    }
+    if (mark.sha256 !== computed) {
+      throw new Error(`Brand mark sha256 mismatch: expected ${mark.sha256}, computed ${computed}`);
+    }
+  }
+
+  const createdAt = new Date().toISOString();
+  const result = db
+    .prepare(
+      `INSERT INTO brand_marks (brand_slug, role, sha256, bytes, mime_type, source_url, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(brand_slug, role) DO UPDATE SET
+         sha256 = excluded.sha256,
+         bytes = excluded.bytes,
+         mime_type = excluded.mime_type,
+         source_url = excluded.source_url,
+         created_at = excluded.created_at`,
+    )
+    .run(
+      mark.brandSlug,
+      mark.role,
+      computed,
+      Buffer.from(mark.bytes),
+      mark.mimeType,
+      mark.sourceUrl ?? null,
+      createdAt,
+    );
+
+  return {
+    brandSlug: mark.brandSlug,
+    role: mark.role,
+    sha256: computed,
+    updated: result.changes > 0,
+  };
+}
+
+interface RawBrandMarkSqlRow {
+  readonly brand_slug: string;
+  readonly role: BrandMarkRole;
+  readonly sha256: string;
+  readonly bytes: Buffer;
+  readonly mime_type: SupportedBrandMarkMimeType;
+  readonly source_url: string | null;
+  readonly created_at: string;
+}
+
+export function readAllBrandMarks(db: SqliteDatabase): StoredBrandMarkRow[] {
+  const tableRow = db.prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name = 'brand_marks'").get() as
+    { readonly name: string } | undefined;
+  if (tableRow === undefined) {
+    return [];
+  }
+
+  const rows = db
+    .prepare(
+      "SELECT brand_slug, role, sha256, bytes, mime_type, source_url, created_at FROM brand_marks ORDER BY brand_slug, role",
+    )
+    .all() as RawBrandMarkSqlRow[];
+  return rows.map((row) => ({
+    brandSlug: row.brand_slug,
+    role: row.role,
+    sha256: row.sha256,
+    bytes: row.bytes,
+    mimeType: row.mime_type,
     sourceUrl: row.source_url,
     createdAt: row.created_at,
   }));

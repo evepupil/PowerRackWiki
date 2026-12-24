@@ -5,9 +5,11 @@ import { dirname, join, resolve } from "node:path";
 import sharp from "sharp";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  BrandMarkMetaSchema,
   CatalogCoreBundleSchema,
   I18nBundleSchema,
   LOCALES,
+  ProductImageMetaSchema,
   buildCanonicalUrl,
   buildHreflangLinks,
   type Locale,
@@ -15,20 +17,28 @@ import {
 import {
   createSampleCatalogSeed,
   ingestCatalogSubmission,
+  inspectBrandMarkBuffer,
   inspectImageBuffer,
   openCatalogDatabase,
+  updateAttachmentImage,
+  updateRackModelImage,
+  upsertBrandMark,
   upsertImage,
 } from "@powerrack/storage";
 import {
+  MAIN_IMAGE_MAX_PX,
   buildCloudflareHeadersContent,
   buildMultilingualSitemapXml,
   buildRobotsTxt,
   buildWranglerStaticAssetsConfig,
   escapeCsvCell,
+  evaluateImageCoverageGate,
   evaluateIndexNowPlan,
   exportAllStaticAssets,
+  exportBrandMarks,
   exportCatalogBundles,
   exportCatalogImages,
+  markTone,
   parseSitemapEntries,
   runDeployPipeline,
   selectChangedSitemapUrls,
@@ -490,5 +500,297 @@ describe("L4 packages/build static export, open data, sitemap, verify-out & inde
     });
     expect(sitemap.routeSpecs.some((r) => r.routePath === "/countries/us/")).toBe(true);
     expect(sitemap.routeSpecs.some((r) => r.routePath === "/vs/rogue-rm-4-vs-rep-pr-5000-4-post/")).toBe(true);
+  });
+
+  it("extracts opaque background hex & transparent trim metadata, respects 960px max, and computes markTone", async () => {
+    const dir = createTempDir();
+    const dbPath = join(dir, "media.sqlite");
+    const outImagesDir = join(dir, "catalog-images");
+    const outBrandMarksDir = join(dir, "brand-marks");
+
+    // 1. Opaque 1200x800 image with #f2f4f6 studio background
+    const opaquePng = await sharp({
+      create: {
+        width: 1200,
+        height: 800,
+        channels: 3,
+        background: { r: 0xf2, g: 0xf4, b: 0xf6 },
+      },
+    })
+      .png()
+      .toBuffer();
+
+    // 2. Transparent 400x400 image with a centered 120x80 red product box
+    const redBox = await sharp({
+      create: { width: 120, height: 80, channels: 4, background: { r: 185, g: 28, b: 28, alpha: 1 } },
+    })
+      .png()
+      .toBuffer();
+    const transparentPng = await sharp({
+      create: { width: 400, height: 400, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+    })
+      .composite([{ input: redBox, left: 140, top: 160 }])
+      .png()
+      .toBuffer();
+
+    // 3. Dark SVG logo & light (white) PNG icon
+    const darkSvgLogo = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="80"><rect x="20" y="15" width="260" height="50" fill="#181818"/></svg>',
+      "utf8",
+    );
+    const whiteSquare = await sharp({
+      create: { width: 80, height: 80, channels: 4, background: { r: 250, g: 250, b: 250, alpha: 1 } },
+    })
+      .png()
+      .toBuffer();
+    const lightPngIcon = await sharp({
+      create: { width: 120, height: 120, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+    })
+      .composite([{ input: whiteSquare, left: 20, top: 20 }])
+      .png()
+      .toBuffer();
+
+    const inspectedOpaque = await inspectImageBuffer(opaquePng);
+    const inspectedTransparent = await inspectImageBuffer(transparentPng);
+    const inspectedLogo = await inspectBrandMarkBuffer(darkSvgLogo, "logo.svg");
+    const inspectedIcon = await inspectBrandMarkBuffer(lightPngIcon, "icon.png");
+
+    const db = openCatalogDatabase(dbPath);
+    try {
+      ingestCatalogSubmission(db, createSampleCatalogSeed());
+      upsertImage(db, inspectedOpaque);
+      upsertImage(db, inspectedTransparent);
+      upsertBrandMark(db, { brandSlug: "rogue-fitness", role: "logo", ...inspectedLogo });
+      upsertBrandMark(db, { brandSlug: "rogue-fitness", role: "icon", ...inspectedIcon });
+    } finally {
+      db.close();
+    }
+
+    expect(MAIN_IMAGE_MAX_PX).toBe(960);
+
+    const imgRes = await exportCatalogImages({ dbPath, outImagesDir });
+    expect(imgRes.totalImages).toBe(2);
+    const opaqueMeta = imgRes.metaBySha256.get(inspectedOpaque.sha256);
+    expect(opaqueMeta).toBeDefined();
+    expect(opaqueMeta?.opaque).toBe(true);
+    expect(opaqueMeta?.background).toBe("#f2f4f6");
+    expect(opaqueMeta?.width).toBe(960);
+    expect(opaqueMeta?.height).toBe(640);
+
+    const transMeta = imgRes.metaBySha256.get(inspectedTransparent.sha256);
+    expect(transMeta).toBeDefined();
+    expect(transMeta?.opaque).toBe(false);
+    expect(transMeta?.background).toBeNull();
+    expect(transMeta?.width).toBe(120);
+    expect(transMeta?.height).toBe(80);
+
+    // Cached second run still populates metaBySha256 completely
+    const cachedRes = await exportCatalogImages({ dbPath, outImagesDir });
+    expect(cachedRes.skippedCount).toBe(2);
+    expect(cachedRes.metaBySha256.get(inspectedOpaque.sha256)?.background).toBe("#f2f4f6");
+    expect(cachedRes.metaBySha256.get(inspectedTransparent.sha256)?.opaque).toBe(false);
+
+    // Brand marks export + markTone dark/light detection
+    const marksRes = await exportBrandMarks({ dbPath, outBrandMarksDir });
+    expect(marksRes.totalMarks).toBe(2);
+    const rogueMarks = marksRes.marksByBrand.get("rogue-fitness");
+    expect(rogueMarks?.logo).toBeDefined();
+    expect(rogueMarks?.icon).toBeDefined();
+    expect(BrandMarkMetaSchema.parse(rogueMarks?.logo).tone).toBe("dark");
+    expect(BrandMarkMetaSchema.parse(rogueMarks?.icon).tone).toBe("light");
+    expect(rogueMarks?.icon?.width).toBe(256);
+    expect(rogueMarks?.icon?.height).toBe(256);
+    expect(existsSync(join(outBrandMarksDir, "rogue-fitness-logo.webp"))).toBe(true);
+    expect(existsSync(join(outBrandMarksDir, "rogue-fitness-icon.webp"))).toBe(true);
+
+    // Direct markTone unit assertions (transparent pixels ignored; white-text + dark-accent transparent logos detected as light)
+    expect(markTone(new Uint8Array([0, 0, 0, 0, 255, 255, 255, 255]))).toBe("light");
+    expect(markTone(new Uint8Array([255, 255, 255, 0, 20, 20, 20, 255]))).toBe("dark");
+    expect(markTone(new Uint8Array([255, 255, 255, 0]))).toBe("dark");
+
+    // Multi-color transparent logo: 50% transparent canvas, 70% white text + 30% dark emblem (mean < 0.8, still light!)
+    const whiteTextDarkAccent = new Uint8Array(20 * 4);
+    for (let i = 0; i < 10; i += 1) {
+      whiteTextDarkAccent.set([0, 0, 0, 0], i * 4); // 50% transparent background
+    }
+    for (let i = 10; i < 17; i += 1) {
+      whiteTextDarkAccent.set([255, 255, 255, 255], i * 4); // 70% of opaque is pure white
+    }
+    for (let i = 17; i < 20; i += 1) {
+      whiteTextDarkAccent.set([20, 20, 20, 255], i * 4); // 30% of opaque is dark accent
+    }
+    expect(markTone(whiteTextDarkAccent)).toBe("light");
+
+    // Multi-color transparent icon: 60% transparent canvas, 60% white + 40% crimson accent -> light
+    const whiteRedIcon = new Uint8Array(25 * 4);
+    for (let i = 0; i < 15; i += 1) {
+      whiteRedIcon.set([0, 0, 0, 0], i * 4);
+    }
+    for (let i = 15; i < 21; i += 1) {
+      whiteRedIcon.set([255, 255, 255, 255], i * 4);
+    }
+    for (let i = 21; i < 25; i += 1) {
+      whiteRedIcon.set([185, 28, 28, 255], i * 4);
+    }
+    expect(markTone(whiteRedIcon)).toBe("light");
+
+    // Solid opaque square dark badge with white lettering (0% transparent, 25% white) -> dark
+    const solidSquareBadge = new Uint8Array(20 * 4);
+    for (let i = 0; i < 15; i += 1) {
+      solidSquareBadge.set([10, 10, 10, 255], i * 4);
+    }
+    for (let i = 15; i < 20; i += 1) {
+      solidSquareBadge.set([255, 255, 255, 255], i * 4);
+    }
+    expect(markTone(solidSquareBadge)).toBe("dark");
+
+    // Dark-ringed circular badge on transparent canvas (20% transparent, 40% white interior / 60% black ring) -> dark
+    const darkRingBadge = new Uint8Array(20 * 4);
+    for (let i = 0; i < 4; i += 1) {
+      darkRingBadge.set([0, 0, 0, 0], i * 4);
+    }
+    for (let i = 4; i < 14; i += 1) {
+      darkRingBadge.set([15, 15, 15, 255], i * 4);
+    }
+    for (let i = 14; i < 20; i += 1) {
+      darkRingBadge.set([255, 255, 255, 255], i * 4);
+    }
+    expect(markTone(darkRingBadge)).toBe("dark");
+  });
+
+  it("enforces hard real-image coverage gate on non-seed exports and verifies media assets in verify-out", async () => {
+    const dir = createTempDir();
+    const dbPath = join(dir, "coverage.sqlite");
+    const outDataDir = join(dir, "data");
+    const outPublicDir = join(dir, "public");
+    const outSiteDir = join(dir, "out");
+
+    const seed = createSampleCatalogSeed();
+    const studioPng = await sharp({
+      create: { width: 400, height: 400, channels: 3, background: { r: 245, g: 245, b: 245 } },
+    })
+      .png()
+      .toBuffer();
+    const inspectedImg = await inspectImageBuffer(studioPng);
+    const svgMark = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="40"><rect width="120" height="40" fill="#222"/></svg>',
+      "utf8",
+    );
+    const inspectedMark = await inspectBrandMarkBuffer(svgMark, "logo.svg");
+
+    // 1. Ingest seed WITHOUT images/marks -> non-seed export MUST fail coverage gate
+    const db = openCatalogDatabase(dbPath);
+    try {
+      ingestCatalogSubmission(db, seed);
+    } finally {
+      db.close();
+    }
+
+    await expect(
+      exportAllStaticAssets({
+        projectRoot: WORKSPACE_ROOT,
+        contentDir: CONTENT_DIR,
+        dbPath,
+        outDataDir,
+        outPublicDir,
+        useSeed: false,
+      }),
+    ).rejects.toThrow(/Real-image coverage gate failed/);
+
+    // 2. Populate all racks, attachments, and brand marks -> export MUST succeed with full image_meta
+    const db2 = openCatalogDatabase(dbPath);
+    try {
+      upsertImage(db2, inspectedImg);
+      for (const brand of seed.brands) {
+        upsertBrandMark(db2, { brandSlug: brand.slug, role: "logo", ...inspectedMark });
+      }
+      for (const model of seed.rack_models) {
+        updateRackModelImage(db2, {
+          slug: model.slug,
+          imageSha256: inspectedImg.sha256,
+          imagePublicPath: `/catalog-images/${inspectedImg.sha256}.webp`,
+          imageAlt: `${model.brand_slug} ${model.name}`,
+        });
+      }
+      for (const att of seed.attachments) {
+        updateAttachmentImage(db2, {
+          slug: att.slug,
+          imageSha256: inspectedImg.sha256,
+          imagePublicPath: `/catalog-images/${inspectedImg.sha256}.webp`,
+          imageAlt: `${att.brand_slug} ${att.name}`,
+        });
+      }
+    } finally {
+      db2.close();
+    }
+
+    const exported = await exportAllStaticAssets({
+      projectRoot: WORKSPACE_ROOT,
+      contentDir: CONTENT_DIR,
+      dbPath,
+      outDataDir,
+      outPublicDir,
+      useSeed: false,
+      generatedAt: "2026-12-24T04:00:00.000Z",
+    });
+
+    expect(exported.catalog.imageCoverage.ok).toBe(true);
+    expect(exported.catalog.imageCoverage.currentRackCoverage).toBe(1);
+    expect(exported.catalog.imageCoverage.currentAttachmentCoverage).toBe(1);
+    expect(exported.brandMarks.exportedCount).toBe(seed.brands.length);
+
+    const firstRack = exported.catalog.bundle.rack_models[0];
+    expect(firstRack?.image_meta).toBeDefined();
+    expect(ProductImageMetaSchema.parse(firstRack?.image_meta).background).toBe("#f5f5f5");
+    expect(exported.catalog.bundle.brands.every((b) => b.logo_mark?.src.startsWith("/brand-marks/"))).toBe(true);
+
+    // 3. Removing 1 Shopify rack image triggers Shopify 100% gate listing exact missing slug
+    const brokenBundle = {
+      ...exported.catalog.bundle,
+      rack_models: exported.catalog.bundle.rack_models.map((m) =>
+        m.brand_slug === "rep-fitness" ? { ...m, image_meta: null } : m,
+      ),
+    };
+    const brokenGate = evaluateImageCoverageGate(brokenBundle);
+    expect(brokenGate.ok).toBe(false);
+    expect(brokenGate.missingShopifyRackSlugs["rep-fitness"]?.length).toBeGreaterThan(0);
+
+    // 4. verify-out detects missing referenced catalog-images/*.webp & brand-marks/*.webp
+    await writeSyntheticSixLocaleSite(outSiteDir);
+    const catalogCorePath = join(outDataDir, "catalog-core.json");
+    const missingMediaReport = await verifyStaticExportDir(outSiteDir, {
+      siteUrl: "https://powerrackwiki.com",
+      catalogCorePath,
+    });
+    expect(missingMediaReport.ok).toBe(false);
+    expect(missingMediaReport.errors.some((e) => e.code === "MISSING_CATALOG_MEDIA_ASSET")).toBe(true);
+
+    // Copy exported media into outSiteDir -> verify-out passes!
+    await mkdir(join(outSiteDir, "catalog-images"), { recursive: true });
+    await mkdir(join(outSiteDir, "brand-marks"), { recursive: true });
+    const mainFile = `${inspectedImg.sha256}.webp`;
+    const thumbFile = `${inspectedImg.sha256}-thumb.webp`;
+    await writeFile(
+      join(outSiteDir, "catalog-images", mainFile),
+      await readFile(join(outPublicDir, "catalog-images", mainFile)),
+    );
+    await writeFile(
+      join(outSiteDir, "catalog-images", thumbFile),
+      await readFile(join(outPublicDir, "catalog-images", thumbFile)),
+    );
+    for (const brand of seed.brands) {
+      const markFile = `${brand.slug}-logo.webp`;
+      await writeFile(
+        join(outSiteDir, "brand-marks", markFile),
+        await readFile(join(outPublicDir, "brand-marks", markFile)),
+      );
+    }
+
+    const okMediaReport = await verifyStaticExportDir(outSiteDir, {
+      siteUrl: "https://powerrackwiki.com",
+      catalogCorePath,
+    });
+    expect(okMediaReport.ok).toBe(true);
+    expect(okMediaReport.errors).toEqual([]);
   });
 });

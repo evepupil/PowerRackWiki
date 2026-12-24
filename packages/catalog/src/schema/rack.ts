@@ -38,6 +38,20 @@ export const BundleTypeSchema = z.enum(BUNDLE_TYPES);
 
 export const Sha256HexSchema = z.string().regex(/^[0-9a-f]{64}$/, "SHA-256 must be 64 lowercase hex characters");
 
+export const ProductImageMetaSchema = z.object({
+  src: z.string().min(1),
+  thumb_src: z.string().min(1),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  alt: z.string(),
+  opaque: z.boolean(),
+  background: z
+    .string()
+    .regex(/^#[0-9a-f]{6}$/i)
+    .nullable(),
+});
+export type ProductImageMeta = z.infer<typeof ProductImageMetaSchema>;
+
 /**
  * 第 2 层：rack_series —— 兼容计算主键，存储精确毫米物理真值与世代号。
  */
@@ -121,6 +135,7 @@ export const RackModelSchema = z
     image_sha256: Sha256HexSchema.nullable().optional(),
     image_public_path: z.string().min(1).nullable().optional(),
     image_alt: z.string().min(1).nullable().optional(),
+    image_meta: ProductImageMetaSchema.nullable().optional(),
   })
   .superRefine((model, ctx) => {
     if (

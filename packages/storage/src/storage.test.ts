@@ -9,11 +9,16 @@ import {
   findStaleSources,
   getCatalogStatus,
   ingestCatalogSubmission,
+  inspectBrandMarkBuffer,
   inspectImageBuffer,
   listImageSummaries,
   openCatalogDatabase,
+  readAllBrandMarks,
   readFullCatalog,
   readImage,
+  updateAttachmentImage,
+  updateRackModelImage,
+  upsertBrandMark,
   upsertImage,
   verifyDatabaseIntegrity,
 } from "./index.js";
@@ -192,6 +197,96 @@ describe("Sharp image inspection, SHA-256 deduplication, and online backup", () 
       expect(status.totals.attachments).toBe(8);
     } finally {
       restoredDb.close();
+    }
+  });
+
+  it("stores and reads SVG/PNG brand marks, rejects ICO files, and updates rack/attachment image columns", async () => {
+    const db = openCatalogDatabase(":memory:");
+    try {
+      const seed = createSampleCatalogSeed();
+      ingestCatalogSubmission(db, seed);
+
+      // Reject ICO magic bytes and .ico extension
+      const fakeIco = Buffer.from([0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x10, 0x10]);
+      await expect(inspectBrandMarkBuffer(fakeIco)).rejects.toThrow(/ICO/i);
+      await expect(inspectBrandMarkBuffer(Buffer.from("not-ico"), "favicon.ico")).rejects.toThrow(/ICO/i);
+
+      // Valid SVG logo
+      const svgLogo = Buffer.from(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="50"><rect x="10" y="10" width="180" height="30" fill="#111111"/></svg>',
+        "utf8",
+      );
+      const inspectedSvg = await inspectBrandMarkBuffer(svgLogo, "logo.svg");
+      expect(inspectedSvg.mimeType).toBe("image/svg+xml");
+
+      // Valid PNG icon
+      const pngIcon = await sharp({
+        create: {
+          width: 128,
+          height: 128,
+          channels: 4,
+          background: { r: 255, g: 255, b: 255, alpha: 1 },
+        },
+      })
+        .png()
+        .toBuffer();
+      const inspectedPng = await inspectBrandMarkBuffer(pngIcon, "icon.png");
+      expect(inspectedPng.mimeType).toBe("image/png");
+
+      upsertBrandMark(db, {
+        brandSlug: "rogue-fitness",
+        role: "logo",
+        ...inspectedSvg,
+        sourceUrl: "https://www.roguefitness.com/logo.svg",
+      });
+      upsertBrandMark(db, {
+        brandSlug: "rogue-fitness",
+        role: "icon",
+        ...inspectedPng,
+        sourceUrl: "https://www.roguefitness.com/icon.png",
+      });
+
+      const marks = readAllBrandMarks(db);
+      expect(marks).toHaveLength(2);
+      expect(marks.map((m) => `${m.brandSlug}:${m.role}:${m.mimeType}`)).toEqual([
+        "rogue-fitness:icon:image/png",
+        "rogue-fitness:logo:image/svg+xml",
+      ]);
+
+      // Update rack model & attachment image columns
+      const inspectedRaster = await inspectImageBuffer(pngIcon);
+      upsertImage(db, inspectedRaster);
+
+      const firstRack = seed.rack_models[0];
+      const firstAttachment = seed.attachments[0];
+      expect(firstRack).toBeDefined();
+      expect(firstAttachment).toBeDefined();
+      if (firstRack !== undefined && firstAttachment !== undefined) {
+        const rackUpdated = updateRackModelImage(db, {
+          slug: firstRack.slug,
+          imageSha256: inspectedRaster.sha256,
+          imagePublicPath: `/catalog-images/${inspectedRaster.sha256}.webp`,
+          imageAlt: "Rogue RM-4 Test",
+        });
+        const attUpdated = updateAttachmentImage(db, {
+          slug: firstAttachment.slug,
+          imageSha256: inspectedRaster.sha256,
+          imagePublicPath: `/catalog-images/${inspectedRaster.sha256}.webp`,
+          imageAlt: "Attachment Test",
+        });
+        expect(rackUpdated).toBe(true);
+        expect(attUpdated).toBe(true);
+
+        const catalog = readFullCatalog(db);
+        const reloadedRack = catalog.rack_models.find((m) => m.slug === firstRack.slug);
+        const reloadedAtt = catalog.attachments.find((a) => a.slug === firstAttachment.slug);
+        expect(reloadedRack?.image_sha256).toBe(inspectedRaster.sha256);
+        expect(reloadedRack?.image_alt).toBe("Rogue RM-4 Test");
+        expect(reloadedAtt?.image_sha256).toBe(inspectedRaster.sha256);
+        expect(reloadedAtt?.image_alt).toBe("Attachment Test");
+      }
+    } finally {
+      db.close();
     }
   });
 });

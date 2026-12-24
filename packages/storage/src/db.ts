@@ -5,7 +5,7 @@ import type DatabaseConstructor from "better-sqlite3";
 
 export type SqliteDatabase = DatabaseConstructor.Database;
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 export const APPLICATION_ID = 1_347_900_247; // "PRWK"
 
 const REQUIRED_TABLES = [
@@ -18,6 +18,7 @@ const REQUIRED_TABLES = [
   "compatibility_overrides",
   "sources",
   "images",
+  "brand_marks",
 ] as const;
 
 export interface OpenDatabaseOptions {
@@ -73,7 +74,7 @@ export function openCatalogDatabase(dbPath: string, options?: OpenDatabaseOption
 }
 
 /**
- * 读取并执行 001_init_schema.sql 建表迁移。
+ * 读取并执行 001_init_schema.sql 与 002_brand_marks.sql 建表迁移。
  */
 export function migrateDatabase(db: SqliteDatabase): void {
   const currentVersionRow = db.prepare("PRAGMA user_version").get() as { readonly user_version: number } | undefined;
@@ -85,10 +86,12 @@ export function migrateDatabase(db: SqliteDatabase): void {
     );
   }
 
-  const migrationSql = readFileSync(new URL("./migrations/001_init_schema.sql", import.meta.url), "utf8");
+  const migration001Sql = readFileSync(new URL("./migrations/001_init_schema.sql", import.meta.url), "utf8");
+  const migration002Sql = readFileSync(new URL("./migrations/002_brand_marks.sql", import.meta.url), "utf8");
 
   const runMigration = db.transaction(() => {
-    db.exec(migrationSql);
+    db.exec(migration001Sql);
+    db.exec(migration002Sql);
     const nowIso = new Date().toISOString();
     db.prepare(
       `INSERT INTO schema_metadata (singleton, schema_version, updated_at)
