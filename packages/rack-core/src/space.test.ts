@@ -150,4 +150,100 @@ describe("2D garage clearance checks (L2 section 3.2 & 5)", () => {
     expect(blueprint.sideView.ohpEnvelope.status).toBe("danger");
     expect(elevationToSvgY(96, 95.25)).toBe(0.75);
   });
+
+  it("P1-11: validates room depth overflow (hard collision vs tight front working clearance) in imperial and metric", () => {
+    // Hard physical overflow: 18" back gap + 16" cable stack + 60" rack depth = 94" > 84" room depth (-10")
+    const overflowInput = createSpaceSimulationInput({
+      roomDepthIn: 84,
+      rackBackWallGapIn: 18,
+      cableRearDepthIn: 16,
+      rackDepthIn: 60,
+      rackHeightIn: 78,
+      roomWidthIn: 140,
+      roomHeightIn: 108,
+      floorSlopeInPerFt: 0,
+    });
+    const overflowEval = evaluateSpaceClearances(overflowInput);
+    expect(overflowEval.checks.roomDepth.exceedsRoomDepth).toBe(true);
+    expect(overflowEval.checks.roomDepth.totalOccupiedDepth.inches).toBe(94);
+    expect(overflowEval.checks.roomDepth.frontClearance.inches).toBe(-10);
+    expect(overflowEval.checks.roomDepth.status).toBe("danger");
+    expect(overflowEval.checks.roomDepth.recommendations).toContain("room_depth_exceeded_reduce_rack_or_gap");
+    expect(overflowEval.overallStatus).toBe("danger");
+
+    // Tight front working margin (fits physically, but only 24" < 36" front walkout space -> warn, not danger)
+    const tightInput = createSpaceSimulationInput({
+      roomDepthIn: 90,
+      rackBackWallGapIn: 18,
+      cableRearDepthIn: 0,
+      rackDepthIn: 48,
+      rackHeightIn: 78,
+      roomWidthIn: 140,
+      roomHeightIn: 108,
+      benchPosition: "in",
+      floorSlopeInPerFt: 0,
+    });
+    const tightEval = evaluateSpaceClearances(tightInput);
+    expect(tightEval.checks.roomDepth.exceedsRoomDepth).toBe(false);
+    expect(tightEval.checks.roomDepth.frontClearance.inches).toBe(24);
+    expect(tightEval.checks.roomDepth.status).toBe("warn");
+    expect(tightEval.checks.roomDepth.recommendations).toContain("tight_front_room_depth");
+    expect(tightEval.overallStatus).toBe("warn");
+
+    // Bench outside rack requires >= 60" front clearance: 48" is safe for bench-in, warn for bench-out
+    const benchOutEval = evaluateSpaceClearances({ ...tightInput, roomDepthIn: 114, benchPosition: "out" });
+    expect(benchOutEval.checks.roomDepth.frontClearance.inches).toBe(48);
+    expect(benchOutEval.checks.roomDepth.status).toBe("warn");
+    const benchInEval = evaluateSpaceClearances({ ...tightInput, roomDepthIn: 114, benchPosition: "in" });
+    expect(benchInEval.checks.roomDepth.status).toBe("safe");
+
+    // Metric roomDepthMm overflow (2500mm room with 2444mm footprint + 457mm gap)
+    const metricOverflow = createSpaceInputFromMetric({
+      roomWidthMm: 3600,
+      roomDepthMm: 2500,
+      roomHeightMm: 2700,
+      userHeightMm: 1750,
+      rackHeightMm: 2032,
+      rackDepthMm: 2444,
+      rackOuterWidthMm: 1200,
+      rackBackWallGapMm: 457,
+    });
+    const metricOverflowEval = evaluateSpaceClearances(metricOverflow);
+    expect(metricOverflowEval.checks.roomDepth.status).toBe("danger");
+    expect(metricOverflowEval.checks.roomDepth.exceedsRoomDepth).toBe(true);
+  });
+
+  it("validates exact boundary thresholds and asymmetric lateral rack offsets", () => {
+    // Exact 12" and 18" plate loading thresholds: 86.6" bar -> 110.6" room gives exact 12.0" (warn, not danger); 122.6" gives exact 18.0" (safe)
+    const exact12 = evaluateSpaceClearances(createSpaceSimulationInput({ roomWidthIn: 110.6 }));
+    expect(exact12.checks.plateLoading.value.inches).toBe(12);
+    expect(exact12.checks.plateLoading.status).toBe("warn");
+
+    const exact18 = evaluateSpaceClearances(createSpaceSimulationInput({ roomWidthIn: 122.6 }));
+    expect(exact18.checks.plateLoading.value.inches).toBe(18);
+    expect(exact18.checks.plateLoading.status).toBe("safe");
+
+    // Off-center rack (+8" right shift in 126.6" room): centered=20" (safe), right=12" (warn), +9" -> right=11" (danger + center recommendation)
+    const offCenter = evaluateSpaceClearances(createSpaceSimulationInput({ roomWidthIn: 126.6, rackOffsetXIn: 9 }));
+    expect(offCenter.checks.plateLoading.leftClearance.inches).toBe(29);
+    expect(offCenter.checks.plateLoading.rightClearance.inches).toBe(11);
+    expect(offCenter.checks.plateLoading.status).toBe("danger");
+    expect(offCenter.checks.plateLoading.recommendations).toContain("center_rack_in_room");
+
+    // Exact sleeve pinch boundaries: 51.57 - 49.57 = 2.0" (warn), 51.57 - 47.57 = 4.0" (safe)
+    expect(
+      evaluateSpaceClearances(createSpaceSimulationInput({ rackOuterWidthIn: 49.57 })).checks.sleevePinch.status,
+    ).toBe("warn");
+    expect(
+      evaluateSpaceClearances(createSpaceSimulationInput({ rackOuterWidthIn: 47.57 })).checks.sleevePinch.status,
+    ).toBe("safe");
+
+    // Exact rack height boundaries: effective ceiling 95.25", rack 95.25" -> 0" (warn horizontal pre-assembly), 95.3" -> danger
+    expect(evaluateSpaceClearances(createSpaceSimulationInput({ rackHeightIn: 95.25 })).checks.rackHeight.status).toBe(
+      "warn",
+    );
+    expect(evaluateSpaceClearances(createSpaceSimulationInput({ rackHeightIn: 95.3 })).checks.rackHeight.status).toBe(
+      "danger",
+    );
+  });
 });

@@ -1,4 +1,4 @@
-import { inchesToMm, roundTo } from "@powerrack/catalog";
+import { inchesToMm, roundTo } from "@powerrack/catalog/units";
 
 export const ROOM_PRESET_IDS = ["single_car_garage", "two_car_garage", "low_basement", "spare_bedroom"] as const;
 export type RoomPresetId = (typeof ROOM_PRESET_IDS)[number];

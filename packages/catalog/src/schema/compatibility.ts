@@ -22,6 +22,7 @@ export const COMPATIBILITY_REASON_CODES = [
   "tube_too_tight",
   "hole_spacing_drift",
   "missing_4_sided_holes",
+  "missing_keyhole_slots",
   "span_width_mismatch",
   "proprietary_frame",
   "gusset_hole_interference",

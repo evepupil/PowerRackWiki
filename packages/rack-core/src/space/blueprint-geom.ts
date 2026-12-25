@@ -1,4 +1,4 @@
-import { roundTo } from "@powerrack/catalog";
+import { roundTo } from "@powerrack/catalog/units";
 import {
   evaluateSpaceClearances,
   type ClearanceStatus,

@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import type { Attachment, Brand, CompatibilityOverride, RackModel, RackSeries, RackVariant } from "@powerrack/catalog";
+import {
+  LOCALES,
+  type Attachment,
+  type Brand,
+  type CatalogCoreBundle,
+  type CompatibilityOverride,
+  type RackModel,
+  type RackSeries,
+  type RackVariant,
+} from "@powerrack/catalog";
+import rawCatalogCore from "../../../apps/site/src/data/catalog-core.json";
 import {
   calculateHoleSpacingDriftMm,
   calculateRecommendedShimMm,
@@ -7,8 +17,14 @@ import {
   createCustomRackTarget,
   discoverCompatibleAttachments,
   evaluateCompatibility,
+  formatCompatibilityMarkdown,
+  formatLocalizedCompatibilityCopy,
+  formatLocalizedHoleFaces,
   recommendAlternatives,
+  selectRepresentativeRackModel,
 } from "./index";
+
+const REAL_CATALOG = rawCatalogCore as unknown as CatalogCoreBundle;
 
 const DATE = "2026-12-24";
 
@@ -126,11 +142,12 @@ const repPr5000 = makeSeries({
 });
 
 const titanX3 = makeSeries({
-  id: "titan-x3",
+  id: "titan-x-3",
   brand_slug: "titan-fitness",
   name: "Titan X-3",
-  tube_front_mm: 76.2,
-  tube_side_mm: 76.2,
+  tube_front_mm: 75.0,
+  tube_side_mm: 75.0,
+  tube_width_nominal: '3"×3" (75mm)',
   hole_diameter_mm: 17.4625,
   hole_diameter_nominal: '11/16"',
   hole_clearance_mm: 0.4,
@@ -254,7 +271,25 @@ describe("compatibility evaluation core engineering rules", () => {
     expect(calculateRecommendedShimMm(1.2)).toBe(0.45);
   });
 
-  it('evaluates Rogue Monster Lite (5/8") on Titan X-3 (11/16") as L2 minor pin slop (1.5875mm)', () => {
+  it('evaluates 75mm 5/8" wrap on Titan X-3 (75mm / 11/16") as L2 minor pin slop (1.5875mm) and 76.2mm Monster Lite as L2 UHMW shim + pin slop', () => {
+    const titan58JCup = makeAttachment({
+      slug: "titan-x3-j-cup",
+      brand_slug: "titan-fitness",
+      name: "Titan X-3 J-Cup",
+      mount_type: "wrap_3_side",
+      pin_diameter_mm: 15.875,
+      pin_count: 1,
+      target_tube_front_mm: 75.0,
+      target_tube_side_mm: 75.0,
+      is_safety_critical: true,
+    });
+
+    const result = evaluateCompatibility(titanX3, titan58JCup);
+    expect(result.level).toBe("L2_minor_play");
+    expect(result.reasonCode).toBe("pin_slop_minor");
+    expect(result.pinClearanceMm).toBe(1.5875);
+    expect(result.safetyWarningCode).toBe("safety_critical_play_verify_rating");
+
     const rmlJCup = makeAttachment({
       slug: "rogue-rml-j-cup",
       brand_slug: "rogue-fitness",
@@ -267,11 +302,12 @@ describe("compatibility evaluation core engineering rules", () => {
       is_safety_critical: true,
     });
 
-    const result = evaluateCompatibility(titanX3, rmlJCup);
-    expect(result.level).toBe("L2_minor_play");
-    expect(result.reasonCode).toBe("pin_slop_minor");
-    expect(result.pinClearanceMm).toBe(1.5875);
-    expect(result.safetyWarningCode).toBe("safety_critical_play_verify_rating");
+    // Rogue Monster Lite (76.2mm) on real Titan X-3 (75.0mm) also needs 0.45mm UHMW shim!
+    const rmlOnTitan = evaluateCompatibility(titanX3, rmlJCup);
+    expect(rmlOnTitan.level).toBe("L2_minor_play");
+    expect(rmlOnTitan.tubeDeltaFrontMm).toBe(1.2);
+    expect(rmlOnTitan.recommendedShimMm).toBe(0.45);
+    expect(rmlOnTitan.pinClearanceMm).toBe(1.5875);
 
     // Same rack exact match -> L1
     const exact = evaluateCompatibility(rogueMonsterLite, rmlJCup);
@@ -790,5 +826,274 @@ describe("Mode A discovery, Mode B diff, and affiliate alternatives", () => {
     expect(rec.alternativeRacks[0]?.lowestPriceVariant?.msrp_cents).toBe(139500);
     expect(rec.compatibleAttachments[0]?.attachment.slug).toBe("rogue-horn");
     expect(rec.compatibleAttachments.every((item) => item.brand.has_affiliate)).toBe(true);
+  });
+});
+
+describe("P0/P1 regression: measured hole clearance, bolt-on/keyhole, Westside spacing, localization & real catalog", () => {
+  it("P0-3: honors measured hole_clearance_mm so Giant 3X (25.0mm + 0.8mm) accepts 1-inch (25.4mm) pins", () => {
+    const giant3x = REAL_CATALOG.rack_series.find((s) => s.id === "giant-3x-axis");
+    const repDip = REAL_CATALOG.attachments.find((a) => a.slug === "rep-pr-5000-dip-attachment-2-0");
+    expect(giant3x).toBeDefined();
+    expect(repDip).toBeDefined();
+    if (giant3x === undefined || repDip === undefined) return;
+
+    const result = evaluateCompatibility(giant3x, repDip);
+    expect(result.details.rackHoleEffectiveMaxMm).toBe(25.8);
+    expect(result.level).toBe("L1_exact_fit");
+    expect(result.reasonCode).toBe("exact_match");
+
+    // Oversized 26.0mm pin beyond 25.8mm effective max must still be blocked
+    const oversizedPin = makeAttachment({
+      slug: "oversized-26mm-pin",
+      brand_slug: "generic",
+      name: "26mm Pin",
+      pin_diameter_mm: 26.0,
+      target_tube_front_mm: 75.0,
+      target_tube_side_mm: 75.0,
+    });
+    const blocked = evaluateCompatibility(giant3x, oversizedPin);
+    expect(blocked.level).toBe("L4_incompatible");
+    expect(blocked.reasonCode).toBe("pin_larger_than_hole");
+  });
+
+  it("P0-4: validates bolt-on upright tube cross-section and keyhole slot availability/size", () => {
+    const titanT2 = REAL_CATALOG.rack_series.find((s) => s.id === "titan-t-2");
+    const bos60 = REAL_CATALOG.rack_series.find((s) => s.id === "bos-60mm");
+    const eleiko70 = REAL_CATALOG.rack_series.find((s) => s.id === "eleiko-prestera-powder");
+    const boltOnPegs = REAL_CATALOG.attachments.find((a) => a.slug === "bos-manticore-bolt-on-plate-pegs");
+    const boltOnLandmine = REAL_CATALOG.attachments.find((a) => a.slug === "rogue-ml-landmine");
+    const keyholeHorn = REAL_CATALOG.attachments.find((a) => a.slug === "titan-single-pin-weight-horn");
+    const realRogueMonster = REAL_CATALOG.rack_series.find((s) => s.id === "rogue-monster");
+    const realTitanSeries = REAL_CATALOG.rack_series.find((s) => s.id === "titan-series");
+
+    expect(
+      titanT2 &&
+        bos60 &&
+        eleiko70 &&
+        boltOnPegs &&
+        boltOnLandmine &&
+        keyholeHorn &&
+        realRogueMonster &&
+        realTitanSeries,
+    ).toBeTruthy();
+    if (
+      !titanT2 ||
+      !bos60 ||
+      !eleiko70 ||
+      !boltOnPegs ||
+      !boltOnLandmine ||
+      !keyholeHorn ||
+      !realRogueMonster ||
+      !realTitanSeries
+    )
+      return;
+
+    // 76.2mm bolt-on pegs on 50.8mm Titan T-2 -> L4 (must NEVER be L1!)
+    expect(evaluateCompatibility(titanT2, boltOnPegs).level).toBe("L4_incompatible");
+    // 76.2mm bolt-on landmine on 50.8mm / 60mm / 70mm -> L4 (must NEVER be L1!)
+    expect(evaluateCompatibility(titanT2, boltOnLandmine).level).toBe("L4_incompatible");
+    expect(evaluateCompatibility(bos60, boltOnLandmine).level).toBe("L4_incompatible");
+    expect(evaluateCompatibility(eleiko70, boltOnLandmine).level).toBe("L4_incompatible");
+    // 76.2mm bolt-on landmine on 75mm REP PR-4000 -> L2 shim (+1.2mm)
+    const repPr4000 = REAL_CATALOG.rack_series.find((s) => s.id === "rep-pr-4000");
+    if (repPr4000 !== undefined) {
+      const onPr4000 = evaluateCompatibility(repPr4000, boltOnLandmine);
+      expect(onPr4000.level).toBe("L2_minor_play");
+      expect(onPr4000.recommendedShimMm).toBe(0.45);
+    }
+
+    // Keyhole weight horn on racks without keyhole slots -> L4 missing_keyhole_slots
+    const keyholeOnBos60 = evaluateCompatibility(bos60, keyholeHorn);
+    expect(keyholeOnBos60.level).toBe("L4_incompatible");
+    expect(keyholeOnBos60.reasonCode).toBe("missing_keyhole_slots");
+
+    const keyholeOnEleiko = evaluateCompatibility(eleiko70, keyholeHorn);
+    expect(keyholeOnEleiko.level).toBe("L4_incompatible");
+    expect(keyholeOnEleiko.reasonCode).toBe("missing_keyhole_slots");
+
+    // Keyhole weight horn on racks WITH matching 5/8" keyhole slots -> L1 exact fit
+    expect(evaluateCompatibility(realTitanSeries, keyholeHorn).level).toBe("L1_exact_fit");
+    expect(evaluateCompatibility(realRogueMonster, keyholeHorn).level).toBe("L1_exact_fit");
+
+    // Keyhole rack with mismatched keyhole pin size -> L4
+    const mismatchedKeyholeSeries = makeSeries({
+      id: "custom-small-keyhole",
+      brand_slug: "custom",
+      name: "Small Keyhole Rack",
+      has_keyhole_slots: true,
+      keyhole_pin_mm: 12.0,
+    });
+    expect(evaluateCompatibility(mismatchedKeyholeSeries, keyholeHorn).level).toBe("L4_incompatible");
+  });
+
+  it('P1-11: supports Westside 1" (25.4mm) bench-zone spacing for 3" dual-pin attachments without false L4 rejection', () => {
+    const dualPin3In = makeAttachment({
+      slug: "westside-3in-spotter",
+      brand_slug: "rogue-fitness",
+      name: '3" Span Dual-Pin Spotter',
+      category: "spotter_arms",
+      mount_type: "wrap_3_side",
+      pin_diameter_mm: 15.875,
+      pin_count: 2,
+      pin_center_span_mm: 76.2, // 3" = 3 x 1" bench holes, not a multiple of 2" (50.8mm)
+      target_tube_front_mm: 76.2,
+      target_tube_side_mm: 76.2,
+      is_safety_critical: true,
+    });
+
+    // On Rogue Monster Lite (50.8mm main, 25.4mm bench): matches bench zone with 0 drift!
+    const onRml = evaluateCompatibility(rogueMonsterLite, dualPin3In);
+    expect(onRml.level).toBe("L1_exact_fit");
+    expect(onRml.holeSpacingDriftMm).toBe(0);
+    expect(onRml.details.usedBenchZoneSpacing).toBe(true);
+    expect(onRml.details.matchedHoleSpacingMm).toBe(25.4);
+
+    // On a series without bench-zone spacing (only 50.8mm main): 25.4mm drift -> L4
+    const noWestside = makeSeries({
+      ...rogueMonsterLite,
+      id: "no-westside",
+      hole_spacing_bench_mm: null,
+    });
+    const onNoWestside = evaluateCompatibility(noWestside, dualPin3In);
+    expect(onNoWestside.level).toBe("L4_incompatible");
+    expect(onNoWestside.reasonCode).toBe("hole_spacing_drift");
+  });
+
+  it("P0-2 & P0-5: selects standard representative rack models for Rogue Monster, Mikolo P5, and all-proprietary series", () => {
+    const realRogueMonster = REAL_CATALOG.rack_series.find((s) => s.id === "rogue-monster");
+    const realMikoloP5 = REAL_CATALOG.rack_series.find((s) => s.id === "mikolo-p5-3x3");
+    const forceUsaG = REAL_CATALOG.rack_series.find((s) => s.id === "force-usa-g-series");
+
+    expect(realRogueMonster && realMikoloP5 && forceUsaG).toBeTruthy();
+    if (!realRogueMonster || !realMikoloP5 || !forceUsaG) return;
+
+    const rmSelection = selectRepresentativeRackModel(realRogueMonster, REAL_CATALOG.rack_models);
+    expect(rmSelection.allProprietary).toBe(false);
+    expect(rmSelection.proprietaryCount).toBe(1);
+    expect(rmSelection.model?.is_proprietary_frame).toBe(false);
+    expect(rmSelection.model?.slug).not.toBe("rogue-fm-6-twin");
+
+    const p5Selection = selectRepresentativeRackModel(realMikoloP5, REAL_CATALOG.rack_models);
+    expect(p5Selection.allProprietary).toBe(false);
+    expect(p5Selection.model?.slug).toBe("mikolo-p5");
+
+    const gSelection = selectRepresentativeRackModel(forceUsaG, REAL_CATALOG.rack_models);
+    expect(gSelection.allProprietary).toBe(true);
+    expect(gSelection.model?.is_proprietary_frame).toBe(true);
+
+    // Real catalog discovery on Rogue Monster representative model yields >= 50 compatible attachments
+    const rmDiscover = discoverCompatibleAttachments({
+      rackSeries: realRogueMonster,
+      ...(rmSelection.model !== undefined ? { rackModel: rmSelection.model } : {}),
+      attachments: REAL_CATALOG.attachments,
+      overrides: REAL_CATALOG.compatibility_overrides,
+    });
+    expect(rmDiscover.counts.compatibleCount).toBeGreaterThanOrEqual(50);
+
+    // Real catalog discovery on Mikolo P5 representative model yields >= 60 compatible attachments
+    const p5Discover = discoverCompatibleAttachments({
+      rackSeries: realMikoloP5,
+      ...(p5Selection.model !== undefined ? { rackModel: p5Selection.model } : {}),
+      attachments: REAL_CATALOG.attachments,
+      overrides: REAL_CATALOG.compatibility_overrides,
+    });
+    expect(p5Discover.counts.compatibleCount).toBeGreaterThanOrEqual(60);
+  });
+
+  it("P1-3 & P2-5: scopes Diff brand catalog stats strictly by series and exports human-readable Markdown labels", () => {
+    const realRogueMonster = REAL_CATALOG.rack_series.find((s) => s.id === "rogue-monster");
+    const realRepPr5000 = REAL_CATALOG.rack_series.find((s) => s.id === "rep-pr-5000");
+    expect(realRogueMonster && realRepPr5000).toBeTruthy();
+    if (!realRogueMonster || !realRepPr5000) return;
+
+    const rmModel = selectRepresentativeRackModel(realRogueMonster, REAL_CATALOG.rack_models).model;
+    const prModel = selectRepresentativeRackModel(realRepPr5000, REAL_CATALOG.rack_models).model;
+
+    const diff = compareRacks(
+      { label: "Rogue Fitness Monster Series", series: realRogueMonster, ...(rmModel ? { model: rmModel } : {}) },
+      { label: "REP Fitness PR-5000", series: realRepPr5000, ...(prModel ? { model: prModel } : {}) },
+      { attachments: REAL_CATALOG.attachments, overrides: REAL_CATALOG.compatibility_overrides },
+    );
+
+    // Must ONLY evaluate Rogue Monster 1" attachments (zero Monster Lite / Infinity contamination)
+    expect(diff.leftAttachmentsOnRight.totalEvaluated).toBeGreaterThan(0);
+    expect(
+      diff.leftAttachmentsOnRight.results.every(
+        (r) => !r.attachment.slug.includes("-ml-") && !r.attachment.slug.includes("infinity"),
+      ),
+    ).toBe(true);
+
+    // Must ONLY evaluate REP PR-5000 1" attachments (zero PR-4000 / PR-1000 contamination)
+    expect(diff.rightAttachmentsOnLeft.totalEvaluated).toBeGreaterThan(0);
+    expect(
+      diff.rightAttachmentsOnLeft.results.every(
+        (r) => !r.attachment.slug.includes("pr-4000") && !r.attachment.slug.includes("rep-1000"),
+      ),
+    ).toBe(true);
+
+    // P2-5: Diff Markdown uses human-readable labels, never raw snake_case keys
+    const md = formatCompatibilityMarkdown({ kind: "diff", diff, unitSystem: "metric" });
+    expect(md).toContain("Upright Front Width");
+    expect(md).toContain("Single-Pin 3-Side J-Cup");
+    expect(md).not.toContain("`tube_front_mm`");
+    expect(md).not.toContain("`single_pin_j_cup`");
+    expect(md).not.toContain("tube_play_uhmw_shim");
+  });
+
+  it("P0-6: produces 0 English leakage in non-English localized compatibility copy & hole faces", () => {
+    const rogueJCup = makeAttachment({
+      slug: "rogue-monster-j-cup",
+      brand_slug: "rogue-fitness",
+      name: "Rogue Monster J-Cup",
+      mount_type: "wrap_3_side",
+      pin_diameter_mm: 15.875,
+      target_tube_front_mm: 76.2,
+      target_tube_side_mm: 76.2,
+      is_safety_critical: true,
+    });
+    const res = evaluateCompatibility(repPr5000, rogueJCup);
+
+    for (const locale of LOCALES) {
+      const faces = formatLocalizedHoleFaces(4, locale);
+      const locCopy = formatLocalizedCompatibilityCopy(res, locale, locale === "en" ? "imperial" : "metric");
+      expect(locCopy.explanation.length).toBeGreaterThan(5);
+      expect(locCopy.adapterNote).not.toBeNull();
+      if (locale !== "en") {
+        expect(faces).not.toContain("4-sided");
+        expect(locCopy.explanation).not.toMatch(/Wrap bracket|reducer sleeve|Attachment pin/i);
+        expect(locCopy.adapterNote ?? "").not.toMatch(/Use a |Verify load rating/i);
+      }
+    }
+  });
+
+  it("P1-16: validates all 41 real compatibility overrides against full catalog-core.json", () => {
+    expect(REAL_CATALOG.compatibility_overrides).toHaveLength(41);
+    const seriesById = new Map(REAL_CATALOG.rack_series.map((s) => [s.id, s]));
+    const modelsBySlug = new Map(REAL_CATALOG.rack_models.map((m) => [m.slug, m]));
+    const attachmentsBySlug = new Map(REAL_CATALOG.attachments.map((a) => [a.slug, a]));
+
+    let modelLevelCount = 0;
+    for (const ov of REAL_CATALOG.compatibility_overrides) {
+      const series = seriesById.get(ov.rack_series_id);
+      const attachment = attachmentsBySlug.get(ov.attachment_slug);
+      const model = ov.rack_model_slug !== null ? modelsBySlug.get(ov.rack_model_slug) : undefined;
+      expect(series, `Missing series ${ov.rack_series_id} for override ${ov.id}`).toBeDefined();
+      expect(attachment, `Missing attachment ${ov.attachment_slug} for override ${ov.id}`).toBeDefined();
+      if (ov.rack_model_slug !== null) {
+        modelLevelCount += 1;
+        expect(model, `Missing model ${ov.rack_model_slug} for override ${ov.id}`).toBeDefined();
+      }
+      if (!series || !attachment) continue;
+
+      const evaluated = evaluateCompatibility(series, attachment, {
+        ...(model !== undefined ? { rackModel: model } : {}),
+        overrides: REAL_CATALOG.compatibility_overrides,
+      });
+      expect(evaluated.evidenceOrigin).toBe("override");
+      expect(evaluated.overrideApplied?.id).toBe(ov.id);
+      expect(evaluated.level).toBe(ov.level);
+      expect(evaluated.reasonCode).toBe(ov.reason_code);
+    }
+    expect(modelLevelCount).toBe(12);
   });
 });

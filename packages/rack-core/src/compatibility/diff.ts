@@ -1,16 +1,13 @@
-import {
-  formatHoleDiameter,
-  inchesToMm,
-  mmToInches,
-  roundTo,
-  type Attachment,
-  type CompatibilityLevel,
-  type CompatibilityOverride,
-  type HoleFaces,
-  type RackModel,
-  type RackSeries,
-  type UnitSystem,
+import type {
+  Attachment,
+  CompatibilityLevel,
+  CompatibilityOverride,
+  HoleFaces,
+  RackModel,
+  RackSeries,
+  UnitSystem,
 } from "@powerrack/catalog";
+import { formatHoleDiameter, inchesToMm, mmToInches, roundTo } from "@powerrack/catalog/units";
 import { evaluateCompatibility, type CompatibilityResult } from "./evaluate";
 
 export interface CustomRackSpecInput {
@@ -281,8 +278,67 @@ function buildProbeAttachment(target: RackComparisonTarget, probeType: ProbeInte
   return base;
 }
 
-function evaluateBrandCatalogDirection(
-  sourceBrandSlug: string,
+function attachmentBelongsToSeries(
+  attachment: Attachment,
+  source: RackComparisonTarget,
+  overrides?: readonly CompatibilityOverride[],
+): boolean {
+  const series = source.series;
+  if (attachment.brand_slug !== series.brand_slug) {
+    return false;
+  }
+
+  // Match upright tube cross-section within tight series tolerance (separates 2x2 / 2x3 / 70mm / 75mm / 76.2mm / 80mm)
+  if (
+    attachment.target_tube_front_mm !== null &&
+    Math.abs(attachment.target_tube_front_mm - series.tube_front_mm) > 0.5
+  ) {
+    return false;
+  }
+  if (attachment.target_tube_side_mm !== null && Math.abs(attachment.target_tube_side_mm - series.tube_side_mm) > 0.5) {
+    return false;
+  }
+
+  // Match 4-sided hole requirement
+  if (attachment.requires_4_sided_holes && series.hole_faces < 4) {
+    return false;
+  }
+
+  // Match pin/hole ecosystem (separates 1" vs 5/8" series such as Monster vs Monster Lite, PR-5000 vs PR-4000, PRx V1 vs V2)
+  if (attachment.mount_type === "keyhole") {
+    if (!series.has_keyhole_slots || series.keyhole_pin_mm === null) {
+      return false;
+    }
+    if (attachment.pin_diameter_mm !== null && Math.abs(attachment.pin_diameter_mm - series.keyhole_pin_mm) > 0.5) {
+      return false;
+    }
+  } else if (attachment.pin_diameter_mm !== null) {
+    const effectiveMaxHole = series.hole_diameter_mm + Math.max(series.hole_clearance_mm, 0.2);
+    if (attachment.pin_diameter_mm > effectiveMaxHole + 1e-6) {
+      return false;
+    }
+    // Exclude undersized pins that require a reducer sleeve (e.g., 5/8" attachment on a 1" series)
+    if (series.hole_diameter_mm - attachment.pin_diameter_mm > 2.2 + 1e-6) {
+      return false;
+    }
+  }
+
+  // Respect explicit series/model incompatibility overrides on the source rack itself
+  if (overrides !== undefined && overrides.length > 0) {
+    const selfEval = evaluateCompatibility(series, attachment, {
+      ...(source.model !== undefined ? { rackModel: source.model } : {}),
+      overrides,
+    });
+    if (selfEval.level === "L4_incompatible") {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function evaluateSeriesCatalogDirection(
+  source: RackComparisonTarget,
   destination: RackComparisonTarget,
   attachments: readonly Attachment[],
   overrides?: readonly CompatibilityOverride[],
@@ -296,7 +352,7 @@ function evaluateBrandCatalogDirection(
   const results: { attachment: Attachment; evaluation: CompatibilityResult }[] = [];
 
   for (const attachment of attachments) {
-    if (attachment.brand_slug !== sourceBrandSlug) {
+    if (!attachmentBelongsToSeries(attachment, source, overrides)) {
       continue;
     }
     const evaluation = evaluateCompatibility(destination.series, attachment, {
@@ -440,18 +496,8 @@ export function compareRacks(
   });
 
   const attachments = options?.attachments ?? [];
-  const leftAttachmentsOnRight = evaluateBrandCatalogDirection(
-    left.series.brand_slug,
-    right,
-    attachments,
-    options?.overrides,
-  );
-  const rightAttachmentsOnLeft = evaluateBrandCatalogDirection(
-    right.series.brand_slug,
-    left,
-    attachments,
-    options?.overrides,
-  );
+  const leftAttachmentsOnRight = evaluateSeriesCatalogDirection(left, right, attachments, options?.overrides);
+  const rightAttachmentsOnLeft = evaluateSeriesCatalogDirection(right, left, attachments, options?.overrides);
 
   const isDirectionallyAsymmetric = syntheticProbes.some((probe) => probe.isAsymmetric);
 

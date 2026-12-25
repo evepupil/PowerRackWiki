@@ -5,10 +5,13 @@ import {
   LOCALES,
   RackModelSchema,
   RackSeriesSchema,
+  RackVariantSchema,
   auditTranslations,
   buildCanonicalUrl,
   buildHreflangLinks,
+  buildLocalizedAttachmentFactSentence,
   buildLocalizedPath,
+  buildLocalizedRackFactSentence,
   buildRackFactSentence,
   computeAllGenerationDiffs,
   computeAllModelPercentiles,
@@ -25,6 +28,7 @@ import {
   lbToKg,
   missingField,
   mmToInches,
+  normalizePriceCentsToUsd,
   parseFractionInchesToMm,
   parseRawLengthToMm,
   parseRawTubeSize,
@@ -32,6 +36,7 @@ import {
   parseSteelGauge,
   pickHighestPrioritySource,
   presentField,
+  type Attachment,
   type Brand,
   type RackModel,
   type RackSeries,
@@ -144,6 +149,40 @@ describe("Zod entity schemas and physical boundary validation", () => {
       last_verified_at: "2026-12-24",
     });
     expect(badWidthModel.success).toBe(false);
+
+    const negativeHeightVariant = RackVariantSchema.safeParse({
+      id: "bad-negative-height",
+      model_slug: "rogue-rm-4",
+      label: "Invalid Negative Height",
+      height_mm: -200,
+      height_nominal: '-8"',
+      depth_mm: 1092.2,
+      depth_nominal: '43"',
+      colors: ["Black"],
+      bundle_type: "rack_only",
+      msrp_cents: 129900,
+      currency: "USD",
+      product_url: "https://www.roguefitness.com/rm-4",
+      last_verified_at: "2026-12-24",
+    });
+    expect(negativeHeightVariant.success).toBe(false);
+
+    const tooShortVariant = RackVariantSchema.safeParse({
+      id: "bad-short-height",
+      model_slug: "rogue-rm-4",
+      label: "Below Min Height",
+      height_mm: 900,
+      height_nominal: '35"',
+      depth_mm: 1092.2,
+      depth_nominal: '43"',
+      colors: ["Black"],
+      bundle_type: "rack_only",
+      msrp_cents: 129900,
+      currency: "USD",
+      product_url: "https://www.roguefitness.com/rm-4",
+      last_verified_at: "2026-12-24",
+    });
+    expect(tooShortVariant.success).toBe(false);
   });
 
   it("blocks safety-critical attachments from allowing single-pin downgrade", () => {
@@ -235,6 +274,13 @@ describe("i18n locales, hreflang URLs, and ICU formatter", () => {
       "https://powerrackwiki.com/racks/rogue-rm-4/",
     );
     expect(hreflangs.every((entry) => entry.href.endsWith("/"))).toBe(true);
+  });
+
+  it("computes pure-JS SHA-256 hashes matching standard FIPS 180-4 test vectors without node:crypto", () => {
+    expect(hashSourceMessage("")).toBe("e3b0c44298fc");
+    expect(hashSourceMessage("abc")).toBe("ba7816bf8f01");
+    expect(hashSourceMessage("PowerRackWiki 深蹲架")).toHaveLength(12);
+    expect(hashSourceMessage("PowerRackWiki 深蹲架")).toBe(hashSourceMessage("PowerRackWiki 深蹲架"));
   });
 
   it("formats ICU plurals and flags missing, stale, or forbidden App copy", () => {
@@ -350,7 +396,199 @@ describe("derived facts, percentiles, and generation diffs", () => {
     expect(fact).toContain("76.2×76.2 mm");
     expect(fact).toContain("15.88 mm");
 
-    const percentiles = computeAllModelPercentiles([model], [variant]);
-    expect(percentiles["prx-profile-pro-rack"]?.weight_capacity_percentile).toBe(100);
+    // Multi-sample, multi-currency percentiles: EUR 1,000 (~$1,080) must rank above USD $1,050 and below USD $2,000
+    const modelEur: RackModel = { ...model, slug: "atx-eur-rack", weight_capacity_kg: 600 };
+    const modelUsdMid: RackModel = { ...model, slug: "usd-mid-rack", weight_capacity_kg: 453.59 };
+    const modelUsdHigh: RackModel = { ...model, slug: "usd-high-rack", weight_capacity_kg: 907.18 };
+    const variantsMulti: RackVariant[] = [
+      {
+        ...variant,
+        id: "v-eur",
+        model_slug: "atx-eur-rack",
+        height_mm: 2150,
+        depth_mm: 750,
+        msrp_cents: 100000,
+        currency: "EUR",
+      },
+      {
+        ...variant,
+        id: "v-usd-mid",
+        model_slug: "usd-mid-rack",
+        height_mm: 2286,
+        depth_mm: 762,
+        msrp_cents: 105000,
+        currency: "USD",
+      },
+      {
+        ...variant,
+        id: "v-usd-high",
+        model_slug: "usd-high-rack",
+        height_mm: 2540,
+        depth_mm: 1092,
+        msrp_cents: 200000,
+        currency: "USD",
+      },
+    ];
+    expect(normalizePriceCentsToUsd(100000, "EUR")).toBeGreaterThan(normalizePriceCentsToUsd(105000, "USD"));
+
+    const percentiles = computeAllModelPercentiles([modelEur, modelUsdMid, modelUsdHigh], variantsMulti);
+    expect(percentiles["usd-mid-rack"]?.min_price_percentile).toBe(0);
+    expect(percentiles["atx-eur-rack"]?.min_price_percentile).toBe(50);
+    expect(percentiles["usd-high-rack"]?.min_price_percentile).toBe(100);
+    expect(percentiles["usd-mid-rack"]?.weight_capacity_percentile).toBe(0);
+    expect(percentiles["atx-eur-rack"]?.weight_capacity_percentile).toBe(50);
+    expect(percentiles["usd-high-rack"]?.weight_capacity_percentile).toBe(100);
+  });
+
+  it("generates idiomatic 6-locale rack and attachment fact sentences without English scaffolding or duplicated metric numbers", () => {
+    const brand: Brand = {
+      slug: "rogue-fitness",
+      name: "Rogue Fitness",
+      country_code: "US",
+      regions: ["NA", "EU"],
+      default_unit_system: "imperial",
+      ingest_mode: "manual_verified",
+      website_url: "https://www.roguefitness.com",
+      has_affiliate: true,
+      last_verified_at: "2026-12-24",
+    };
+    const series: RackSeries = {
+      id: "rogue-monster",
+      brand_slug: "rogue-fitness",
+      name: "Monster Series",
+      generation: "Current",
+      tube_front_mm: 76.2,
+      tube_side_mm: 76.2,
+      tube_width_nominal: '3"×3"',
+      hole_diameter_mm: 25.4,
+      hole_diameter_nominal: '1"',
+      hole_clearance_mm: 0.6,
+      hole_spacing_main_mm: 50.8,
+      hole_spacing_bench_mm: null,
+      hole_faces: 4,
+      has_keyhole_slots: true,
+      keyhole_pin_mm: 15.875,
+      confidence: "official_spec",
+      source_url: "https://www.roguefitness.com",
+      source_kind: "official",
+      last_verified_at: "2026-12-24",
+    };
+    const model: RackModel = {
+      slug: "rogue-rm-4",
+      series_id: "rogue-monster",
+      brand_slug: "rogue-fitness",
+      name: "RM-4 Monster Rack 2.0",
+      structure_type: "four_post",
+      availability: "current",
+      inside_width_mm: 1092.2,
+      outside_width_mm: 1244.6,
+      has_bottom_gusset: false,
+      gusset_blocked_holes: 0,
+      is_proprietary_frame: false,
+      weight_capacity_kg: 453.59,
+      anchor_required: false,
+      confidence: "official_spec",
+      source_url: "https://www.roguefitness.com",
+      source_kind: "official",
+      last_verified_at: "2026-12-24",
+    };
+    const variant: RackVariant = {
+      id: "rm-4-90",
+      model_slug: "rogue-rm-4",
+      label: '90" × 43"',
+      height_mm: 2292,
+      height_nominal: '90"',
+      depth_mm: 1092,
+      depth_nominal: '43"',
+      colors: ["Black"],
+      bundle_type: "rack_only",
+      msrp_cents: 183000,
+      currency: "USD",
+      product_url: "https://www.roguefitness.com/rm-4",
+      last_verified_at: "2026-12-24",
+    };
+    const attachment: Attachment = {
+      slug: "rogue-monster-sandwich-j-cup",
+      brand_slug: "rogue-fitness",
+      name: "Monster Sandwich J-Cup",
+      category: "j_cup",
+      mount_type: "wrap_3_side",
+      pin_diameter_mm: 25.4,
+      pin_count: 1,
+      pin_center_span_mm: null,
+      target_tube_front_mm: 76.2,
+      target_tube_side_mm: 76.2,
+      target_tube_nominal: '3"×3"',
+      target_inside_width_mm: null,
+      requires_4_sided_holes: false,
+      uhmw_lined: true,
+      is_safety_critical: true,
+      downgrade_single_pin_ok: false,
+      weight_capacity_kg: 453.59,
+      msrp_cents: 21500,
+      currency: "USD",
+      regions: ["NA", "EU"],
+      product_url: "https://www.roguefitness.com/j-cup",
+      availability: "current",
+      confidence: "official_spec",
+      source_url: "https://www.roguefitness.com/j-cup",
+      source_kind: "official",
+      last_verified_at: "2026-12-24",
+    };
+
+    const structLabels: Record<(typeof LOCALES)[number], string> = {
+      en: "4-Post Power Rack",
+      de: "4-Pfosten Power Rack",
+      fr: "Power Rack 4 montants",
+      es: "Power Rack de 4 postes",
+      ja: "4柱パワーラック",
+      zh: "四柱全框深蹲架",
+    };
+    const catLabels: Record<(typeof LOCALES)[number], string> = {
+      en: "J-Cups",
+      de: "J-Cups",
+      fr: "J-Cups",
+      es: "J-Cups",
+      ja: "Jカップ",
+      zh: "J-Cup 挂钩",
+    };
+    const mountLabels: Record<(typeof LOCALES)[number], string> = {
+      en: "3-Side Wrap",
+      de: "3-seitig",
+      fr: "Étrier 3 faces",
+      es: "3 caras",
+      ja: "3面包み",
+      zh: "三面包覆",
+    };
+
+    for (const locale of LOCALES) {
+      const rackMetric = buildLocalizedRackFactSentence(
+        locale,
+        brand,
+        series,
+        model,
+        [variant],
+        "metric",
+        structLabels[locale],
+      );
+      const attMetric = buildLocalizedAttachmentFactSentence(
+        locale,
+        brand,
+        attachment,
+        "metric",
+        catLabels[locale],
+        mountLabels[locale],
+      );
+
+      // Metric mode must never duplicate identical numbers like "25.4 mm (25.4 mm)" or "50.8 mm (50.8 mm)"
+      expect(rackMetric).not.toContain("25.4 mm (25.4 mm)");
+      expect(rackMetric).not.toContain("50.8 mm (50.8 mm)");
+      expect(attMetric).not.toContain("25.4 mm (25.4 mm)");
+
+      if (locale !== "en") {
+        expect(rackMetric).not.toMatch(/\bis a\b|\bbuilt on\b|\buprights with\b|\bspaced\b/);
+        expect(attMetric).not.toMatch(/\bis a\b|\bsized for\b|\busing a\b/);
+      }
+    }
   });
 });

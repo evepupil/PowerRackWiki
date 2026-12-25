@@ -8,6 +8,7 @@ import type {
   RackModel,
   RackSeries,
   Region,
+  StructureType,
 } from "@powerrack/catalog";
 import {
   compareCompatibilityLevels,
@@ -15,6 +16,87 @@ import {
   type CompatibilityResult,
   type EvaluateCompatibilityOptions,
 } from "./evaluate";
+
+export interface RepresentativeRackSelection {
+  readonly model: RackModel | undefined;
+  readonly proprietaryCount: number;
+  readonly totalCount: number;
+  readonly allProprietary: boolean;
+}
+
+const STRUCTURE_PRIORITY: Record<StructureType, number> = {
+  four_post: 0,
+  six_post: 1,
+  half_rack: 2,
+  wall_mount: 3,
+  flat_foot: 4,
+  folding_wall: 5,
+};
+
+function sortStandardRepresentativeCandidates(models: readonly RackModel[]): RackModel[] {
+  return [...models].sort((left, right) => {
+    const structDiff = STRUCTURE_PRIORITY[left.structure_type] - STRUCTURE_PRIORITY[right.structure_type];
+    if (structDiff !== 0) {
+      return structDiff;
+    }
+    const gussetDiff = (left.has_bottom_gusset ? 1 : 0) - (right.has_bottom_gusset ? 1 : 0);
+    if (gussetDiff !== 0) {
+      return gussetDiff;
+    }
+    return 0;
+  });
+}
+
+/**
+ * 在同系列架型中选取代表性标准通用架型（避开专有框架孤立项如 rogue-fm-6-twin、mikolo-anubis-2-0）。
+ * 优先 current + 非专有架（按 four_post > six_post > half_rack > wall_mount > flat_foot > folding_wall），
+ * 若无在售非专有架则退至任意非专有架；仅当全系列均为专有框架时返回首个架型并设 allProprietary: true。
+ */
+export function selectRepresentativeRackModel(
+  series: RackSeries,
+  models: readonly RackModel[],
+): RepresentativeRackSelection {
+  const seriesModels = models.filter((m) => m.series_id === series.id);
+  const totalCount = seriesModels.length;
+  const proprietaryCount = seriesModels.filter((m) => m.is_proprietary_frame).length;
+  const allProprietary = totalCount > 0 && proprietaryCount === totalCount;
+
+  if (totalCount === 0) {
+    return {
+      model: undefined,
+      proprietaryCount: 0,
+      totalCount: 0,
+      allProprietary: false,
+    };
+  }
+
+  const currentStandard = seriesModels.filter((m) => m.availability === "current" && !m.is_proprietary_frame);
+  if (currentStandard.length > 0) {
+    return {
+      model: sortStandardRepresentativeCandidates(currentStandard)[0],
+      proprietaryCount,
+      totalCount,
+      allProprietary: false,
+    };
+  }
+
+  const anyStandard = seriesModels.filter((m) => !m.is_proprietary_frame);
+  if (anyStandard.length > 0) {
+    return {
+      model: sortStandardRepresentativeCandidates(anyStandard)[0],
+      proprietaryCount,
+      totalCount,
+      allProprietary: false,
+    };
+  }
+
+  return {
+    model: seriesModels[0],
+    proprietaryCount,
+    totalCount,
+    allProprietary,
+  };
+}
 
 export interface DiscoverAttachmentsFilter {
   readonly categories?: readonly AttachmentCategory[];

@@ -3,8 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./compatibility": "./src/compatibility/index.ts",
+    "./space": "./src/space/index.ts",
+    "./share": "./src/share/index.ts",
+    "./affiliate": "./src/affiliate/link-builder.ts",
+    "./alternatives": "./src/compatibility/alternatives.ts"
   },
   "scripts": {
     "test": "vitest run"

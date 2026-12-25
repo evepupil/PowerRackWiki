@@ -1,4 +1,4 @@
-import { inchesToMm, mmToInches, roundTo } from "@powerrack/catalog";
+import { inchesToMm, mmToInches, roundTo } from "@powerrack/catalog/units";
 import {
   BARBELL_PRESETS,
   PLATE_PRESETS,
@@ -25,7 +25,9 @@ export type SpaceRecommendationCode =
   | "perform_seated_overhead_press"
   | "control_ohp_lockout_near_ceiling"
   | "move_incline_bench_outside_or_use_30in_rack"
-  | "level_floor_platform_or_shim_rack";
+  | "level_floor_platform_or_shim_rack"
+  | "room_depth_exceeded_reduce_rack_or_gap"
+  | "tight_front_room_depth";
 
 export interface DualUnitMeasurement {
   readonly inches: number;
@@ -94,7 +96,8 @@ export interface SpaceCheckResultBase {
     | "pullup_headroom"
     | "overhead_press"
     | "incline_bench"
-    | "floor_slope";
+    | "floor_slope"
+    | "room_depth";
   readonly status: ClearanceStatus;
   readonly value: DualUnitMeasurement;
   readonly recommendations: readonly SpaceRecommendationCode[];
@@ -150,6 +153,14 @@ export interface FloorSlopeCheckResult extends SpaceCheckResultBase {
   readonly slopeInPerFt: number;
 }
 
+export interface RoomDepthCheckResult extends SpaceCheckResultBase {
+  readonly id: "room_depth";
+  readonly totalOccupiedDepth: DualUnitMeasurement;
+  readonly frontClearance: DualUnitMeasurement;
+  readonly recommendedFrontClearance: DualUnitMeasurement;
+  readonly exceedsRoomDepth: boolean;
+}
+
 export interface SpaceEvaluationResult {
   readonly effectiveCeiling: DualUnitMeasurement;
   readonly overallStatus: ClearanceStatus;
@@ -161,6 +172,7 @@ export interface SpaceEvaluationResult {
     readonly overheadPress: OverheadPressCheckResult;
     readonly inclineBench: InclineBenchCheckResult;
     readonly floorSlope: FloorSlopeCheckResult;
+    readonly roomDepth: RoomDepthCheckResult;
   };
   readonly recommendations: readonly SpaceRecommendationCode[];
 }
@@ -453,6 +465,35 @@ export function evaluateSpaceClearances(input: SpaceSimulationInput): SpaceEvalu
     recommendations: slopeRecommendations,
   };
 
+  // 8. Room depth overflow & front training/walkout clearance:
+  // Physical occupied depth = back wall gap + rear cable tower depth + rack footprint depth
+  const totalOccupiedDepthIn =
+    Math.max(0, input.rackBackWallGapIn) + Math.max(0, input.cableRearDepthIn) + input.rackDepthIn;
+  const frontClearanceIn = input.roomDepthIn - totalOccupiedDepthIn;
+  const recommendedFrontClearanceIn = input.benchPosition === "out" ? 60 : 36;
+  const exceedsRoomDepth = frontClearanceIn < 0;
+
+  let roomDepthStatus: ClearanceStatus = "safe";
+  const roomDepthRecommendations: SpaceRecommendationCode[] = [];
+  if (exceedsRoomDepth) {
+    roomDepthStatus = "danger";
+    roomDepthRecommendations.push("room_depth_exceeded_reduce_rack_or_gap");
+  } else if (frontClearanceIn < recommendedFrontClearanceIn) {
+    roomDepthStatus = "warn";
+    roomDepthRecommendations.push("tight_front_room_depth");
+  }
+
+  const roomDepth: RoomDepthCheckResult = {
+    id: "room_depth",
+    status: roomDepthStatus,
+    value: dualUnit(frontClearanceIn),
+    totalOccupiedDepth: dualUnit(totalOccupiedDepthIn),
+    frontClearance: dualUnit(frontClearanceIn),
+    recommendedFrontClearance: dualUnit(recommendedFrontClearanceIn),
+    exceedsRoomDepth,
+    recommendations: roomDepthRecommendations,
+  };
+
   const allRecommendations = Array.from(
     new Set<SpaceRecommendationCode>([
       ...plateRecommendations,
@@ -462,6 +503,7 @@ export function evaluateSpaceClearances(input: SpaceSimulationInput): SpaceEvalu
       ...ohpRecommendations,
       ...inclineRecommendations,
       ...slopeRecommendations,
+      ...roomDepthRecommendations,
     ]),
   );
 
@@ -473,6 +515,7 @@ export function evaluateSpaceClearances(input: SpaceSimulationInput): SpaceEvalu
     overheadPress.status,
     inclineBench.status,
     floorSlope.status,
+    roomDepth.status,
   ]);
 
   return {
@@ -486,6 +529,7 @@ export function evaluateSpaceClearances(input: SpaceSimulationInput): SpaceEvalu
       overheadPress,
       inclineBench,
       floorSlope,
+      roomDepth,
     },
     recommendations: allRecommendations,
   };

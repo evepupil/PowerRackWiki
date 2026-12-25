@@ -1,12 +1,6 @@
-import {
-  formatFeetInches,
-  formatLength,
-  inchesToMm,
-  roundTo,
-  type CompatibilityLevel,
-  type UnitSystem,
-} from "@powerrack/catalog";
-import type { RackDiffResult } from "../compatibility/diff";
+import type { CompatibilityLevel, CompatibilityReasonCode, UnitSystem } from "@powerrack/catalog";
+import { formatFeetInches, formatLength, inchesToMm, roundTo } from "@powerrack/catalog/units";
+import type { NumericSpecDiffRow, ProbeInterchangePair, RackDiffResult } from "../compatibility/diff";
 import type { CompatibilityResult } from "../compatibility/evaluate";
 import type {
   ClearanceStatus,
@@ -21,6 +15,48 @@ const LEVEL_LABELS: Record<CompatibilityLevel, string> = {
   L2_minor_play: "L2 Minor Play",
   L3_adapter_required: "L3 Adapter Required",
   L4_incompatible: "L4 Incompatible",
+};
+
+const REASON_LABELS: Record<CompatibilityReasonCode, string> = {
+  exact_match: "Exact tolerance match",
+  tube_play_uhmw_shim: "Tube clearance / UHMW shim",
+  pin_slop_minor: "Minor pin-to-hole play",
+  adapter_sleeve_needed: "Reducer sleeve required",
+  keyhole_slot_compatible: "Side keyhole slot compatible",
+  single_pin_downgrade: "Single-pin downgrade (non-structural)",
+  pin_larger_than_hole: "Pin exceeds rack hole diameter",
+  tube_too_tight: "Bracket too narrow for upright",
+  hole_spacing_drift: "Multi-pin hole spacing drift",
+  missing_4_sided_holes: "Requires 4-sided upright holes",
+  missing_keyhole_slots: "Requires matching side keyhole slots",
+  span_width_mismatch: "Inside width span mismatch",
+  proprietary_frame: "Proprietary frame / mount",
+  gusset_hole_interference: "Bottom gusset blocks lowest holes",
+  community_override: "Verified caliper / spec override",
+};
+
+const SPEC_FIELD_LABELS: Record<NumericSpecDiffRow["field"], string> = {
+  tube_front_mm: "Upright Front Width",
+  tube_side_mm: "Upright Side Depth",
+  hole_diameter_mm: "Hole Diameter",
+  hole_spacing_main_mm: "Main Hole Spacing",
+  hole_spacing_bench_mm: "Bench-Zone Hole Spacing",
+  hole_faces: "Perforated Faces",
+  inside_width_mm: "Inside Width",
+  outside_width_mm: "Outside Width",
+};
+
+const PROBE_LABELS: Record<ProbeInterchangePair["probeType"], string> = {
+  single_pin_j_cup: "Single-Pin 3-Side J-Cup",
+  dual_pin_spotter_4_hole: "Dual-Pin Spotter Arm (4-Hole Span)",
+  single_pin_accessory: "Single-Pin Accessory (Weight Horn)",
+  crossmember_span: "Inside-Width Crossmember",
+};
+
+const IMPACT_LABELS: Record<"none" | "minor" | "breaking", string> = {
+  none: "Match",
+  minor: "Minor",
+  breaking: "Breaking",
 };
 
 const STATUS_BADGES: Record<ClearanceStatus, string> = {
@@ -44,6 +80,9 @@ const SPACE_RECOMMENDATION_TEXT: Record<SpaceRecommendationCode, string> = {
   control_ohp_lockout_near_ceiling: "Tight overhead lockout margin; control top position",
   move_incline_bench_outside_or_use_30in_rack: 'Move incline bench outside rack or use >= 30" rack depth',
   level_floor_platform_or_shim_rack: "Build a leveled lifting platform or shim rack base",
+  room_depth_exceeded_reduce_rack_or_gap:
+    "Rack + rear stack + wall gap exceeds room depth; choose shallower rack or smaller wall gap",
+  tight_front_room_depth: "Tight front walkout/bench clearance; reduce rear gap or rack depth for more working room",
 };
 
 const TRACKING_PARAMS = new Set([
@@ -128,11 +167,11 @@ export function formatCompatibilityMarkdown(input: CompatibilityMarkdownInput): 
       "",
       "| Metric | Value |",
       "| :--- | :--- |",
-      `| Verdict | **${LEVEL_LABELS[result.level]}** (\`${result.reasonCode}\`) |`,
+      `| Verdict | **${LEVEL_LABELS[result.level]}** (${REASON_LABELS[result.reasonCode]}) |`,
       `| Evidence | ${result.evidenceOrigin === "override" ? "Measured / Verified Override" : "Geometry Tolerance Calc"} |`,
       `| Tube Delta (Front / Side) | ${formatSignedMm(result.tubeDeltaFrontMm)} / ${formatSignedMm(result.tubeDeltaSideMm)} |`,
       `| Pin Clearance | ${formatSignedMm(result.pinClearanceMm)} |`,
-      `| Multi-Pin Drift | ${result.holeSpacingDriftMm !== null ? `${String(roundTo(result.holeSpacingDriftMm, 2))} mm` : "N/A (single pin)"} |`,
+      `| Multi-Pin Drift | ${result.holeSpacingDriftMm !== null ? `${String(roundTo(result.holeSpacingDriftMm, 2))} mm${result.details.usedBenchZoneSpacing ? " (bench-zone spacing)" : ""}` : "N/A (single pin)"} |`,
       `| Suggested UHMW Shim | ${result.recommendedShimMm !== null ? `${String(result.recommendedShimMm)} mm per inner side` : "None"} |`,
     ];
 
@@ -141,7 +180,7 @@ export function formatCompatibilityMarkdown(input: CompatibilityMarkdownInput): 
     }
     if (result.safetyWarningCode !== null) {
       lines.push(
-        `| Safety Notice | Load-bearing component (${result.safetyWarningCode}): confirm manufacturer load rating before heavy use. |`,
+        "| Safety Notice | Load-bearing component: confirm manufacturer load rating and pin engagement before heavy use. |",
       );
     }
     if (result.gussetWarning !== undefined) {
@@ -156,7 +195,7 @@ export function formatCompatibilityMarkdown(input: CompatibilityMarkdownInput): 
   }
 
   const { diff } = input;
-  const formatSpecValue = (field: string, value: number | null): string => {
+  const formatSpecValue = (field: NumericSpecDiffRow["field"], value: number | null): string => {
     if (value === null) {
       return "—";
     }
@@ -181,7 +220,7 @@ export function formatCompatibilityMarkdown(input: CompatibilityMarkdownInput): 
           : "—"
         : formatSignedMm(row.deltaMm);
     lines.push(
-      `| \`${row.field}\` | ${formatSpecValue(row.field, row.leftMm)} | ${formatSpecValue(row.field, row.rightMm)} | ${deltaLabel} | ${row.impact.toUpperCase()} |`,
+      `| ${SPEC_FIELD_LABELS[row.field]} | ${formatSpecValue(row.field, row.leftMm)} | ${formatSpecValue(row.field, row.rightMm)} | ${deltaLabel} | ${IMPACT_LABELS[row.impact]} |`,
     );
   }
 
@@ -195,7 +234,7 @@ export function formatCompatibilityMarkdown(input: CompatibilityMarkdownInput): 
 
   for (const probe of diff.syntheticProbes) {
     lines.push(
-      `| \`${probe.probeType}\` | ${LEVEL_LABELS[probe.leftOnRight.level]} (${probe.leftOnRight.reasonCode}) | ${LEVEL_LABELS[probe.rightOnLeft.level]} (${probe.rightOnLeft.reasonCode}) |`,
+      `| ${PROBE_LABELS[probe.probeType]} | ${LEVEL_LABELS[probe.leftOnRight.level]} (${REASON_LABELS[probe.leftOnRight.reasonCode]}) | ${LEVEL_LABELS[probe.rightOnLeft.level]} (${REASON_LABELS[probe.rightOnLeft.reasonCode]}) |`,
     );
   }
 
@@ -243,7 +282,7 @@ export function formatSpaceMarkdown(input: SpaceMarkdownInput): string {
     `### ${escapeCell(heading)}`,
     "",
     `- **Room**: ${roomSummary} (Effective ceiling: ${formatDual(evalRes.effectiveCeiling, unitSystem)})`,
-    `- **Rack**: ${rackSummary} | **Pull-up mount**: \`${sim.pullupMount}\``,
+    `- **Rack**: ${rackSummary} | **Pull-up mount**: ${sim.pullupMount}`,
     `- **Barbell / Plates**: ${formatLength(inchesToMm(sim.barbellLengthIn, 2), unitSystem, 1)} bar, ${formatLength(inchesToMm(sim.plateDiameterIn, 2), unitSystem, 1)} plates | **Lifter height**: ${unitSystem === "metric" ? formatLength(inchesToMm(sim.userHeightIn, 1), "metric", 0) : formatFeetInches(inchesToMm(sim.userHeightIn, 1))}`,
     `- **Overall Verdict**: **${STATUS_BADGES[evalRes.overallStatus]}**`,
     "",
@@ -254,6 +293,7 @@ export function formatSpaceMarkdown(input: SpaceMarkdownInput): string {
     `| Rack Height & Assembly Margin | ${formatDual(checks.rackHeight.value, unitSystem)} | ${STATUS_BADGES[checks.rackHeight.status]} | ${escapeCell(noteFor(checks.rackHeight.recommendations, "Clears ceiling with assembly margin"))} |`,
     `| Pull-Up Headroom (${sim.pullupMount}) | ${formatDual(checks.pullupHeadroom.value, unitSystem)} | ${STATUS_BADGES[checks.pullupHeadroom.status]} | ${escapeCell(noteFor(checks.pullupHeadroom.recommendations, "Clear headroom above pull-up bar"))} |`,
     `| Standing OHP Clearance | ${formatDual(checks.overheadPress.value, unitSystem)} | ${STATUS_BADGES[checks.overheadPress.status]} | ${escapeCell(noteFor(checks.overheadPress.recommendations, "Clears ceiling at full lockout"))} |`,
+    `| Room Depth & Front Clearance | ${formatDual(checks.roomDepth.value, unitSystem)} | ${STATUS_BADGES[checks.roomDepth.status]} | ${escapeCell(noteFor(checks.roomDepth.recommendations, "Sufficient front working room within room depth"))} |`,
     `| Incline Bench (${sim.benchPosition}, ${String(sim.inclineAngleDeg)}°) | ${formatDual(checks.inclineBench.rackDepth, unitSystem)} | ${STATUS_BADGES[checks.inclineBench.status]} | ${escapeCell(noteFor(checks.inclineBench.recommendations, "No shallow-rack incline interference"))} |`,
     `| Floor Slope Drop | ${formatDual(checks.floorSlope.value, unitSystem)} | ${STATUS_BADGES[checks.floorSlope.status]} | ${escapeCell(noteFor(checks.floorSlope.recommendations, "Minimal floor slope across footprint"))} |`,
   ];

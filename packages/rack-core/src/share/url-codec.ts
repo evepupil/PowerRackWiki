@@ -1,13 +1,27 @@
-import {
-  ATTACHMENT_CATEGORIES,
-  MOUNT_TYPES,
-  REGIONS,
-  roundTo,
-  type AttachmentCategory,
-  type MountType,
-  type Region,
-  type UnitSystem,
-} from "@powerrack/catalog";
+import type { AttachmentCategory, MountType, Region, UnitSystem } from "@powerrack/catalog";
+import { REGIONS } from "@powerrack/catalog/locales";
+import { roundTo } from "@powerrack/catalog/units";
+
+const ATTACHMENT_CATEGORIES: readonly AttachmentCategory[] = [
+  "j_cup",
+  "spotter_arms",
+  "safety_straps",
+  "dip_attachment",
+  "landmine",
+  "weight_horn",
+  "jammer_arms",
+  "leg_roller",
+];
+
+const MOUNT_TYPES: readonly MountType[] = [
+  "pin_only",
+  "wrap_3_side",
+  "wrap_4_side",
+  "bolt_on",
+  "keyhole",
+  "span_crossmember",
+  "proprietary",
+];
 import { createSpaceSimulationInput, type SpaceSimulationInput } from "../space/clearances";
 import {
   BENCH_POSITIONS,
@@ -504,7 +518,7 @@ export function decodeSpaceQuery(input: string | URLSearchParams): DecodedQueryR
     barbellInnerCollarIn: parseNumberParam(params, "bs", 36, 64, defaults.barbellInnerCollarIn, warnings),
     plateDiameterIn: parseNumberParam(params, "pd", 8, 22, defaults.plateDiameterIn, warnings),
     rackHeightIn: parseNumberParam(params, "rkh", 60, 130, defaults.rackHeightIn, warnings),
-    rackDepthIn: parseNumberParam(params, "rkd", 12, 80, defaults.rackDepthIn, warnings),
+    rackDepthIn: parseNumberParam(params, "rkd", 12, 110, defaults.rackDepthIn, warnings),
     rackOuterWidthIn: parseNumberParam(params, "rkw", 36, 60, defaults.rackOuterWidthIn, warnings),
     cableRearDepthIn: parseNumberParam(params, "cr", 0, 48, defaults.cableRearDepthIn, warnings),
     assemblyMarginIn: parseNumberParam(params, "am", 0, 12, defaults.assemblyMarginIn, warnings),
