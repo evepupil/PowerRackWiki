@@ -31,6 +31,7 @@ import {
   buildMultilingualSitemapXml,
   buildRobotsTxt,
   buildWranglerStaticAssetsConfig,
+  deriveDefaultIndexNowKey,
   escapeCsvCell,
   evaluateImageCoverageGate,
   evaluateIndexNowPlan,
@@ -40,6 +41,7 @@ import {
   exportCatalogImages,
   markTone,
   parseSitemapEntries,
+  resolveIndexNowKey,
   runDeployPipeline,
   selectChangedSitemapUrls,
   submitIndexNowUrls,
@@ -275,6 +277,13 @@ describe("L4 packages/build static export, open data, sitemap, verify-out & inde
     expect(headersTxt).toContain("workers.dev");
     expect(headersTxt).toContain("X-Robots-Tag: noindex, nofollow");
     expect(headersTxt).toContain("/brand-marks/*");
+
+    // 4b. Deterministic 32-hex IndexNow verification file always written with exact key content
+    const expectedIndexNowKey = deriveDefaultIndexNowKey("https://powerrackwiki.com");
+    expect(expectedIndexNowKey).toMatch(/^[0-9a-f]{32}$/);
+    expect(resolveIndexNowKey("https://powerrackwiki.com")).toBe(expectedIndexNowKey);
+    expect(result.openData.indexNowKeyFile).toBe(`${expectedIndexNowKey}.txt`);
+    expect(await readFile(join(outPublicDir, `${expectedIndexNowKey}.txt`), "utf8")).toBe(expectedIndexNowKey);
 
     // 5. 6-language sitemap with xhtml:link and x-default
     const sitemapXml = await readFile(join(outPublicDir, "sitemap.xml"), "utf8");
@@ -537,6 +546,7 @@ describe("L4 packages/build static export, open data, sitemap, verify-out & inde
     const wranglerCfg = buildWranglerStaticAssetsConfig({ workerName: "powerrack-wiki" });
     expect(wranglerCfg.assets.directory).toBe("./apps/site/out");
     expect(wranglerCfg.assets.html_handling).toBe("auto-trailing-slash");
+    expect(wranglerCfg.routes).toEqual([{ pattern: "powerrackwiki.com", custom_domain: true }]);
 
     // Verify sitemap builder directly with exported bundle
     const catalogOnly = await exportCatalogBundles({

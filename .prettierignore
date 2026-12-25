@@ -5,6 +5,7 @@ artifacts
 workspace-data
 .fleet
 .codegraph
+.wrangler
 apps/site/.next
 apps/site/out
 apps/site/next-env.d.ts
@@ -17,3 +18,4 @@ apps/site/public/llms-full.txt
 apps/site/public/sitemap.xml
 apps/site/public/robots.txt
 apps/site/public/_headers
+apps/site/public/*.txt

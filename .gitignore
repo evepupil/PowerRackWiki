@@ -5,8 +5,10 @@ node_modules/
 # Build & Next.js / Static export outputs
 .next/
 out/
+apps/site/out/
 dist/
 /build/
+.wrangler/
 next-env.d.ts
 
 # Testing & Coverage
@@ -32,6 +34,7 @@ apps/site/public/llms-full.txt
 apps/site/public/sitemap.xml
 apps/site/public/robots.txt
 apps/site/public/_headers
+apps/site/public/*.txt
 
 # Fleet & temporary scratch
 .fleet/

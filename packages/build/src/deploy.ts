@@ -1,6 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { SiteConfigSchema } from "@powerrack/catalog";
 import { exportCatalogBundles, type ExportCatalogResult } from "./export-catalog.js";
 import {
   exportBrandMarks,
@@ -8,10 +10,16 @@ import {
   type ExportBrandMarksResult,
   type ExportImagesResult,
 } from "./export-images.js";
-import { exportOpenDataAssets, isValidIndexNowKey, type ExportOpenDataResult } from "./export-open-data.js";
+import {
+  exportOpenDataAssets,
+  isValidIndexNowKey,
+  resolveIndexNowKey,
+  type ExportOpenDataResult,
+} from "./export-open-data.js";
 import {
   evaluateIndexNowPlan,
   fetchSitemapEntries,
+  parseSitemapEntries,
   submitIndexNowUrls,
   type IndexNowDiffPlan,
   type SitemapEntry,
@@ -21,6 +29,12 @@ import { resolveDefaultSitemapPath, writeSitemapXml, type WriteSitemapResult } f
 import { verifyStaticExportDir, type VerifyStaticExportOptions, type VerifyStaticExportReport } from "./verify-out.js";
 
 export const DEFAULT_WORKERS_COMPATIBILITY_DATE = "2026-09-30";
+export const DEFAULT_CUSTOM_DOMAIN = "powerrackwiki.com";
+
+export interface WranglerCustomDomainRoute {
+  readonly pattern: string;
+  readonly custom_domain: true;
+}
 
 export interface WranglerStaticAssetsConfig {
   readonly $schema: string;
@@ -31,6 +45,7 @@ export interface WranglerStaticAssetsConfig {
     readonly not_found_handling: "404-page";
     readonly html_handling: "auto-trailing-slash";
   };
+  readonly routes: readonly WranglerCustomDomainRoute[];
   readonly workers_dev: boolean;
   readonly preview_urls: boolean;
 }
@@ -102,7 +117,9 @@ export function buildWranglerStaticAssetsConfig(options: {
   readonly workerName: string;
   readonly assetsDirectory?: string;
   readonly compatibilityDate?: string;
+  readonly customDomains?: readonly string[];
 }): WranglerStaticAssetsConfig {
+  const domains = options.customDomains ?? [DEFAULT_CUSTOM_DOMAIN];
   return {
     $schema: "node_modules/wrangler/config-schema.json",
     name: options.workerName,
@@ -112,6 +129,10 @@ export function buildWranglerStaticAssetsConfig(options: {
       not_found_handling: "404-page",
       html_handling: "auto-trailing-slash",
     },
+    routes: domains.map((pattern) => ({
+      pattern,
+      custom_domain: true,
+    })),
     workers_dev: true,
     preview_urls: true,
   };
@@ -209,8 +230,8 @@ function defaultRunWranglerDeploy(args: {
   readonly preview: boolean;
 }): void {
   const command = args.preview
-    ? `pnpm exec wrangler versions upload --config "${args.configPath}" --preview-alias preview`
-    : `pnpm exec wrangler deploy --config "${args.configPath}"`;
+    ? `pnpm --filter @powerrack/cli exec wrangler versions upload --config "${args.configPath}" --preview-alias preview`
+    : `pnpm --filter @powerrack/cli exec wrangler deploy --config "${args.configPath}"`;
 
   const result = spawnSync(command, {
     cwd: args.projectRoot,
@@ -260,6 +281,14 @@ export async function runDeployPipeline(options: DeployPipelineOptions = {}): Pr
     );
   } else {
     log("[1/4] Skipping export step (--skip-export).");
+    if (siteUrl === undefined) {
+      const contentDir = resolve(options.contentDir ?? join(projectRoot, "content"));
+      const siteJsonPath = join(contentDir, "site.json");
+      if (existsSync(siteJsonPath)) {
+        const parsedSite = SiteConfigSchema.parse(JSON.parse(await readFile(siteJsonPath, "utf8")) as unknown);
+        siteUrl = parsedSite.siteUrl;
+      }
+    }
   }
 
   if (options.skipBuild !== true) {
@@ -308,10 +337,37 @@ export async function runDeployPipeline(options: DeployPipelineOptions = {}): Pr
   }
 
   // Optional IndexNow incremental diff (fetch live sitemap before uploading)
-  const validIndexNowKey = isValidIndexNowKey(options.indexNowKey) ? options.indexNowKey.trim() : undefined;
+  const validIndexNowKey =
+    siteUrl !== undefined
+      ? resolveIndexNowKey(siteUrl, options.indexNowKey)
+      : isValidIndexNowKey(options.indexNowKey)
+        ? options.indexNowKey.trim()
+        : undefined;
+
+  let currentSitemapEntries: readonly SitemapEntry[] | undefined = exportResult?.sitemap.entries;
+  if (currentSitemapEntries === undefined) {
+    const outSitemapPath = join(outSiteDir, "sitemap.xml");
+    if (existsSync(outSitemapPath)) {
+      currentSitemapEntries = parseSitemapEntries(await readFile(outSitemapPath, "utf8"));
+    }
+  }
+
+  const indexNowContext =
+    !preview &&
+    validIndexNowKey !== undefined &&
+    siteUrl !== undefined &&
+    currentSitemapEntries !== undefined &&
+    (!dryRun || options.indexNowKey !== undefined || options.fetchImpl !== undefined)
+      ? {
+          siteUrl,
+          indexNowKey: validIndexNowKey,
+          currentSitemapEntries,
+        }
+      : undefined;
+
   let liveSitemapEntries: SitemapEntry[] | null = null;
-  if (!preview && validIndexNowKey !== undefined && siteUrl !== undefined && exportResult !== undefined) {
-    liveSitemapEntries = await fetchSitemapEntries(`${siteUrl.replace(/\/+$/, "")}/sitemap.xml`, {
+  if (indexNowContext !== undefined) {
+    liveSitemapEntries = await fetchSitemapEntries(`${indexNowContext.siteUrl.replace(/\/+$/, "")}/sitemap.xml`, {
       ...(options.fetchImpl !== undefined ? { fetchImpl: options.fetchImpl } : {}),
     });
   }
@@ -320,14 +376,14 @@ export async function runDeployPipeline(options: DeployPipelineOptions = {}): Pr
   let indexNowResult: SubmitIndexNowResult | undefined;
 
   if (dryRun) {
-    if (validIndexNowKey !== undefined && siteUrl !== undefined && exportResult !== undefined) {
-      indexNowPlan = evaluateIndexNowPlan(liveSitemapEntries ?? [], exportResult.sitemap.entries, {
+    if (indexNowContext !== undefined) {
+      indexNowPlan = evaluateIndexNowPlan(liveSitemapEntries ?? [], indexNowContext.currentSitemapEntries, {
         ...(options.indexNowNewOnly !== undefined ? { newOnly: options.indexNowNewOnly } : {}),
         ...(options.allowBulkIndexNow !== undefined ? { allowBulkUpdate: options.allowBulkIndexNow } : {}),
       });
       indexNowResult = await submitIndexNowUrls({
-        siteUrl,
-        indexNowKey: validIndexNowKey,
+        siteUrl: indexNowContext.siteUrl,
+        indexNowKey: indexNowContext.indexNowKey,
         urls: indexNowPlan.urlsToSubmit,
         dryRun: true,
         ...(options.fetchImpl !== undefined ? { fetchImpl: options.fetchImpl } : {}),
@@ -359,8 +415,8 @@ export async function runDeployPipeline(options: DeployPipelineOptions = {}): Pr
     defaultRunWranglerDeploy({ projectRoot, configPath: wranglerConfigPath, preview });
   }
 
-  if (!preview && validIndexNowKey !== undefined && siteUrl !== undefined && exportResult !== undefined) {
-    indexNowPlan = evaluateIndexNowPlan(liveSitemapEntries ?? [], exportResult.sitemap.entries, {
+  if (indexNowContext !== undefined) {
+    indexNowPlan = evaluateIndexNowPlan(liveSitemapEntries ?? [], indexNowContext.currentSitemapEntries, {
       ...(options.indexNowNewOnly !== undefined ? { newOnly: options.indexNowNewOnly } : {}),
       ...(options.allowBulkIndexNow !== undefined ? { allowBulkUpdate: options.allowBulkIndexNow } : {}),
     });
@@ -369,8 +425,8 @@ export async function runDeployPipeline(options: DeployPipelineOptions = {}): Pr
       log(`[IndexNow] ${indexNowPlan.blockedReason}`);
     } else {
       indexNowResult = await submitIndexNowUrls({
-        siteUrl,
-        indexNowKey: validIndexNowKey,
+        siteUrl: indexNowContext.siteUrl,
+        indexNowKey: indexNowContext.indexNowKey,
         urls: indexNowPlan.urlsToSubmit,
         dryRun: false,
         ...(options.fetchImpl !== undefined ? { fetchImpl: options.fetchImpl } : {}),

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import {
@@ -34,6 +35,26 @@ const INDEXNOW_KEY_PATTERN = /^[a-zA-Z0-9-]{8,128}$/;
 
 export function isValidIndexNowKey(key: string | undefined): key is string {
   return key !== undefined && INDEXNOW_KEY_PATTERN.test(key.trim());
+}
+
+/**
+ * 为站点域名派生确定性的 32 位十六进制 IndexNow 公钥验证标识。
+ * IndexNow 密钥本身即为公开验证令牌（以 `/<key>.txt` 形式托管在站点根目录）。
+ */
+export function deriveDefaultIndexNowKey(siteUrl: string): string {
+  const normalizedHost = new URL(siteUrl.trim()).hostname.toLowerCase();
+  return createHash("sha256").update(`indexnow:${normalizedHost}`).digest("hex").slice(0, 32);
+}
+
+/**
+ * 优先采用显式传入的合法 `INDEXNOW_KEY`，否则回退到按站点域名派生的确定性 32 位 hex 密钥。
+ */
+export function resolveIndexNowKey(siteUrl: string, explicitKey?: string): string {
+  const trimmed = explicitKey?.trim();
+  if (isValidIndexNowKey(trimmed)) {
+    return trimmed;
+  }
+  return deriveDefaultIndexNowKey(siteUrl);
 }
 
 /**
@@ -1056,16 +1077,13 @@ export async function exportOpenDataAssets(options: ExportOpenDataOptions): Prom
   await writeAsset("robots.txt", buildRobotsTxt(origin));
   await writeAsset("_headers", buildCloudflareHeadersContent({ previewMode: options.previewMode === true }));
 
-  let indexNowKeyFile: string | undefined;
-  const trimmedKey = options.indexNowKey?.trim();
-  if (isValidIndexNowKey(trimmedKey)) {
-    indexNowKeyFile = `${trimmedKey}.txt`;
-    await writeAsset(indexNowKeyFile, `${trimmedKey}\n`);
-  }
+  const resolvedIndexNowKey = resolveIndexNowKey(origin, options.indexNowKey);
+  const indexNowKeyFile = `${resolvedIndexNowKey}.txt`;
+  await writeAsset(indexNowKeyFile, resolvedIndexNowKey);
 
   return {
     outPublicDir,
     writtenFiles,
-    ...(indexNowKeyFile !== undefined ? { indexNowKeyFile } : {}),
+    indexNowKeyFile,
   };
 }
