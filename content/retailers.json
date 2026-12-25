@@ -35,13 +35,24 @@
   {
     "id": "rep-eu",
     "name": "REP Fitness EU",
-    "regions": ["EU", "UK"],
-    "domains": ["eu.repfitness.com", "uk.repfitness.com"],
+    "regions": ["EU"],
+    "domains": ["eu.repfitness.com"],
     "priority": 2,
     "affiliate_param_name": "a_aid",
     "affiliate_tag": "",
     "brand_slugs": ["rep-fitness"],
     "disclosure_label": "Check price at REP Fitness EU"
+  },
+  {
+    "id": "rep-uk",
+    "name": "REP Fitness UK",
+    "regions": ["UK"],
+    "domains": ["uk.repfitness.com"],
+    "priority": 2,
+    "affiliate_param_name": "a_aid",
+    "affiliate_tag": "",
+    "brand_slugs": ["rep-fitness"],
+    "disclosure_label": "Check price at REP Fitness UK"
   },
   {
     "id": "titan-us",
@@ -143,6 +154,50 @@
     "disclosure_label": "Check price at Major Fitness"
   },
   {
+    "id": "griffin-fitness-us",
+    "name": "Griffin Fitness",
+    "regions": ["NA"],
+    "domains": ["griffin.fitness", "www.griffin.fitness"],
+    "priority": 2,
+    "affiliate_param_name": "ref",
+    "affiliate_tag": "",
+    "brand_slugs": ["griffin-fitness"],
+    "disclosure_label": "Check price at Griffin Fitness"
+  },
+  {
+    "id": "darko-lifting-us",
+    "name": "Darko Lifting",
+    "regions": ["NA"],
+    "domains": ["darkolifting.com", "www.darkolifting.com"],
+    "priority": 2,
+    "affiliate_param_name": "ref",
+    "affiliate_tag": "",
+    "brand_slugs": ["darko-lifting"],
+    "disclosure_label": "Check price at Darko Lifting"
+  },
+  {
+    "id": "gymreapers-us",
+    "name": "Gymreapers",
+    "regions": ["NA", "EU", "UK"],
+    "domains": ["gymreapers.com", "www.gymreapers.com"],
+    "priority": 2,
+    "affiliate_param_name": "ref",
+    "affiliate_tag": "",
+    "brand_slugs": ["gymreapers"],
+    "disclosure_label": "Check price at Gymreapers"
+  },
+  {
+    "id": "abmat-us",
+    "name": "AbMat",
+    "regions": ["NA"],
+    "domains": ["abmat.com", "www.abmat.com"],
+    "priority": 2,
+    "affiliate_param_name": "ref",
+    "affiliate_tag": "",
+    "brand_slugs": ["abmat"],
+    "disclosure_label": "Check price at AbMat"
+  },
+  {
     "id": "strength-shop-eu",
     "name": "Strength Shop EU",
     "regions": ["EU"],
@@ -168,7 +223,7 @@
     "id": "megafitness-de",
     "name": "Megafitness (ATX EU)",
     "regions": ["EU"],
-    "domains": ["megafitness.shop", "www.megafitness.shop", "atxfitness.com", "www.atxfitness.com"],
+    "domains": ["megafitness.shop", "www.megafitness.shop"],
     "priority": 2,
     "affiliate_param_name": "ref",
     "affiliate_tag": "",
@@ -215,6 +270,16 @@
     "affiliate_param_name": "tag",
     "affiliate_tag": "",
     "disclosure_label": "Check price on Amazon FR"
+  },
+  {
+    "id": "amazon-es",
+    "name": "Amazon ES",
+    "regions": ["EU"],
+    "domains": ["amazon.es", "www.amazon.es"],
+    "priority": 8,
+    "affiliate_param_name": "tag",
+    "affiliate_tag": "",
+    "disclosure_label": "Check price on Amazon ES"
   },
   {
     "id": "amazon-uk",

@@ -1,0 +1,114 @@
+[
+  {
+    "term_id": "upright-size",
+    "term": "立柱外径截面（Upright Size）",
+    "short_definition": "深蹲架四根竖直方钢立柱的外廓宽度与厚度。",
+    "engineering_detail": "北美真英制 3×3 英寸方管实测为 76.2×76.2 mm（Rogue Monster/ML、Bells of Steel Manticore/Hydra、PRx PRO）；而标称 3×3 的公制方管实测为 75.0×75.0 mm（REP PR-4000/5000、Titan X-3、Giant AXIS 3X、Strength Shop Riot MRR 75）。ATX 800 为 80×80 mm，Eleiko Prestera 为 70×70 mm。",
+    "example_metric": "76.2 × 76.2 mm vs 75.0 × 75.0 mm vs 80.0 × 80.0 mm",
+    "example_imperial": "3\" × 3\" vs 2.95\" × 2.95\" vs 3.15\" × 3.15\""
+  },
+  {
+    "term_id": "steel-gauge",
+    "term": "钢材标号 / 壁厚（Steel Gauge）",
+    "short_definition": "美标板材壁厚代号，数字越小代表钢板越厚。",
+    "engineering_detail": "家用进阶与商用深蹲架主流采用 11-gauge 钢材（壁厚 3.04 mm）。入门及中端型号常见 12-gauge（2.66 mm）或 14-gauge（1.90 mm）。评估承重能力时，需结合立柱截面尺寸与焊缝工艺综合判断。",
+    "example_metric": "3.04 mm（11-gauge）",
+    "example_imperial": "0.120 in（11-gauge）"
+  },
+  {
+    "term_id": "hole-spacing",
+    "term": "孔距（中心到中心间距）",
+    "short_definition": "相邻两个配件插孔中心点之间的竖直距离。",
+    "engineering_detail": "英制架采用 2 英寸（50.8 mm）标准孔距，公制架采用 50.0 mm。带 Westside 卧推加密孔的机型在卧推高度区间将孔距减半（25.4 mm 或 25.0 mm），便于精细调整挂钩高度。Eleiko Prestera 不锈钢版全柱保持 25.0 mm 孔距。",
+    "example_metric": "50.8 mm vs 50.0 mm",
+    "example_imperial": "标准 2\" / Westside 加密 1\""
+  },
+  {
+    "term_id": "uhmw-shim",
+    "term": "UHMW 耐磨护衬与垫片胶带",
+    "short_definition": "超高分子量聚乙烯塑料，用于保护立柱漆面并消除卡口旷量。",
+    "engineering_detail": "将 76.2 mm 宽的卡口装到 75.0 mm 立柱上时（总旷量 +1.20 mm），在卡口左右内侧各贴一条 0.45 mm 背胶 UHMW 胶带，即可收紧至顺滑的 0.30 mm 配合间隙。",
+    "example_metric": "内侧每边 0.45 mm",
+    "example_imperial": "内侧每边 0.018 in"
+  },
+  {
+    "term_id": "adapter-sleeve",
+    "term": "插销变径衬套（Adapter Sleeve）",
+    "short_definition": "加厚尼龙或钢制套管，用于将细插销配件转接到大孔径立柱上。",
+    "engineering_detail": "常见于把 5/8 英寸（15.875 mm）单销配件装入 1 英寸（25.4 mm）孔位。承重安全关键件使用转接衬套前，务必核对厂商额定载荷。",
+    "example_metric": "15.875 mm 转 25.4 mm 衬套",
+    "example_imperial": "5/8\" 转 1\" 变径套"
+  },
+  {
+    "term_id": "ohp-clearance",
+    "term": "站姿过头推举净高（OHP Clearance）",
+    "short_definition": "站立完成标准奥杆过头推举锁定时所需的最低吊顶净高。",
+    "engineering_detail": "估算公式为 1.20 × 训练者身高 + 杠铃片半径（标准 45 lb / 20 kg 胶片半径约 225 mm / 8.85 in），并与扣除橡胶地垫和顶部横梁后的实际可用层高对比。",
+    "example_metric": "1.20 × 1780 mm + 225 mm = 2361 mm",
+    "example_imperial": "1.20 × 70\" + 8.85\" = 92.85\""
+  },
+  {
+    "term_id": "hole-spacing-drift",
+    "term": "多孔累计孔距漂移",
+    "short_definition": "混用英制 2\"（50.8 mm）与公制 50.0 mm 多销配件时逐孔叠加的中心距误差。",
+    "engineering_detail": "每间隔 1 个孔距叠加 0.8 mm 偏差。单销 J-cup 不受影响，但跨 4 个孔距的双销护杠或助力臂会累计 4 × 0.8 mm = 3.2 mm 漂移（203.2 mm vs 200.0 mm），导致第二根插销卡死无法插入。",
+    "example_metric": "203.2 mm vs 200.0 mm（Δ 3.2 mm）",
+    "example_imperial": "8.00\" vs 7.87\"（Δ 0.13\"）"
+  },
+  {
+    "term_id": "keyhole-slots",
+    "term": "侧面钥匙孔槽（Keyhole Slots）",
+    "short_definition": "1 英寸孔径立柱侧面开设的泪滴状快拆孔槽，专供 5/8 英寸快装配件使用。",
+    "engineering_detail": "常见于 Rogue Monster 2.0、Bells of Steel Manticore 及 Titan TITAN Series 立柱。侧面钥匙孔可直接挂载专用 5/8\" 钥匙孔配件、弹力带挂钉和快拆组件，无需全套 1 英寸包覆卡口。",
+    "example_metric": "15.875 mm 侧孔搭配 25.4 mm 正面孔",
+    "example_imperial": "1\" 立柱搭配 5/8\" 侧边钥匙孔"
+  },
+  {
+    "term_id": "flat-foot-gusset",
+    "term": "平脚架底部三角加强筋",
+    "short_definition": "免打孔平脚深蹲架在竖直立柱与底座之间焊接的三角形钢板加强筋。",
+    "engineering_detail": "Rogue RML-390F、Titan X-3 平脚版等机型通过底部加强筋取消地面膨胀螺丝，但会遮挡最下方约 3 个孔位，影响低位弹力带挂点、腿部滚筒安装，并可能顶住训练凳后脚。",
+    "example_metric": "遮挡最底部约 3 个孔（150–200 mm 区域）",
+    "example_imperial": "遮挡最底部约 3 个孔（6\"–8\" 区域）"
+  },
+  {
+    "term_id": "olympic-barbell-length",
+    "term": "86.6\" 标准男子奥杆总长",
+    "short_definition": "包含两端装片套筒在内的标准 7 英尺男子奥林匹克杠铃真实总长度。",
+    "engineering_detail": "不少车库规划常误按 84\" 估算；IPF/IWF 标准男杆真实长度为 2200 mm（86.61\"）。居中摆放在 10 英尺（3048 mm / 120\"）宽的单车位车库时，每侧套筒末端到墙面仅余 424 mm（16.7\"）。",
+    "example_metric": "总长 2200 mm / 3048 mm 房宽下单侧余 424 mm",
+    "example_imperial": "总长 86.6\" / 120\" 房宽下单侧余 16.7\""
+  },
+  {
+    "term_id": "sleeve-clearance",
+    "term": "套筒内挡圈夹手间距",
+    "short_definition": "杠铃上架后，套筒内挡圈与 J-cup 外侧立柱表面之间的安全余量。",
+    "engineering_detail": "标准奥杆内挡圈跨距约 1310 mm（51.57\"）。减去深蹲架外宽（如 Rogue 3×3 为 1244.6 mm / 49\"）后，每侧仅余约 32.7 mm。间距过窄时，放杠回钩容易夹伤手指。",
+    "example_metric": "(1310 mm − 1244.6 mm) ÷ 2 = 每侧 32.7 mm",
+    "example_imperial": "(51.6\" − 49.0\") ÷ 2 = 每侧 1.3\""
+  },
+  {
+    "term_id": "inverted-pullup-bar",
+    "term": "倒装多握距引体杆",
+    "short_definition": "将拱形或阶梯式引体横梁倒置安装，为低层高房间腾出头顶空间。",
+    "engineering_detail": "在 8 英尺（2438 mm）限高车库内，将高位引体杆倒装可使握杠轴线下降约 150 mm（6\"），往往无需更换矮立柱就能避免做引体向上时撞头。",
+    "example_metric": "可腾出约 150 mm 静态头顶净空",
+    "example_imperial": "可腾出约 6\" 静态头顶净空"
+  },
+  {
+    "term_id": "inside-width-span",
+    "term": "架内净宽（横梁跨距）",
+    "short_definition": "左右两根立柱内侧面之间的净水平距离。",
+    "engineering_detail": "与 J-cup 不同，横梁、引体杆和前后吊挂式安全护带强依赖精确内宽：Rogue 3×3 为 1092.2 mm（43\"），ATX 800 为 1070 mm，Eleiko Prestera 为 1072 mm，Strength Shop Riot 75 为 1075 mm，Titan/PRx/Giant 为 1066.8 mm（42\"），REP PR-4000/5000 为 1041.4 mm（41\"）。",
+    "example_metric": "1041.4 mm（REP） vs 1092.2 mm（Rogue）",
+    "example_imperial": "41\"（REP） vs 43\"（Rogue）"
+  },
+  {
+    "term_id": "safety-critical-attachment",
+    "term": "承重安全关键配件",
+    "short_definition": "直接承担失手坠落杠铃冲击或支撑人体加负重总载荷的架体组件。",
+    "engineering_detail": "包括 J-cup 挂钩、安全护杠、尼龙安全带/插销安全管及助力臂。接近极限重量训练时，应优先选用原厂标定匹配的配件，谨慎依赖垫片或变径套管方案。",
+    "example_metric": "核对额定静载（常见 450–1000+ kg / 对）",
+    "example_imperial": "核对额定静载（常见 1,000–2,200+ lb / 对）"
+  }
+]

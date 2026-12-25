@@ -1,0 +1,226 @@
+[
+  {
+    "slug": "75mm-metric-vs-3x3-imperial-compatibility",
+    "title": "Metrische 75×75 mm vs. echte 3\"×3\" (76,2 mm) Power Racks im Kompatibilitätsvergleich",
+    "summary": "Warum 1,2 mm Breitenunterschied und 0,8 mm Lochraster-Versatz pro Intervall zu streng einseitiger Zubehör-Kompatibilität führen.",
+    "target_intent": "cross-brand-compatibility",
+    "related_rack_slugs": [
+      "rogue-rm-4",
+      "bos-manticore-4-post",
+      "bos-hydra-4-post",
+      "rep-pr-5000-4-post",
+      "rep-pr-4000-4-post",
+      "giant-axis-power-rack"
+    ],
+    "related_attachment_slugs": [
+      "rogue-monster-sandwich-j-cup",
+      "rep-pr-5000-sandwich-j-cups-2-0",
+      "rogue-monster-spotter-arms-2",
+      "rep-pr-5000-spotter-arms"
+    ],
+    "sections": [
+      {
+        "heading": "Warum 1,2 mm nur in eine Richtung funktionieren",
+        "body": "Echte nordamerikanische 3\"×3\"-Pfosten (Rogue Monster, Rogue Monster Lite, Bells of Steel Manticore, Bells of Steel Hydra, PRx Profile PRO) messen 76,2×76,2 mm. Als 3\"×3\" beworbene metrische Pfosten (REP PR-4000/PR-5000, Titan X-3/TITAN Series, Giant Lifting AXIS 3X, Strength Shop Riot MRR 75) messen tatsächlich 75,0×75,0 mm. Eine 76,2-mm-Halterung gleitet mit +1,20 mm Gesamtspiel über einen 75,0-mm-Pfosten und lässt sich mit 0,45 mm selbstklebendem UHMW-Band pro Innenseite sauber spielfrei einstellen. Umgekehrt klemmt eine enge 75,0-mm-Halterung auf 76,2 mm und beschädigt die Pulverbeschichtung."
+      },
+      {
+        "heading": "Lochraster-Versatz bei Mehrbolzenteilen (50,8 mm vs. 50,0 mm)",
+        "body": "Einbolzen-Zubehör wie J-Cups oder Landmines ignoriert den vertikalen Lochabstand. Bei Mehrbolzenteilen summiert sich die Differenz: Über 4 Lochabstände (203,2 mm bei Rogue Monster / BoS Manticore gegenüber 200,0 mm bei REP PR-5000 / Giant AXIS 3X) entsteht ein Versatz von 3,2 mm. Der erste Bolzen sitzt, der zweite klemmt."
+      },
+      {
+        "heading": "Innenbreite begrenzt Querstreben und Klimmzugstangen",
+        "body": "Selbst bei identischem Pfostenmaß und Lochdurchmesser bleiben verschraubte Querstreben markengebunden, sofern die Innenbreite abweicht: Rogue 3\"×3\" nutzt 1092,2 mm (43\"), Titan, PRx und Giant AXIS nutzen 1066,8 mm (42\"), Strength Shop Riot MRR 75 nutzt 1075 mm und REP PR-4000/PR-5000 nutzt 1041,4 mm (41\")."
+      }
+    ]
+  },
+  {
+    "slug": "8ft-garage-ceiling-power-rack-guide",
+    "title": "2,44 m (8 ft) Garagendecke: Power-Rack-Wahl & Schulterdrück-Freiraum",
+    "summary": "Gummimatten, Deckenbalken, 93\" vs. 80\" Pfosten, umgekehrte Klimmzugstange und 20-kg-Scheibenradius vor dem Kauf exakt einplanen.",
+    "target_intent": "garage-space-planning",
+    "related_rack_slugs": [
+      "rep-pr-5000-4-post",
+      "rep-pr-4000-4-post",
+      "rogue-rm-4",
+      "rogue-rml-490",
+      "giant-axis-power-rack",
+      "atx-prx-810"
+    ],
+    "related_attachment_slugs": ["rogue-monster-safety-straps", "rep-pr-5000-strap-safeties-2-0"],
+    "sections": [
+      {
+        "heading": "93\" oder 80\" Pfosten unter 2438 mm Deckenhöhe",
+        "body": "Eine nominale 8-Fuß-Garage (96\" / 2438 mm) bietet selten die volle lichte Höhe. Nach Abzug von 19 mm (0,75\") Gummimatten, Torschiene oder Gefälle bleiben bei 93\"-Pfosten (2362 mm) weniger als 65 mm Luft nach oben. Ohne umgekehrt montierte Klimmzugstange (−150 mm) empfiehlt sich ein 2032–2150 mm hohes Rack wie REP PR-5000/PR-4000 (80\"), Giant AXIS (80\") oder ATX PRX-810 (2150 mm)."
+      },
+      {
+        "heading": "Stehendes Schulterdrücken (OHP) mit Bumper Plates",
+        "body": "Nutzen Sie die Formel: 1,20 × Körpergröße + 225 mm (Radius einer 20-kg/45-lb-Bumper-Plate). Für 178 cm Körpergröße werden rund 2361 mm benötigt. Unter einer 2,44-m-Decke mit Matte stoßen Trainierende über 173 cm mit großen Scheiben rasch an die Decke – 10-kg-Scheiben oder sitzendes Drücken vermeiden Kollisionen."
+      },
+      {
+        "heading": "Montage-Spielraum und Latzug-Umlenkrollen",
+        "body": "Prüfen Sie vorab, ob das Rack stehend aufgebaut oder am Stück aufgerichtet wird. Optionale Latzugtürme oder Umlenkrollen erhöhen die Gesamtbauhöhe häufig um 50–100 mm über das Pfostenmaß hinaus."
+      }
+    ]
+  },
+  {
+    "slug": "european-metric-power-racks-atx-eleiko-strength-shop",
+    "title": "Europäische Metrik-Racks im Vergleich: ATX vs. Eleiko vs. Strength Shop",
+    "summary": "Die drei europäischen Standards – ATX 80×80/21 mm, Eleiko 70×70/16 mm und Strength Shop 75×75/17 mm – ohne Fehlkäufe durchblicken.",
+    "target_intent": "regional-buying-guide",
+    "related_rack_slugs": [
+      "atx-prx-810",
+      "atx-prx-820",
+      "atx-prx-750",
+      "eleiko-prestera-power-rack",
+      "eleiko-prestera-stainless-power-rack",
+      "eleiko-xf-80-power-rack",
+      "strength-shop-riot-mrr-75-standard"
+    ],
+    "related_attachment_slugs": [
+      "atx-800-j-hooks",
+      "atx-800-spotter-arms",
+      "eleiko-prestera-j-cups",
+      "strength-shop-riot-mrr-sandwich-j-hooks"
+    ],
+    "sections": [
+      {
+        "heading": "Drei Marken, drei geschlossene Lochsysteme",
+        "body": "Viele Käufer setzen „metrisch“ mit austauschbar gleich. Tatsächlich nutzt ATX 800 Rohre in 80×80 mm mit eigenen 21-mm-Löchern (20-mm-Bolzen, 50-mm-Raster); Eleiko Prestera nutzt 70×70 mm mit 16-mm-Löchern (50 mm pulverbeschichtet / 25 mm Edelstahl); Eleiko XF 80 nutzt 80×80 mm mit 16 mm; Strength Shop Riot MRR 75 nutzt 75×75 mm mit 17-mm-Löchern (16-mm-Bolzen, 50/25-mm-Raster)."
+      },
+      {
+        "heading": "Warum US-Importteile in Europa kaum helfen",
+        "body": "Der Import von 76,2-mm-/1\"-Zubehör aus den USA verteuert sich durch Fracht und Einfuhrumsatzsteuer und passt dennoch weder auf ATX (21 mm) noch Eleiko (16 mm). Am nächsten liegt Strength Shop Riot MRR 75 an REP PR-4000, doch die 17-mm-Bohrung ist 1,1 mm größer als 5/8\" (15,875 mm), sodass Riot-Bolzen in 5/8\"-Löchern klemmen."
+      },
+      {
+        "heading": "Typische Kellerhöhen und Nennlasten in Europa",
+        "body": "Viele Kellerdecken messen 2100–2250 mm. Strength Shop Riot MRR 75 gibt es in 1800, 2100 und 2300 mm; das ATX PRX-810 startet bei 2150 mm (2000 kg statische Last), während Eleiko Prestera 2353 mm hoch baut."
+      }
+    ]
+  },
+  {
+    "slug": "pin-hole-sizes-5-8-vs-11-16-vs-1-inch-adapter-guide",
+    "title": "Bolzen- und Lochdurchmesser: 5/8\", 11/16\", 1\" & 21 mm Adapter-Leitfaden",
+    "summary": "Exakte Millimeter-Differenzen bei Rogue, REP, Titan, ATX und Eleiko sowie sichere Einsatzgrenzen für Adapterhülsen.",
+    "target_intent": "cross-brand-compatibility",
+    "related_rack_slugs": [
+      "rogue-rm-4",
+      "rogue-rml-490",
+      "titan-x-3-flat-foot",
+      "titan-t-3-power-rack",
+      "atx-prx-810",
+      "eleiko-prestera-power-rack"
+    ],
+    "related_attachment_slugs": ["rogue-monster-matador", "rogue-ml-matador", "titan-x-3-j-hooks", "atx-800-dip-bars"],
+    "sections": [
+      {
+        "heading": "Die fünf Lochstandards in Millimetern",
+        "body": "Exakte Maße entscheiden: 5/8\" = 15,875 mm (Rogue Monster Lite, REP PR-4000, BoS Hydra, PRx V2), 16 mm = 16,0 mm (Eleiko Prestera & XF 80), 11/16\" = 17,4625 mm (Titan T-3 & X-3, ähnlich Strength Shop 17,0 mm), ATX = 21,0 mm (20-mm-Bolzen) und 1\" = 25,4 mm (Rogue Monster, REP PR-5000, BoS Manticore, Titan Series, Giant 3X mit 25,0 mm)."
+      },
+      {
+        "heading": "5/8\"-Zubehör mit Adapterhülse in 1\"-Löchern",
+        "body": "Für einen 15,875-mm-Bolzen im 25,4-mm-Loch ist eine 4,76 mm starke Stahl- oder Nylonbuchse erforderlich – alternativ die seitlichen 5/8\"-Schlüssellöcher bei Rogue Monster oder BoS Manticore. Ohne Hülse wackelt der Bolzen stark und kerbt die Beschichtung ein."
+      },
+      {
+        "heading": "Sicherheitsregel für schwere Lasten",
+        "body": "Adapterhülsen eignen sich sauber für leichte Einbolzenteile wie Band-Pegs, Landmines oder Change-Plate-Pins. Bei sicherheitskritischen Bauteilen – Spotter Arms, Safety Straps, J-Cups und Jammer Arms – immer volle Scherfläche und Herstellerfreigabe prüfen."
+      }
+    ]
+  },
+  {
+    "slug": "flat-foot-gusset-and-folding-wall-rack-clearance",
+    "title": "Flat-Foot-Knotenbleche & Freiraum bei Wand-Klappracks",
+    "summary": "Blockierte untere Pfostenlöcher, Bankfuß-Kollisionen und PRx-V1/V2-Generationswechsel vor dem Kauf vermeiden.",
+    "target_intent": "garage-space-planning",
+    "related_rack_slugs": [
+      "rogue-rml-390f",
+      "titan-x-3-flat-foot",
+      "bos-hydra-flat-foot",
+      "prx-profile-pro-v1-folding",
+      "prx-profile-pro-v2-folding",
+      "rogue-rml-3w",
+      "strength-shop-riot-mrr-75-folding-wall"
+    ],
+    "related_attachment_slugs": [
+      "prx-v1-3x3-j-cups",
+      "prx-3x3-sandwich-j-cups-5-8",
+      "prx-v1-spotter-arms",
+      "prx-v2-spotter-arms"
+    ],
+    "sections": [
+      {
+        "heading": "Geschweißte Knotenbleche verdecken die untersten 3 Löcher",
+        "body": "Freistehende Flat-Foot-Racks wie Rogue RML-390F oder Titan X-3 Flat Foot sparen Bodenanker über dreieckige Verstärkungsbleche, blockieren damit aber rund 3 untere Löcher. Tiefe Beinrollen, Band-Anker und weit hinten stehende Bankfüße können anstoßen. Bodenverschraubte Racks oder knotenblechfreie Konstruktionen wie Bells of Steel Hydra Flat Foot halten alle Löcher frei."
+      },
+      {
+        "heading": "PRx Profile PRO V1 vs. V2 Generationsunterschied",
+        "body": "Vor dem Gebrauchtkauf von PRx-Teilen immer das Baujahr prüfen: V1 (vor August 2023) besitzt 25,4-mm-Löcher (1\") im 50,8-mm-Raster. V2 (ab 2023) wechselte auf 15,875 mm (5/8\") mit 25,4-mm-Westside-Bankraster. Pfostenmaß (76,2×76,2 mm) und Höhenstufen (2057 / 2261 / 2413 mm) blieben gleich."
+      },
+      {
+        "heading": "Vertikal hochklappend vs. horizontal einklappend",
+        "body": "Gasdruck-unterstützte Klappracks wie PRx Profile PRO schwenken platzsparend nach oben, brauchen jedoch Deckenspielraum für den oberen Drehbogen. Seitlich faltende Systeme wie Rogue RML-3W (546 / 1054 mm) oder Strength Shop Riot MRR 75 Folding (483,5 mm) benötigen seitliche Wandfreiheit."
+      }
+    ]
+  },
+  {
+    "slug": "rack-depth-24-vs-30-vs-41-inch-incline-bench-guide",
+    "title": "Rack-Tiefe 24\" vs. 30\" vs. 41\": Schrägbank & Walkout-Platz",
+    "summary": "Die passende Käfigtiefe für sicheres Zurücktreten beim Kniebeugen, kollisionsfreies Schrägbankdrücken und Scheibenlagerung wählen.",
+    "target_intent": "rack-selection",
+    "related_rack_slugs": [
+      "rogue-rm-4",
+      "rogue-rml-490",
+      "rogue-rml-390f",
+      "rep-pr-5000-4-post",
+      "giant-axis-power-rack",
+      "atx-prx-810",
+      "atx-prx-820"
+    ],
+    "related_attachment_slugs": [
+      "rogue-monster-safety-straps",
+      "rep-pr-5000-strap-safeties-2-0",
+      "atx-800-safety-straps"
+    ],
+    "sections": [
+      {
+        "heading": "24 Zoll (610 mm): Enge Tiefe bei Schrägbankdrücken",
+        "body": "Ein 24\"-Rack spart Stellfläche, rückt die hintere Querstrebe aber dicht an den Kopf. Bei 30°–45° Schrägbank stößt oft der Bankfuß hinten an oder die Stange streift den Vorderpfosten. Häufig weichen Trainierende dafür vor das Rack auf Spotter Arms aus."
+      },
+      {
+        "heading": "30 Zoll (762 mm): Der Allround-Kompromiss für Homegyms",
+        "body": "30 Zoll (750–762 mm, z. B. REP PR-5000/PR-4000 30\", Titan X-3 30\", Rogue RML-390F, ATX PRX-810 750 mm) bieten genug Platz zum Zurücktreten sowie freies Flach- und Schrägbankdrücken bei kompakter Stellfläche."
+      },
+      {
+        "heading": "41\"–47\" (1041–1200 mm): Studio-Walkout-Tiefe",
+        "body": "Tiefe Käfige wie Rogue RM-4/RML-490 (1092,2 mm), Giant AXIS (1041,4 mm), Eleiko Prestera (1050 mm) und ATX PRX-820 (1200 mm) erlauben großzügige Walkouts und lassen montierte 20-kg-Scheiben an den hinteren Pfosten ohne Stangenkollision."
+      }
+    ]
+  },
+  {
+    "slug": "single-car-garage-10ft-barbell-loading-clearance",
+    "title": "Einzelgarage (3 m Breite): Beladefreiraum & Kurz-Olympiahantel",
+    "summary": "Warum eine 2200-mm-Herrenhantel in 3048 mm Raumbreite nur 424 mm je Seite lässt und wann eine 1830-mm-Kurzstange hilft.",
+    "target_intent": "garage-space-planning",
+    "related_rack_slugs": [
+      "rep-pr-4100-folding",
+      "rogue-rml-3w",
+      "prx-profile-pro-v2-folding",
+      "strength-shop-riot-mrr-75-folding-wall",
+      "giant-wall-rack-2-0-3x"
+    ],
+    "related_attachment_slugs": ["rogue-ml-spotter-arms", "rep-pr-4000-spotter-arms"],
+    "sections": [
+      {
+        "heading": "84\"-Mythos vs. reale 2200 mm (86,6\") Olympiastange",
+        "body": "Viele Planungen rechnen fälschlich mit 84 Zoll. Eine IPF/IWF-Herrenstange misst exakt 2200 mm (86,61\"). Mittig in einer 3048 mm (10 ft) breiten Garage bleiben links und rechts nur 424 mm (16,7\") bis zur Wand."
+      },
+      {
+        "heading": "Wenn der Seitenabstand unter 305 mm (12\") fällt",
+        "body": "Steht das Rack wegen Regalen, Stromkasten oder Heizung nur 13 cm außermittig, sinkt der Freiraum auf einer Seite unter 305 mm. Das Aufstecken großer 20-kg-Scheiben erfordert dann Verkanten und riskiert abgeschürfte Fingerknöchel oder Schäden am Putz."
+      },
+      {
+        "heading": "1830-mm-Kurzstange (72\") & Klemmabstand prüfen",
+        "body": "Racktaugliche Kurzstangen (ca. 1830 mm Gesamtlänge bei normalem 1310-mm-Griffmaß) bringen rund 185 mm (7,3\") mehr Beladeraum pro Seite zurück. Prüfen Sie vor dem Kauf, dass zwischen Innenring und J-Cup-Außenkante mindestens 15–25 mm Handfreiheit je Seite verbleiben."
+      }
+    ]
+  }
+]

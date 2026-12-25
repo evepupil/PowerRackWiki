@@ -1,0 +1,114 @@
+[
+  {
+    "term_id": "upright-size",
+    "term": "Pfostenmaß (Rohrquerschnitt)",
+    "short_definition": "Außenbreite und -tiefe der vier vertikalen Stahlpfosten.",
+    "engineering_detail": "Echte nordamerikanische 3×3-Zoll-Rohre messen 76,2×76,2 mm (Rogue Monster/ML, Bells of Steel Manticore/Hydra, PRx PRO), metrische 3×3-Pfosten hingegen 75,0×75,0 mm (REP PR-4000/5000, Titan X-3, Giant AXIS 3X, Strength Shop Riot MRR 75). ATX 800 nutzt 80×80 mm, Eleiko Prestera 70×70 mm.",
+    "example_metric": "76,2 × 76,2 mm vs 75,0 × 75,0 mm vs 80,0 × 80,0 mm",
+    "example_imperial": "3\" × 3\" vs 2,95\" × 2,95\" vs 3,15\" × 3,15\""
+  },
+  {
+    "term_id": "steel-gauge",
+    "term": "Stahlstärke / Gauge",
+    "short_definition": "US-Blechdickenstandard, bei dem kleinere Zahlen dickeren Stahl bedeuten.",
+    "engineering_detail": "Schwere Homegym- und Studio-Racks setzen auf 11-Gauge-Stahl (3,04 mm Wandstärke). Günstigere Modelle nutzen oft 12-Gauge (2,66 mm) oder 14-Gauge (1,90 mm). Für die Belastbarkeit zählen stets Querschnitt, Wandstärke und Schweißqualität gemeinsam.",
+    "example_metric": "3,04 mm (11-Gauge)",
+    "example_imperial": "0,120 in (11-Gauge)"
+  },
+  {
+    "term_id": "hole-spacing",
+    "term": "Lochabstand (Mittenraster)",
+    "short_definition": "Vertikaler Abstand zwischen den Mittelpunkten benachbarter Zubehörlöcher.",
+    "engineering_detail": "Zoll-Racks nutzen 2 Zoll (50,8 mm), metrische Racks 50,0 mm. Das Westside-Raster halbiert den Abstand im Bankdrückbereich (25,4 mm bzw. 25,0 mm) für feine J-Cup-Einstellungen. Eleiko Prestera Edelstahl bietet durchgängig 25,0 mm.",
+    "example_metric": "50,8 mm vs 50,0 mm",
+    "example_imperial": "2\" Standard / 1\" Westside"
+  },
+  {
+    "term_id": "uhmw-shim",
+    "term": "UHMW-Schutzliner & Distanzband",
+    "short_definition": "Ultrahochmolekulares Polyethylen zum Schutz der Beschichtung und zur Reduzierung von Spiel.",
+    "engineering_detail": "Sitzt eine 76,2-mm-Halterung auf einem 75,0-mm-Pfosten (+1,20 mm Gesamtspiel), reduziert selbstklebendes 0,45-mm-UHMW-Band an beiden Innenseiten das Spiel auf einen sauberen 0,30-mm-Gleitsitz.",
+    "example_metric": "0,45 mm pro Innenseite",
+    "example_imperial": "0,018 in pro Innenseite"
+  },
+  {
+    "term_id": "adapter-sleeve",
+    "term": "Bolzen-Adapterhülse",
+    "short_definition": "Nylon- oder Stahlbuchse, die einen dünneren Zubehörbolzen an ein größeres Rack-Loch anpasst.",
+    "engineering_detail": "Wird häufig genutzt, um 5/8\"-Einzelbolzenteile (15,875 mm) in 1\"-Bohrungen (25,4 mm) zu fahren. Vor dem Einsatz an sicherheitskritischen Teilen stets die Traglast prüfen.",
+    "example_metric": "15,875 mm auf 25,4 mm Buchse",
+    "example_imperial": "5/8\" auf 1\" Adapterhülse"
+  },
+  {
+    "term_id": "ohp-clearance",
+    "term": "Deckenhöhe für stehendes Schulterdrücken (OHP)",
+    "short_definition": "Mindestdeckenhöhe für das stehende Ausstoßen einer beladenen Olympiahantel über Kopf.",
+    "engineering_detail": "Formel: 1,20 × Körpergröße + Scheibenradius (225 mm / 8,85\" bei einer Standard-20-kg/45-lb-Bumper-Plate), verglichen mit der nutzbaren Deckenhöhe abzüglich Bodenmatte und Unterzügen.",
+    "example_metric": "1,20 × 1780 mm + 225 mm = 2361 mm",
+    "example_imperial": "1,20 × 70\" + 8,85\" = 92,85\""
+  },
+  {
+    "term_id": "hole-spacing-drift",
+    "term": "Kumulativer Lochraster-Versatz",
+    "short_definition": "Aufaddierter Mittenversatz beim Mischen von 2\"- (50,8 mm) und 50,0-mm-Mehrbolzenteilen.",
+    "engineering_detail": "Jedes Lochintervall erzeugt 0,8 mm Abweichung. Ein 1-Bolzen-J-Cup ignoriert das, doch ein 2-Bolzen-Spotter über 4 Intervalle summiert 3,2 mm Versatz (203,2 mm vs 200,0 mm), sodass der zweite Bolzen klemmt.",
+    "example_metric": "203,2 mm vs 200,0 mm (Δ 3,2 mm)",
+    "example_imperial": "8,00\" vs 7,87\" (Δ 0,13\")"
+  },
+  {
+    "term_id": "keyhole-slots",
+    "term": "Seitliche Schlüsselloch-Schlitze",
+    "short_definition": "Tropfenförmige Seitenausschnitte an 1\"-Pfosten für schnell einhängbares 5/8\"-Zubehör.",
+    "engineering_detail": "Vorhanden bei Rogue Monster 2.0, Bells of Steel Manticore und Titan TITAN Series. Erlaubt den Einsatz von 5/8\"-Band-Pegs und Schnellwechsel-Halterungen ohne große 1\"-Klammern.",
+    "example_metric": "15,875-mm-Schlitz neben 25,4-mm-Frontloch",
+    "example_imperial": "5/8\" Schlüsselloch am 1\"-Rack"
+  },
+  {
+    "term_id": "flat-foot-gusset",
+    "term": "Unteres Knotenblech (Flat-Foot)",
+    "short_definition": "Verschweißtes Dreieckblech zwischen Pfosten und Bodenfuß bei Racks ohne Bodenverankerung.",
+    "engineering_detail": "Modelle wie Rogue RML-390F oder Titan X-3 Flat Foot sparen Dübellöcher, blockieren jedoch etwa die untersten 3 Pfostenlöcher und können den hinteren Bankfuß behindern.",
+    "example_metric": "Blockiert ca. 3 untere Löcher (150–200 mm)",
+    "example_imperial": "Blockiert ca. 3 untere Löcher (6\"–8\")"
+  },
+  {
+    "term_id": "olympic-barbell-length",
+    "term": "2200 mm Herren-Olympiahantel (86,6\")",
+    "short_definition": "Tatsächliche Gesamtlänge einer Standard-Herrenhantel inklusive beider Hantelaufnahmen.",
+    "engineering_detail": "Oft fälschlich mit 84\" gerechnet, misst eine IPF/IWF-Stange exakt 2200 mm (86,61\"). In einer 3048 mm (10 ft) breiten Einzelgarage bleiben mittig nur 424 mm (16,7\") je Seite.",
+    "example_metric": "2200 mm gesamt / 424 mm je Seite bei 3048 mm Breite",
+    "example_imperial": "86,6\" gesamt / 16,7\" je Seite bei 120\" Breite"
+  },
+  {
+    "term_id": "sleeve-clearance",
+    "term": "Klemmabstand am Innenring",
+    "short_definition": "Lücke zwischen Hantel-Innenring und Außenkante der J-Cups im abgelegten Zustand.",
+    "engineering_detail": "Eine Standardstange bietet ca. 1310 mm Griffmaß zwischen den Kragen. Abzüglich der Rack-Außenbreite (z. B. 1244,6 mm bei Rogue 3×3) bleiben ~32,7 mm pro Seite. Weniger erhöht die Quetschgefahr beim Ablegen.",
+    "example_metric": "(1310 mm − 1244,6 mm) / 2 = 32,7 mm je Seite",
+    "example_imperial": "(51,6\" − 49,0\") / 2 = 1,3\" je Seite"
+  },
+  {
+    "term_id": "inverted-pullup-bar",
+    "term": "Umgekehrt montierte Klimmzugstange",
+    "short_definition": "Kopfüber eingebaute Multi-Grip-Klimmzugtraverse für mehr Kopffreiheit unter niedrigen Decken.",
+    "engineering_detail": "Bei 2438 mm (8 ft) Deckenhöhe senkt die umgedrehte Montage die Griffachse um rund 150 mm (6\") ab und verhindert oft den Kopfstoß ohne niedrigere Pfosten.",
+    "example_metric": "Spart ca. 150 mm statische Höhe",
+    "example_imperial": "Spart ca. 6\" statische Höhe"
+  },
+  {
+    "term_id": "inside-width-span",
+    "term": "Innenbreite (Querstrebenmaß)",
+    "short_definition": "Lichter horizontaler Abstand zwischen den Innenflächen von linkem und rechtem Pfosten.",
+    "engineering_detail": "Querstreben, Klimmzugstangen und Sicherheitsgurte erfordern exakte Innenbreiten: Rogue 3×3 nutzt 1092,2 mm (43\"), ATX 800 1070 mm, Eleiko Prestera 1072 mm, Strength Shop Riot 75 1075 mm, Titan/PRx/Giant 1066,8 mm (42\") und REP PR-4000/5000 1041,4 mm (41\").",
+    "example_metric": "1041,4 mm (REP) vs 1092,2 mm (Rogue)",
+    "example_imperial": "41\" (REP) vs 43\" (Rogue)"
+  },
+  {
+    "term_id": "safety-critical-attachment",
+    "term": "Sicherheitskritisches tragendes Zubehör",
+    "short_definition": "Rack-Bauteile, die fallende Langhanteln abfangen oder das Gesamtgewicht aus Körper und Last tragen.",
+    "engineering_detail": "Umfasst J-Cups, Spotter Arms, Safety Straps/Pin-Pipes und Jammer Arms. Bei hohen Lasten immer herstellerseitig geprüfte Passungen vor improvisierten Adaptern bevorzugen.",
+    "example_metric": "Nennlast prüfen (z. B. 450–1000+ kg je Paar)",
+    "example_imperial": "Nennlast prüfen (z. B. 1.000–2.200+ lb je Paar)"
+  }
+]

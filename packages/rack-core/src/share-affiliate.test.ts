@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { RackSeries, RetailerEntry } from "@powerrack/catalog";
+import type { Attachment, Brand, RackSeries, RetailerEntry } from "@powerrack/catalog";
 import {
   AFFILIATE_LINK_REL,
+  ORGANIC_LINK_REL,
+  applyAffiliateEnvOverrides,
   buildAffiliateLink,
   compareRacks,
   createSpaceSimulationInput,
@@ -14,6 +16,8 @@ import {
   formatCompatibilityMarkdown,
   formatSpaceMarkdown,
   getRegionalRetailers,
+  recommendAlternatives,
+  recommendAttachmentAlternatives,
 } from "./index";
 
 const SAMPLE_RETAILERS: RetailerEntry[] = [
@@ -113,6 +117,290 @@ describe("regional affiliate link builder", () => {
     });
     expect(channels.map((ch) => ch.retailer.id)).toEqual(["rogue-us", "amazon-us", "official-direct"]);
     expect(channels[1]?.link.url).toContain("amazon.com/s?k=Rogue+RM-4+Power+Rack&tag=prw-20");
+  });
+
+  it("matches EU Amazon storefronts strictly by locale, routes EU brands regionally, flags cross-border NA brands, and sets organic rel for non-affiliate brands", () => {
+    const euRetailers: RetailerEntry[] = [
+      ...SAMPLE_RETAILERS,
+      {
+        id: "megafitness-de",
+        name: "Megafitness (ATX EU)",
+        regions: ["EU"],
+        domains: ["megafitness.shop", "www.megafitness.shop"],
+        priority: 2,
+        affiliate_param_name: "ref",
+        affiliate_tag: "",
+        brand_slugs: ["atx-fitness"],
+      },
+      {
+        id: "rep-eu",
+        name: "REP Fitness EU",
+        regions: ["EU"],
+        domains: ["eu.repfitness.com"],
+        priority: 2,
+        affiliate_param_name: "a_aid",
+        affiliate_tag: "",
+        brand_slugs: ["rep-fitness"],
+      },
+      {
+        id: "rep-uk",
+        name: "REP Fitness UK",
+        regions: ["UK"],
+        domains: ["uk.repfitness.com"],
+        priority: 2,
+        affiliate_param_name: "a_aid",
+        affiliate_tag: "",
+        brand_slugs: ["rep-fitness"],
+      },
+      {
+        id: "amazon-de",
+        name: "Amazon DE",
+        regions: ["EU"],
+        domains: ["amazon.de"],
+        priority: 8,
+        affiliate_param_name: "tag",
+        affiliate_tag: "",
+      },
+      {
+        id: "amazon-fr",
+        name: "Amazon FR",
+        regions: ["EU"],
+        domains: ["amazon.fr"],
+        priority: 8,
+        affiliate_param_name: "tag",
+        affiliate_tag: "",
+      },
+      {
+        id: "amazon-es",
+        name: "Amazon ES",
+        regions: ["EU"],
+        domains: ["amazon.es"],
+        priority: 8,
+        affiliate_param_name: "tag",
+        affiliate_tag: "",
+      },
+    ];
+
+    // DE page in EU must include ONLY amazon-de (no amazon-fr / amazon-es)
+    const deRogue = getRegionalRetailers({
+      region: "EU",
+      locale: "de",
+      retailers: euRetailers,
+      brandSlug: "rogue-fitness",
+      productUrl: "https://www.roguefitness.com/rogue-rm-4",
+      searchQuery: "Rogue RM-4",
+      availableRegions: ["NA", "EU", "UK"],
+    });
+    expect(deRogue.map((c) => c.retailer.id)).toEqual(["rogue-eu", "amazon-de"]);
+    expect(deRogue[0]?.link.url).toBe("https://rogueeurope.eu/");
+
+    // FR page in EU must include ONLY amazon-fr
+    const frRogue = getRegionalRetailers({
+      region: "EU",
+      locale: "fr",
+      retailers: euRetailers,
+      brandSlug: "rogue-fitness",
+      productUrl: "https://www.roguefitness.com/rogue-rm-4",
+      searchQuery: "Rogue RM-4",
+      availableRegions: ["NA", "EU", "UK"],
+    });
+    expect(frRogue.map((c) => c.retailer.id)).toEqual(["rogue-eu", "amazon-fr"]);
+
+    // ES page in EU must include ONLY amazon-es
+    const esRogue = getRegionalRetailers({
+      region: "EU",
+      locale: "es",
+      retailers: euRetailers,
+      brandSlug: "rogue-fitness",
+      productUrl: "https://www.roguefitness.com/rogue-rm-4",
+      searchQuery: "Rogue RM-4",
+      availableRegions: ["NA", "EU", "UK"],
+    });
+    expect(esRogue.map((c) => c.retailer.id)).toEqual(["rogue-eu", "amazon-es"]);
+
+    // ATX EU routes to megafitness.shop (never atxfitness.com)
+    const atxEu = getRegionalRetailers({
+      region: "EU",
+      locale: "de",
+      retailers: euRetailers,
+      brandSlug: "atx-fitness",
+      productUrl: "https://www.atxfitness.com/prx-810",
+      searchQuery: "ATX PRX-810",
+      availableRegions: ["EU"],
+    });
+    expect(atxEu[0]?.retailer.id).toBe("megafitness-de");
+    expect(atxEu[0]?.link.url).toBe("https://megafitness.shop/");
+
+    // REP UK routes strictly to uk.repfitness.com (not eu.repfitness.com)
+    const repUk = getRegionalRetailers({
+      region: "UK",
+      locale: "en",
+      retailers: euRetailers,
+      brandSlug: "rep-fitness",
+      productUrl: "https://repfitness.com/products/pr-5000",
+      availableRegions: ["NA", "EU", "UK"],
+      isCommercialAffiliate: false,
+    });
+    expect(repUk[0]?.retailer.id).toBe("rep-uk");
+    expect(repUk[0]?.link.url).toBe("https://uk.repfitness.com/");
+    expect(repUk[0]?.link.rel).toBe(ORGANIC_LINK_REL);
+
+    // NA-only brand viewed in EU marks official-direct as cross-border
+    const naOnlyInEu = getRegionalRetailers({
+      region: "EU",
+      locale: "de",
+      retailers: euRetailers,
+      brandSlug: "titan-fitness",
+      productUrl: "https://titan.fitness/products/x-3",
+      searchQuery: "Titan X-3",
+      availableRegions: ["NA"],
+    });
+    const officialChannel = naOnlyInEu.find((c) => c.retailer.id === "official-direct");
+    expect(officialChannel?.isCrossBorder).toBe(true);
+
+    // Env overrides inject tags cleanly and fall back on empty/bad env
+    const overridden = applyAffiliateEnvOverrides(euRetailers, {
+      POWERRACK_AFFILIATE_TAGS_JSON: '{"amazon-de":"prw-de-21","rogue-eu":"prw-eu"}',
+      AFFILIATE_TAG_AMAZON_FR: "prw-fr-21",
+    });
+    expect(overridden.find((r) => r.id === "amazon-de")?.affiliate_tag).toBe("prw-de-21");
+    expect(overridden.find((r) => r.id === "amazon-fr")?.affiliate_tag).toBe("prw-fr-21");
+    expect(overridden.find((r) => r.id === "rogue-eu")?.affiliate_tag).toBe("prw-eu");
+    expect(overridden.find((r) => r.id === "amazon-es")?.affiliate_tag).toBe("");
+  });
+
+  it("surfaces all 4 universal accessory brands (Griffin, Darko, Gymreapers, AbMat) even when Gymreapers/AbMat use mount_type=proprietary, pin_count=0", () => {
+    const mkBrand = (slug: string, name: string, hasAffiliate: boolean): Brand => ({
+      slug,
+      name,
+      country_code: "US",
+      regions: ["NA"],
+      default_unit_system: "imperial",
+      website_url: `https://${slug}.example.com`,
+      has_affiliate: hasAffiliate,
+      ingest_mode: "manual_verified",
+      last_verified_at: "2026-12-24",
+    });
+
+    const eleiko = mkBrand("eleiko", "Eleiko", false);
+    const griffin = mkBrand("griffin-fitness", "Griffin Fitness", true);
+    const darko = mkBrand("darko-lifting", "Darko Lifting", true);
+    const gymreapers = mkBrand("gymreapers", "Gymreapers", true);
+    const abmat = mkBrand("abmat", "AbMat", true);
+
+    const targetSeries: RackSeries = {
+      id: "rep-pr-5000",
+      brand_slug: "eleiko",
+      name: "Prestera 75",
+      generation: "V1",
+      tube_front_mm: 75,
+      tube_side_mm: 75,
+      tube_width_nominal: "75×75mm",
+      hole_diameter_mm: 25.4,
+      hole_diameter_nominal: '1"',
+      hole_clearance_mm: 0.6,
+      hole_spacing_main_mm: 50,
+      hole_spacing_bench_mm: null,
+      hole_faces: 4,
+      has_keyhole_slots: false,
+      keyhole_pin_mm: null,
+      confidence: "official_spec",
+      source_url: "https://eleiko.com",
+      source_kind: "official",
+      last_verified_at: "2026-12-24",
+    };
+
+    const mkAtt = (overrides: Partial<Attachment> & Pick<Attachment, "slug" | "brand_slug" | "name">): Attachment => ({
+      category: "j_cup",
+      mount_type: "wrap_3_side",
+      pin_diameter_mm: 25.4,
+      pin_count: 1,
+      pin_center_span_mm: null,
+      target_tube_front_mm: 75,
+      target_tube_side_mm: 75,
+      target_inside_width_mm: null,
+      requires_4_sided_holes: false,
+      uhmw_lined: true,
+      is_safety_critical: false,
+      downgrade_single_pin_ok: false,
+      weight_capacity_kg: 453.59,
+      msrp_cents: 9900,
+      currency: "USD",
+      regions: ["NA"],
+      product_url: `https://example.com/${overrides.slug}`,
+      availability: "current",
+      confidence: "official_spec",
+      source_url: `https://example.com/${overrides.slug}`,
+      source_kind: "official",
+      last_verified_at: "2026-12-24",
+      ...overrides,
+    });
+
+    const eleikoJcup = mkAtt({ slug: "eleiko-jcup", brand_slug: "eleiko", name: "Eleiko J-Cup" });
+    const attachments: Attachment[] = [
+      eleikoJcup,
+      mkAtt({ slug: "griffin-gr3-flat-sandwich-j-cups", brand_slug: "griffin-fitness", name: "GR3 Sandwich J-Cups" }),
+      mkAtt({
+        slug: "darko-barbell-anchor",
+        brand_slug: "darko-lifting",
+        name: "Barbell Anchor",
+        category: "weight_horn",
+      }),
+      mkAtt({
+        slug: "gymreapers-dip-belt",
+        brand_slug: "gymreapers",
+        name: "Dip Belt",
+        category: "dip_attachment",
+        mount_type: "proprietary",
+        pin_diameter_mm: null,
+        pin_count: 0,
+        target_tube_front_mm: null,
+        target_tube_side_mm: null,
+      }),
+      mkAtt({
+        slug: "abmat-barbell-bomb-landmine-grip",
+        brand_slug: "abmat",
+        name: "Barbell Bomb",
+        category: "landmine",
+        mount_type: "proprietary",
+        pin_diameter_mm: null,
+        pin_count: 0,
+        target_tube_front_mm: null,
+        target_tube_side_mm: null,
+      }),
+    ];
+
+    const rackRec = recommendAlternatives({
+      targetBrand: eleiko,
+      targetSeries,
+      catalog: {
+        brands: [eleiko, griffin, darko, gymreapers, abmat],
+        rackSeries: [targetSeries],
+        rackModels: [],
+        attachments,
+      },
+      options: { region: "NA", maxAttachments: 4, maxUniversalAccessories: 4 },
+    });
+
+    expect(rackRec.compatibleAttachments.map((a) => a.brand.slug)).toContain("griffin-fitness");
+    expect(rackRec.compatibleAttachments.map((a) => a.brand.slug)).toContain("darko-lifting");
+    expect(rackRec.universalAccessories.map((a) => a.brand.slug)).toContain("gymreapers");
+    expect(rackRec.universalAccessories.map((a) => a.brand.slug)).toContain("abmat");
+
+    const attRec = recommendAttachmentAlternatives({
+      targetBrand: eleiko,
+      targetAttachment: eleikoJcup,
+      catalog: { brands: [eleiko, griffin, darko, gymreapers, abmat], attachments },
+      options: { region: "NA", maxAlternatives: 4, maxUniversal: 4 },
+    });
+    const allAttBrands = new Set([
+      ...attRec.sameCategoryAlternatives.map((x) => x.brand.slug),
+      ...attRec.universalAccessories.map((x) => x.brand.slug),
+    ]);
+    expect(allAttBrands.has("griffin-fitness")).toBe(true);
+    expect(allAttBrands.has("darko-lifting")).toBe(true);
+    expect(allAttBrands.has("gymreapers")).toBe(true);
+    expect(allAttBrands.has("abmat")).toBe(true);
   });
 });
 

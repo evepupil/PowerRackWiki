@@ -1,0 +1,114 @@
+[
+  {
+    "term_id": "upright-size",
+    "term": "支柱断面サイズ（Upright Size）",
+    "short_definition": "パワーラック4本の垂直スチール支柱の外寸幅と奥行き。",
+    "engineering_detail": "北米の真インチ3×3\"鋼管は実寸 76.2×76.2 mm（Rogue Monster/ML、BoS Manticore/Hydra、PRx PRO）。一方、ミリ規格の3×3\"は 75.0×75.0 mm（REP PR-4000/5000、Titan X-3、Giant AXIS 3X、Strength Shop Riot MRR 75）。ATX 800 は 80×80 mm、Eleiko Prestera は 70×70 mm。",
+    "example_metric": "76.2 × 76.2 mm vs 75.0 × 75.0 mm vs 80.0 × 80.0 mm",
+    "example_imperial": "3\" × 3\" vs 2.95\" × 2.95\" vs 3.15\" × 3.15\""
+  },
+  {
+    "term_id": "steel-gauge",
+    "term": "鋼材厚 / Gauge（ゲージ）",
+    "short_definition": "数値が小さいほど板厚が厚くなる米国鋼板規格。",
+    "engineering_detail": "本格ホームジム・業務用ラックは 11-gauge（板厚 3.04 mm）が標準。廉価モデルは 12-gauge（2.66 mm）や 14-gauge（1.90 mm）が多い。耐荷重は断面サイズや溶接品質とあわせて評価します。",
+    "example_metric": "3.04 mm（11-gauge）",
+    "example_imperial": "0.120 in（11-gauge）"
+  },
+  {
+    "term_id": "hole-spacing",
+    "term": "穴ピッチ（中心間距離）",
+    "short_definition": "隣接するアタッチメント穴の中心同士の垂直距離。",
+    "engineering_detail": "インチ規格は 2\"（50.8 mm）、ミリ規格は 50.0 mm。Westside ピッチはベンチ帯の間隔を半分（25.4 mm / 25.0 mm）に狭めてJカップを微調整可能。Eleiko Prestera ステンレスは全高 25.0 mm。",
+    "example_metric": "50.8 mm vs 50.0 mm",
+    "example_imperial": "標準 2\" / Westside 1\""
+  },
+  {
+    "term_id": "uhmw-shim",
+    "term": "UHMW 保護ライナー・シムテープ",
+    "short_definition": "塗装保護とガタつき解消に使う超高分子量ポリエチレン樹脂。",
+    "engineering_detail": "76.2 mm 幅ブラケットを 75.0 mm 支柱に挿す際（合計クリアランス +1.20 mm）、内側左右に各 0.45 mm の UHMW テープを貼ると滑らかな 0.30 mm フィットに調整できます。",
+    "example_metric": "内側片面あたり 0.45 mm",
+    "example_imperial": "内側片面あたり 0.018 in"
+  },
+  {
+    "term_id": "adapter-sleeve",
+    "term": "ピン変換スリーブ（ブッシュ）",
+    "short_definition": "細いアタッチメントピンを大径の支柱穴へ合わせるナイロン／鋼製カラー。",
+    "engineering_detail": "主に 5/8\"（15.875 mm）単ピン部品を 1\"（25.4 mm）穴で使う際に利用。安全重要部品では必ず耐荷重を確認してください。",
+    "example_metric": "15.875 mm → 25.4 mm 変換ブッシュ",
+    "example_imperial": "5/8\" → 1\" スリーブ"
+  },
+  {
+    "term_id": "ohp-clearance",
+    "term": "立位オーバーヘッドプレス（OHP）必要高",
+    "short_definition": "立った状態でオリンピックバーを頭上ロックアウトできる最低天井高。",
+    "engineering_detail": "1.20 × 身長 + プレート半径（標準 20 kg / 45 lb バンパーで 225 mm / 8.85\"）で算出し、マット厚や梁を差し引いた有効天井高と比較します。",
+    "example_metric": "1.20 × 1780 mm + 225 mm = 2361 mm",
+    "example_imperial": "1.20 × 70\" + 8.85\" = 92.85\""
+  },
+  {
+    "term_id": "hole-spacing-drift",
+    "term": "複数ピン累積ピッチズレ",
+    "short_definition": "インチ 2\"（50.8 mm）とミリ 50.0 mm の多ピン部品を混在させた際に累積する誤差。",
+    "engineering_detail": "1ピッチごとに 0.8 mm ズレが蓄積。単ピン Jカップは無関係ですが、4ピッチ跨ぐ2ピン部品では 3.2 mm のズレ（203.2 vs 200.0 mm）が生じ、2本目のピンが入りません。",
+    "example_metric": "203.2 mm vs 200.0 mm（Δ 3.2 mm）",
+    "example_imperial": "8.00\" vs 7.87\"（Δ 0.13\"）"
+  },
+  {
+    "term_id": "keyhole-slots",
+    "term": "側面キーホールスロット",
+    "short_definition": "1\"穴支柱の側面に設けられた鍵穴型スロット。5/8\" クイック部品に対応。",
+    "engineering_detail": "Rogue Monster 2.0、BoS Manticore、Titan TITAN Series に採用。大型の1\"ブラケットを使わず、専用の5/8\"バンドペグやアクセサリを素早く着脱できます。",
+    "example_metric": "25.4 mm 正面穴＋15.875 mm 側面キーホール",
+    "example_imperial": "1\" ラックの 5/8\" キーホール"
+  },
+  {
+    "term_id": "flat-foot-gusset",
+    "term": "フラットフット下部ガセット",
+    "short_definition": "床アンカー不要ラックの支柱とベース脚を繋ぐ三角形の補強溶接板。",
+    "engineering_detail": "Rogue RML-390F や Titan X-3 Flat Foot はアンカー不要な反面、最下段の約3穴を塞ぎ、ベンチ後脚と干渉する場合があります。",
+    "example_metric": "最下段約3穴（150–200 mm）を遮蔽",
+    "example_imperial": "最下段約3穴（6\"–8\"）を遮蔽"
+  },
+  {
+    "term_id": "olympic-barbell-length",
+    "term": "2200 mm 標準男子オリンピックバー（86.6\"）",
+    "short_definition": "両側スリーブを含む標準 7フィート男子バーの正確な全長。",
+    "engineering_detail": "84\" と誤算されがちですが、IPF/IWF 標準は 2200 mm（86.61\"）。幅 3048 mm（10 ft）の車庫に中央配置すると片側の余裕は 424 mm（16.7\"）のみです。",
+    "example_metric": "全長 2200 mm / 3048 mm 幅で片側 424 mm",
+    "example_imperial": "全長 86.6\" / 120\" 幅で片側 16.7\""
+  },
+  {
+    "term_id": "sleeve-clearance",
+    "term": "内側カラー間隙（挟み込みクリアランス）",
+    "short_definition": "バーを戻した際、内側カラーと Jカップ外面の間に確保される手の逃げ幅。",
+    "engineering_detail": "標準バーの内幅は約 1310 mm。ラック外幅（例：Rogue 3×3 で 1244.6 mm）を引くと片側約 32.7 mm。これより狭いとラックオン時に指を挟む危険が高まります。",
+    "example_metric": "(1310 mm − 1244.6 mm) ÷ 2 = 片側 32.7 mm",
+    "example_imperial": "(51.6\" − 49.0\") ÷ 2 = 片側 1.3\""
+  },
+  {
+    "term_id": "inverted-pullup-bar",
+    "term": "懸垂バーの逆向き装着",
+    "short_definition": "アーチ型や段付き懸垂バーを上下反転させて天井クリアランスを確保する方法。",
+    "engineering_detail": "天井高 2438 mm（8 ft）環境では、バーを逆付けすると握り軸が約 150 mm（6\"）下がり、支柱を変えずに頭打ちを防げるケースが多くあります。",
+    "example_metric": "静的クリアランスを約 150 mm 確保",
+    "example_imperial": "静的クリアランスを約 6\" 確保"
+  },
+  {
+    "term_id": "inside-width-span",
+    "term": "内幅スパン（クロスメンバー長）",
+    "short_definition": "左右の支柱内面同士の正確な水平距離。",
+    "engineering_detail": "横梁・懸垂バー・安全ストラップは厳密な内幅一致が必須：Rogue 3×3 = 1092.2 mm（43\"）、ATX 800 = 1070 mm、Eleiko Prestera = 1072 mm、Strength Shop Riot 75 = 1075 mm、Titan/PRx/Giant = 1066.8 mm（42\"）、REP PR-4000/5000 = 1041.4 mm（41\"）。",
+    "example_metric": "1041.4 mm（REP） vs 1092.2 mm（Rogue）",
+    "example_imperial": "41\"（REP） vs 43\"（Rogue）"
+  },
+  {
+    "term_id": "safety-critical-attachment",
+    "term": "耐荷重安全重要アタッチメント",
+    "short_definition": "落下バーベルを受け止め、または体重＋高重量を直接支える重要部品。",
+    "engineering_detail": "Jカップ、スポッターアーム、セーフティストラップ、ジャマーアームが該当。限界重量付近ではシムや変換スリーブよりも純正適合品を優先してください。",
+    "example_metric": "公称耐荷重を確認（例：ペア 450–1000+ kg）",
+    "example_imperial": "公称耐荷重を確認（例：ペア 1,000–2,200+ lb）"
+  }
+]

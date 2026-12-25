@@ -1,8 +1,8 @@
 {
   "site.name": "PowerRackWiki",
   "site.tagline": "中立的深蹲架规格百科、跨品牌配件毫米级兼容矩阵与 2D 车库空间工程模拟器。",
-  "nav.compatibility": "兼容矩阵",
-  "nav.spaceSimulator": "2D 空间模拟",
+  "nav.compatibility": "配件兼容",
+  "nav.spaceSimulator": "空间模拟",
   "nav.racks": "深蹲架",
   "nav.attachments": "配件库",
   "nav.compare": "型号对比",

@@ -150,5 +150,55 @@
     "product_keywords": ["rack", "f22", "b52", "drone", "plm", "j-hook", "spotter"],
     "has_affiliate": true,
     "notes": "Former domain major-lutie.com kept as alias."
+  },
+  {
+    "slug": "griffin-fitness",
+    "name": "Griffin Fitness",
+    "country_code": "US",
+    "regions": ["NA"],
+    "default_unit_system": "imperial",
+    "ingest_mode": "manual_verified",
+    "website_url": "https://griffin.fitness",
+    "has_affiliate": true,
+    "notes": "US 3x3 11-gauge GR3 rack and attachment manufacturer (1 inch pin holes)."
+  },
+  {
+    "slug": "darko-lifting",
+    "name": "Darko Lifting",
+    "country_code": "US",
+    "regions": ["NA"],
+    "default_unit_system": "imperial",
+    "ingest_mode": "shopify_json",
+    "website_url": "https://darkolifting.com",
+    "shopify_domain": "darkolifting.com",
+    "product_keywords": ["anchor", "hornhub", "dip", "adapter", "magpin"],
+    "has_affiliate": true,
+    "notes": "Specialty rack storage and quick-mount accessories fitting 5/8 and 1 inch uprights."
+  },
+  {
+    "slug": "gymreapers",
+    "name": "Gymreapers",
+    "country_code": "US",
+    "regions": ["NA"],
+    "default_unit_system": "imperial",
+    "ingest_mode": "shopify_json",
+    "website_url": "https://www.gymreapers.com",
+    "shopify_domain": "www.gymreapers.com",
+    "product_keywords": ["dip belt", "lifting straps"],
+    "has_affiliate": true,
+    "notes": "Strength-gear affiliate brand (weighted dip belts and lifting straps); does not make steel rack-pin attachments."
+  },
+  {
+    "slug": "abmat",
+    "name": "AbMat",
+    "country_code": "US",
+    "regions": ["NA"],
+    "default_unit_system": "imperial",
+    "ingest_mode": "shopify_json",
+    "website_url": "https://abmat.com",
+    "shopify_domain": "abmat.com",
+    "product_keywords": ["split squat", "landmine", "pivot pad", "barbell pad"],
+    "has_affiliate": true,
+    "notes": "Universal barbell/rack foam training pads requiring no upright pin mounting."
   }
 ]

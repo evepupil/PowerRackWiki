@@ -1,0 +1,114 @@
+[
+  {
+    "term_id": "upright-size",
+    "term": "Section de montant (tube acier)",
+    "short_definition": "Largeur et profondeur extérieures des quatre montants verticaux en acier.",
+    "engineering_detail": "Le vrai 3×3\" impérial nord-américain mesure 76,2×76,2 mm (Rogue Monster/ML, Bells of Steel Manticore/Hydra, PRx PRO), tandis que le 3×3\" métrique mesure 75,0×75,0 mm (REP PR-4000/5000, Titan X-3, Giant AXIS 3X, Strength Shop Riot MRR 75). ATX 800 utilise 80×80 mm et Eleiko Prestera 70×70 mm.",
+    "example_metric": "76,2 × 76,2 mm vs 75,0 × 75,0 mm vs 80,0 × 80,0 mm",
+    "example_imperial": "3\" × 3\" vs 2,95\" × 2,95\" vs 3,15\" × 3,15\""
+  },
+  {
+    "term_id": "steel-gauge",
+    "term": "Épaisseur d'acier / Gauge",
+    "short_definition": "Norme américaine d'épaisseur de tôle où un chiffre plus bas indique un acier plus épais.",
+    "engineering_detail": "Les racks semi-pro et pros utilisent du 11-gauge (3,04 mm). Les gammes accessibles recourent au 12-gauge (2,66 mm) ou 14-gauge (1,90 mm). La solidité dépend conjointement de la section, de l'épaisseur et des soudures.",
+    "example_metric": "3,04 mm (11-gauge)",
+    "example_imperial": "0,120 in (11-gauge)"
+  },
+  {
+    "term_id": "hole-spacing",
+    "term": "Entraxe des trous (pas vertical)",
+    "short_definition": "Distance verticale centre à centre entre deux perçages voisins.",
+    "engineering_detail": "Les racks impériaux adoptent 2\" (50,8 mm) et les métriques 50,0 mm. L'espacement Westside divise le pas par deux en zone développé couché (25,4 ou 25,0 mm). Eleiko Prestera Inox conserve 25,0 mm sur toute la hauteur.",
+    "example_metric": "50,8 mm vs 50,0 mm",
+    "example_imperial": "2\" standard / 1\" Westside"
+  },
+  {
+    "term_id": "uhmw-shim",
+    "term": "Patins et ruban de calage UHMW",
+    "short_definition": "Polyéthylène à très haut poids moléculaire protégeant la peinture et supprimant le jeu.",
+    "engineering_detail": "Pour monter une bride de 76,2 mm sur un montant de 75,0 mm (+1,20 mm de jeu total), coller 0,45 mm de ruban UHMW sur chaque joue interne laisse un coulissement précis de 0,30 mm.",
+    "example_metric": "0,45 mm par joue interne",
+    "example_imperial": "0,018 in par joue interne"
+  },
+  {
+    "term_id": "adapter-sleeve",
+    "term": "Douille adaptatrice de goupille",
+    "short_definition": "Bague en nylon ou acier permettant d'installer un axe plus fin dans un trou plus grand.",
+    "engineering_detail": "Souvent utilisée pour passer un accessoire mono-axe 5/8\" (15,875 mm) sur un montant 1\" (25,4 mm). Vérifiez toujours la charge nominale avant toute utilisation sur une pièce de sécurité.",
+    "example_metric": "Bague 15,875 mm vers 25,4 mm",
+    "example_imperial": "Douille 5/8\" vers 1\""
+  },
+  {
+    "term_id": "ohp-clearance",
+    "term": "Hauteur libre pour développé militaire debout (OHP)",
+    "short_definition": "Hauteur sous plafond minimale pour verrouiller une barre olympique chargée au-dessus de la tête.",
+    "engineering_detail": "Calculée par 1,20 × taille du pratiquant + rayon du disque (225 mm / 8,85\" pour un bumper 20 kg/45 lb), comparée à la hauteur utile après tapis et poutres.",
+    "example_metric": "1,20 × 1780 mm + 225 mm = 2361 mm",
+    "example_imperial": "1,20 × 70\" + 8,85\" = 92,85\""
+  },
+  {
+    "term_id": "hole-spacing-drift",
+    "term": "Dérive cumulée multi-axes",
+    "short_definition": "Décalage progressif lorsqu'on mélange des accessoires multi-axes 2\" (50,8 mm) et 50,0 mm.",
+    "engineering_detail": "Chaque intervalle ajoute 0,8 mm d'écart. Un J-cup mono-axe l'ignore, mais un bras de sécurité à 2 axes sur 4 intervalles cumule 3,2 mm (203,2 vs 200,0 mm) et bloque la seconde goupille.",
+    "example_metric": "203,2 mm vs 200,0 mm (Δ 3,2 mm)",
+    "example_imperial": "8,00\" vs 7,87\" (Δ 0,13\")"
+  },
+  {
+    "term_id": "keyhole-slots",
+    "term": "Trous serrure latéraux",
+    "short_definition": "Découpes en goutte d'eau sur les faces latérales des montants 1\" pour accessoires rapides 5/8\".",
+    "engineering_detail": "Présents sur Rogue Monster 2.0, Bells of Steel Manticore et Titan TITAN Series. Permettent de fixer des crochets élastiques ou accessoires 5/8\" dédiés sans bride 1\" complète.",
+    "example_metric": "Fente 15,875 mm associée au trou 25,4 mm",
+    "example_imperial": "Trou serrure 5/8\" sur rack 1\""
+  },
+  {
+    "term_id": "flat-foot-gusset",
+    "term": "Gousset triangulaire de pied plat",
+    "short_definition": "Renfort triangulaire soudé entre le montant vertical et le pied horizontal sur les racks sans ancrage.",
+    "engineering_detail": "Les modèles comme Rogue RML-390F ou Titan X-3 Flat Foot suppriment la fixation au sol mais obstruent environ 3 trous inférieurs et peuvent gêner le pied arrière d'un banc.",
+    "example_metric": "Obstrue ~3 trous bas (150–200 mm)",
+    "example_imperial": "Obstrue ~3 trous bas (6\"–8\")"
+  },
+  {
+    "term_id": "olympic-barbell-length",
+    "term": "Barre olympique homme 2200 mm (86,6\")",
+    "short_definition": "Longueur totale réelle d'une barre olympique masculine standard, manchons compris.",
+    "engineering_detail": "Souvent estimée à tort à 84\", une barre IPF/IWF mesure 2200 mm (86,61\"). Centrée dans un garage de 3048 mm (10 ft), elle ne laisse que 424 mm (16,7\") par côté.",
+    "example_metric": "2200 mm total / 424 mm par côté dans 3048 mm",
+    "example_imperial": "86,6\" total / 16,7\" par côté dans 120\""
+  },
+  {
+    "term_id": "sleeve-clearance",
+    "term": "Jeu main / bague intérieure",
+    "short_definition": "Espace entre la bague intérieure du manchon et la face externe des J-cups barre reposée.",
+    "engineering_detail": "Une barre standard offre ~1310 mm entre colliers. En soustrayant la largeur externe du rack (ex. 1244,6 mm sur Rogue 3×3), il reste ~32,7 mm par côté. En dessous, le risque de pincement augmente.",
+    "example_metric": "(1310 mm − 1244,6 mm) / 2 = 32,7 mm par côté",
+    "example_imperial": "(51,6\" − 49,0\") / 2 = 1,3\" par côté"
+  },
+  {
+    "term_id": "inverted-pullup-bar",
+    "term": "Barre de traction inversée",
+    "short_definition": "Montage tête en bas d'une barre de traction courbe pour regagner de la garde sous plafond.",
+    "engineering_detail": "Sous 2438 mm (8 ft) de plafond, inverser une barre haute abaisse l'axe de prise d'environ 150 mm (6\"), éliminant souvent le risque de cognement sans changer de montants.",
+    "example_metric": "Libère ~150 mm de garde statique",
+    "example_imperial": "Libère ~6\" de garde statique"
+  },
+  {
+    "term_id": "inside-width-span",
+    "term": "Largeur intérieure (longueur de traverse)",
+    "short_definition": "Distance horizontale libre entre les faces internes des montants gauche et droit.",
+    "engineering_detail": "Indispensable pour les traverses, barres de traction et sangles : Rogue 3×3 = 1092,2 mm (43\"), ATX 800 = 1070 mm, Eleiko Prestera = 1072 mm, Strength Shop Riot 75 = 1075 mm, Titan/PRx/Giant = 1066,8 mm (42\"), REP PR-4000/5000 = 1041,4 mm (41\").",
+    "example_metric": "1041,4 mm (REP) vs 1092,2 mm (Rogue)",
+    "example_imperial": "41\" (REP) vs 43\" (Rogue)"
+  },
+  {
+    "term_id": "safety-critical-attachment",
+    "term": "Accessoire porteur critique de sécurité",
+    "short_definition": "Composant chargé de retenir une barre lâchée ou de supporter le poids total corps + charge.",
+    "engineering_detail": "Inclut les J-cups, bras de sécurité, sangles/tubes de sécurité et bras de levier. Privilégiez toujours les fixations d'origine homologuées pour les charges maximales.",
+    "example_metric": "Vérifier la charge nominale (ex. 450–1000+ kg la paire)",
+    "example_imperial": "Vérifier la charge nominale (ex. 1 000–2 200+ lb la paire)"
+  }
+]
