@@ -4,18 +4,12 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { CheckIcon, ChevronDownIcon, SearchIcon } from "lucide-react";
 
-import {
-  BrandAvatar,
-  ProductTile,
-  resolveBrandMarks,
-  resolveProductImage,
-  type BrandMarkMetaLike,
-  type ProductImageMetaLike,
-} from "@/components/catalog";
+import { BrandAvatar } from "@/components/catalog/BrandAvatar";
+import type { BrandMarkMetaLike, ProductImageMetaLike } from "@/components/catalog/media-helpers";
+import { ProductTile } from "@/components/catalog/ProductTile";
 import { cn } from "@/components/ui/cn";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { getAllAttachments, getAllBrands, getAllModels, getSeriesById } from "@/lib/data";
-import { buildLocalizedPath, type Locale } from "@/lib/i18n";
+import { buildLocalizedPath, type Locale } from "@/lib/i18n-shared";
 import { useUnits } from "@/lib/unit-context";
 
 export interface SearchPillProps {
@@ -24,6 +18,53 @@ export interface SearchPillProps {
 }
 
 type PillEntryKind = "rack" | "attachment" | "brand";
+
+interface SearchIndexBrandItem {
+  readonly slug: string;
+  readonly name: string;
+  readonly country_code: string;
+  readonly icon_mark: BrandMarkMetaLike | null;
+}
+
+interface SearchIndexRackItem {
+  readonly slug: string;
+  readonly name: string;
+  readonly brand_slug: string;
+  readonly brand_name: string;
+  readonly series_name: string | null;
+  readonly structure_type: string;
+  readonly tube_front_mm: number | null;
+  readonly tube_side_mm: number | null;
+  readonly tube_width_nominal: string | null;
+  readonly hole_diameter_mm: number | null;
+  readonly hole_diameter_nominal: string | null;
+  readonly thumb_src: string | null;
+  readonly opaque: boolean;
+  readonly background: string | null;
+}
+
+interface SearchIndexAttachmentItem {
+  readonly slug: string;
+  readonly name: string;
+  readonly brand_slug: string;
+  readonly brand_name: string;
+  readonly category: string;
+  readonly mount_type: string;
+  readonly pin_diameter_mm: number | null;
+  readonly pin_diameter_nominal: string | null;
+  readonly target_tube_front_mm: number | null;
+  readonly target_tube_side_mm: number | null;
+  readonly target_tube_nominal: string | null;
+  readonly thumb_src: string | null;
+  readonly opaque: boolean;
+  readonly background: string | null;
+}
+
+interface SearchIndexBundle {
+  readonly brands: readonly SearchIndexBrandItem[];
+  readonly racks: readonly SearchIndexRackItem[];
+  readonly attachments: readonly SearchIndexAttachmentItem[];
+}
 
 interface PillSearchEntry {
   readonly id: string;
@@ -50,6 +91,9 @@ interface SearchPillCopy {
   readonly didYouMean: string;
   readonly matchingAria: string;
   readonly rectSmallLabel: string;
+  readonly loadingLabel: string;
+  readonly noMatchesTitle: string;
+  readonly browseAllRacks: string;
 }
 
 const PILL_COPY: Record<Locale, SearchPillCopy> = {
@@ -61,6 +105,9 @@ const PILL_COPY: Record<Locale, SearchPillCopy> = {
     didYouMean: "Did you mean",
     matchingAria: "Matching racks and attachments",
     rectSmallLabel: '2×3" / 2×2"',
+    loadingLabel: "Loading index...",
+    noMatchesTitle: "No matching racks, attachments, or brands.",
+    browseAllRacks: "Browse all racks",
   },
   de: {
     placeholder: "Racks suchen",
@@ -70,6 +117,9 @@ const PILL_COPY: Record<Locale, SearchPillCopy> = {
     didYouMean: "Meintest du",
     matchingAria: "Passende Racks und Zubehör",
     rectSmallLabel: '2×3" / 2×2"',
+    loadingLabel: "Suchindex wird geladen...",
+    noMatchesTitle: "Keine passenden Racks, Zubehörteile oder Marken.",
+    browseAllRacks: "Alle Racks durchsuchen",
   },
   fr: {
     placeholder: "Chercher un rack",
@@ -79,6 +129,9 @@ const PILL_COPY: Record<Locale, SearchPillCopy> = {
     didYouMean: "Vouliez-vous dire",
     matchingAria: "Racks et accessoires correspondants",
     rectSmallLabel: '2×3" / 2×2"',
+    loadingLabel: "Chargement de l'index...",
+    noMatchesTitle: "Aucun rack, accessoire ou marque correspondant.",
+    browseAllRacks: "Voir tous les racks",
   },
   es: {
     placeholder: "Buscar racks",
@@ -88,6 +141,9 @@ const PILL_COPY: Record<Locale, SearchPillCopy> = {
     didYouMean: "Quizás buscabas",
     matchingAria: "Racks y accesorios coincidentes",
     rectSmallLabel: '2×3" / 2×2"',
+    loadingLabel: "Cargando índice...",
+    noMatchesTitle: "Sin racks, accesorios ni marcas coincidentes.",
+    browseAllRacks: "Ver todos los racks",
   },
   ja: {
     placeholder: "ラックを検索",
@@ -97,6 +153,9 @@ const PILL_COPY: Record<Locale, SearchPillCopy> = {
     didYouMean: "もしかして",
     matchingAria: "一致するラック・パーツ",
     rectSmallLabel: '2×3" / 2×2"',
+    loadingLabel: "検索インデックスを読み込み中...",
+    noMatchesTitle: "一致するラック・パーツ・ブランドはありません。",
+    browseAllRacks: "すべてのラックを見る",
   },
   zh: {
     placeholder: "搜索深蹲架",
@@ -106,8 +165,32 @@ const PILL_COPY: Record<Locale, SearchPillCopy> = {
     didYouMean: "您是不是要找",
     matchingAria: "匹配的深蹲架与配件",
     rectSmallLabel: '2×3" / 2×2"',
+    loadingLabel: "正在加载搜索索引...",
+    noMatchesTitle: "未找到匹配的深蹲架、配件或品牌。",
+    browseAllRacks: "浏览全部深蹲架",
   },
 };
+
+let cachedSearchIndex: SearchIndexBundle | null = null;
+let cachedSearchIndexPromise: Promise<SearchIndexBundle | null> | null = null;
+
+function loadSearchIndex(): Promise<SearchIndexBundle | null> {
+  if (cachedSearchIndex !== null) {
+    return Promise.resolve(cachedSearchIndex);
+  }
+  if (cachedSearchIndexPromise !== null) {
+    return cachedSearchIndexPromise;
+  }
+  cachedSearchIndexPromise = fetch("/data/search-index.json")
+    .then(async (res) => {
+      if (!res.ok) return null;
+      const data = (await res.json()) as SearchIndexBundle;
+      cachedSearchIndex = data;
+      return data;
+    })
+    .catch(() => null);
+  return cachedSearchIndexPromise;
+}
 
 function buildBigrams(text: string): Set<string> {
   const cleaned = text.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff\u3040-\u30ff]/g, "");
@@ -186,12 +269,29 @@ function queryPillEntries(
   return { items: fuzzyScored.slice(0, 4).map((s) => s.entry), fuzzy: true };
 }
 
+function toThumbImage(
+  thumbSrc: string | null,
+  opaque: boolean,
+  background: string | null,
+  alt: string,
+): ProductImageMetaLike | null {
+  if (thumbSrc === null) return null;
+  return {
+    src: thumbSrc,
+    thumb_src: thumbSrc,
+    width: 400,
+    height: 400,
+    alt,
+    opaque,
+    background,
+  };
+}
+
 /**
  * Centered Airbnb / wiki-tpl SearchPill:
- * - Live autocomplete dropdown with real product thumbnails, model name, brand & true mm spec
+ * - Zero static catalog import: lazily fetches & caches `/data/search-index.json` on focus/input
+ * - Displays explicit localized empty-state feedback when a query yields no matches
  * - Keyboard '/' shortcut, ArrowUp/ArrowDown/Enter/Escape navigation
- * - Upright-size quick segment ('Any upright' -> 76.2mm, 75mm, 80mm, 70mm, 2x3/2x2)
- * - Cast-iron red circular submit button (`bg-brand text-brand-foreground`)
  */
 export function SearchPill({ locale, className }: SearchPillProps) {
   const router = useRouter();
@@ -203,10 +303,23 @@ export function SearchPill({ locale, className }: SearchPillProps) {
   const [active, setActive] = React.useState(-1);
   const [uprightMenuOpen, setUprightMenuOpen] = React.useState(false);
   const [selectedEco, setSelectedEco] = React.useState<string | null>(null);
+  const [searchIndex, setSearchIndex] = React.useState<SearchIndexBundle | null>(() => cachedSearchIndex);
+  const [loadingIndex, setLoadingIndex] = React.useState(false);
 
   const inputRef = React.useRef<HTMLInputElement>(null);
   const listId = React.useId();
   const inputId = React.useId();
+
+  const ensureIndexLoaded = React.useCallback(() => {
+    if (searchIndex !== null) return;
+    setLoadingIndex(true);
+    void loadSearchIndex().then((loaded) => {
+      if (loaded !== null) {
+        setSearchIndex(loaded);
+      }
+      setLoadingIndex(false);
+    });
+  }, [searchIndex]);
 
   const uprightOptions = React.useMemo<readonly UprightOption[]>(
     () => [
@@ -221,44 +334,37 @@ export function SearchPill({ locale, className }: SearchPillProps) {
   );
 
   const corpus = React.useMemo<readonly PillSearchEntry[]>(() => {
-    const brands = getAllBrands();
-    const brandMap = new Map(brands.map((b) => [b.slug, b]));
-    const models = getAllModels();
-    const attachments = getAllAttachments();
+    if (searchIndex === null) return [];
     const entries: PillSearchEntry[] = [];
 
-    for (const model of models) {
-      const brand = brandMap.get(model.brand_slug);
-      const brandName = brand?.name ?? model.brand_slug;
-      const series = getSeriesById(model.series_id);
-      const spec = series
-        ? `${brandName} · ${String(series.tube_front_mm)}×${String(series.tube_side_mm)} mm · ${formatHole(series.hole_diameter_mm)}`
-        : brandName;
+    for (const model of searchIndex.racks) {
+      const spec =
+        model.tube_front_mm !== null && model.tube_side_mm !== null && model.hole_diameter_mm !== null
+          ? `${model.brand_name} · ${String(model.tube_front_mm)}×${String(model.tube_side_mm)} mm · ${formatHole(model.hole_diameter_mm)}`
+          : model.brand_name;
       entries.push({
         id: `rack:${model.slug}`,
         kind: "rack",
         title: model.name,
         subtitle: spec,
         href: buildLocalizedPath(locale, `/racks/${model.slug}/`),
-        image: resolveProductImage(model),
+        image: toThumbImage(model.thumb_src, model.opaque, model.background, `${model.brand_name} ${model.name}`),
         brandIcon: null,
         tokens: [
-          brandName,
+          model.brand_name,
           model.name,
           model.slug,
-          series?.name ?? "",
-          series?.tube_width_nominal ?? "",
-          series?.hole_diameter_nominal ?? "",
-          series ? `${String(series.tube_front_mm)}mm` : "",
+          model.series_name ?? "",
+          model.tube_width_nominal ?? "",
+          model.hole_diameter_nominal ?? "",
+          model.tube_front_mm !== null ? `${String(model.tube_front_mm)}mm` : "",
         ]
           .join(" ")
           .toLowerCase(),
       });
     }
 
-    for (const att of attachments) {
-      const brand = brandMap.get(att.brand_slug);
-      const brandName = brand?.name ?? att.brand_slug;
+    for (const att of searchIndex.attachments) {
       const pinText = att.pin_diameter_mm !== null ? formatHole(att.pin_diameter_mm) : att.mount_type;
       const tubeText =
         att.target_tube_front_mm !== null && att.target_tube_side_mm !== null
@@ -268,12 +374,12 @@ export function SearchPill({ locale, className }: SearchPillProps) {
         id: `att:${att.slug}`,
         kind: "attachment",
         title: att.name,
-        subtitle: tubeText ? `${brandName} · ${tubeText} · ${pinText}` : `${brandName} · ${pinText}`,
+        subtitle: tubeText ? `${att.brand_name} · ${tubeText} · ${pinText}` : `${att.brand_name} · ${pinText}`,
         href: buildLocalizedPath(locale, `/attachments/${att.slug}/`),
-        image: resolveProductImage(att),
+        image: toThumbImage(att.thumb_src, att.opaque, att.background, `${att.brand_name} ${att.name}`),
         brandIcon: null,
         tokens: [
-          brandName,
+          att.brand_name,
           att.name,
           att.slug,
           att.category.replaceAll("_", " "),
@@ -285,8 +391,7 @@ export function SearchPill({ locale, className }: SearchPillProps) {
       });
     }
 
-    for (const brand of brands) {
-      const { iconMark } = resolveBrandMarks(brand);
+    for (const brand of searchIndex.brands) {
       entries.push({
         id: `brand:${brand.slug}`,
         kind: "brand",
@@ -294,15 +399,20 @@ export function SearchPill({ locale, className }: SearchPillProps) {
         subtitle: brand.country_code,
         href: buildLocalizedPath(locale, `/brands/${brand.slug}/`),
         image: null,
-        brandIcon: iconMark,
+        brandIcon: brand.icon_mark,
         tokens: `${brand.name} ${brand.slug} ${brand.country_code}`.toLowerCase(),
       });
     }
 
     return entries;
-  }, [formatHole, locale]);
+  }, [formatHole, locale, searchIndex]);
 
-  const { items: suggestions, fuzzy } = React.useMemo(() => queryPillEntries(corpus, text), [corpus, text]);
+  const trimmedQuery = text.trim();
+  const { items: suggestions, fuzzy } = React.useMemo(
+    () => queryPillEntries(corpus, trimmedQuery),
+    [corpus, trimmedQuery],
+  );
+  const showDropdown = open && trimmedQuery.length > 0;
 
   // Global '/' shortcut to focus SearchPill
   React.useEffect(() => {
@@ -356,7 +466,7 @@ export function SearchPill({ locale, className }: SearchPillProps) {
   const activeEcoOption = uprightOptions.find((opt) => opt.ecoParam === selectedEco) ?? uprightOptions[0]!;
 
   return (
-    <Popover open={open && suggestions.length > 0} onOpenChange={setOpen}>
+    <Popover open={showDropdown} onOpenChange={setOpen}>
       <PopoverAnchor asChild>
         <form
           role="search"
@@ -382,7 +492,7 @@ export function SearchPill({ locale, className }: SearchPillProps) {
             id={inputId}
             type="search"
             role="combobox"
-            aria-expanded={open && suggestions.length > 0}
+            aria-expanded={showDropdown}
             aria-controls={listId}
             aria-autocomplete="list"
             aria-activedescendant={activeItem ? `${listId}-${String(active)}` : undefined}
@@ -391,11 +501,13 @@ export function SearchPill({ locale, className }: SearchPillProps) {
             value={text}
             placeholder={copy.placeholder}
             onChange={(event) => {
+              ensureIndexLoaded();
               setText(event.target.value);
               setOpen(true);
               setActive(-1);
             }}
             onFocus={() => {
+              ensureIndexLoaded();
               if (text.trim().length > 0) {
                 setOpen(true);
               }
@@ -404,7 +516,7 @@ export function SearchPill({ locale, className }: SearchPillProps) {
             className="h-full min-w-0 flex-1 rounded-full bg-transparent pr-2 pl-4 text-sm font-medium text-foreground placeholder:font-medium placeholder:text-muted-foreground focus-visible:outline-none md:pl-5 [&::-webkit-search-cancel-button]:hidden"
           />
 
-          {/* Upright-size quick segment (visible on tablet md..lg- and desktop xl+ to prevent 1024px overflow) */}
+          {/* Upright-size quick segment */}
           <span aria-hidden="true" className="hidden h-6 w-px shrink-0 bg-border md:block lg:hidden xl:block" />
           <Popover open={uprightMenuOpen} onOpenChange={setUprightMenuOpen}>
             <PopoverTrigger asChild>
@@ -465,50 +577,68 @@ export function SearchPill({ locale, className }: SearchPillProps) {
         onOpenAutoFocus={(event) => event.preventDefault()}
         className="w-[min(92vw,390px)] rounded-2xl p-2 shadow-float"
       >
-        {fuzzy ? (
-          <p className="px-2 pt-1 pb-1.5 text-xs font-semibold text-muted-foreground">{copy.didYouMean}</p>
-        ) : null}
-        <ul
-          id={listId}
-          role="listbox"
-          aria-label={fuzzy ? copy.didYouMean : copy.matchingAria}
-          className="flex flex-col"
-        >
-          {suggestions.map((item, index) => (
-            <li key={item.id} id={`${listId}-${String(index)}`} role="option" aria-selected={index === active}>
-              <button
-                type="button"
-                tabIndex={-1}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => {
-                  setOpen(false);
-                  router.push(item.href);
-                }}
-                className={cn(
-                  "flex w-full items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-muted",
-                  index === active && "bg-muted",
-                )}
-              >
-                {item.kind === "brand" ? (
-                  <BrandAvatar name={item.title} icon={item.brandIcon} size="md" className="size-11" />
-                ) : (
-                  <ProductTile
-                    image={item.image}
-                    useThumb
-                    fit="contain"
-                    alt=""
-                    fallbackKind={item.kind === "attachment" ? "attachment" : "rack"}
-                    className="size-11 shrink-0 rounded-lg ring-1 ring-border/60"
-                  />
-                )}
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-foreground">{item.title}</span>
-                  <span className="block truncate text-xs text-muted-foreground tabular-nums">{item.subtitle}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        {loadingIndex && searchIndex === null ? (
+          <p className="px-3 py-2.5 text-xs text-muted-foreground">{copy.loadingLabel}</p>
+        ) : suggestions.length === 0 ? (
+          <div className="flex flex-col gap-2 px-3 py-2.5">
+            <p className="text-xs font-medium text-muted-foreground">{copy.noMatchesTitle}</p>
+            <button
+              type="button"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => navigateToCatalog("", selectedEco)}
+              className="self-start text-xs font-semibold text-foreground underline underline-offset-2 hover:opacity-75"
+            >
+              {copy.browseAllRacks}
+            </button>
+          </div>
+        ) : (
+          <>
+            {fuzzy ? (
+              <p className="px-2 pt-1 pb-1.5 text-xs font-semibold text-muted-foreground">{copy.didYouMean}</p>
+            ) : null}
+            <ul
+              id={listId}
+              role="listbox"
+              aria-label={fuzzy ? copy.didYouMean : copy.matchingAria}
+              className="flex flex-col"
+            >
+              {suggestions.map((item, index) => (
+                <li key={item.id} id={`${listId}-${String(index)}`} role="option" aria-selected={index === active}>
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => {
+                      setOpen(false);
+                      router.push(item.href);
+                    }}
+                    className={cn(
+                      "flex w-full items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-muted",
+                      index === active && "bg-muted",
+                    )}
+                  >
+                    {item.kind === "brand" ? (
+                      <BrandAvatar name={item.title} icon={item.brandIcon} size="md" className="size-11" />
+                    ) : (
+                      <ProductTile
+                        image={item.image}
+                        useThumb
+                        fit="contain"
+                        alt=""
+                        fallbackKind={item.kind === "attachment" ? "attachment" : "rack"}
+                        className="size-11 shrink-0 rounded-lg ring-1 ring-border/60"
+                      />
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium text-foreground">{item.title}</span>
+                      <span className="block truncate text-xs text-muted-foreground tabular-nums">{item.subtitle}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </PopoverContent>
     </Popover>
   );

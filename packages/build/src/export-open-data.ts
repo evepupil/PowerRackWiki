@@ -821,6 +821,133 @@ export function buildRobotsTxt(origin: string): string {
   return `${sections.join("\n\n")}\n`;
 }
 
+export interface SearchIndexBrandItem {
+  readonly slug: string;
+  readonly name: string;
+  readonly country_code: string;
+  readonly icon_mark: {
+    readonly src: string;
+    readonly width: number;
+    readonly height: number;
+    readonly tone: "dark" | "light";
+  } | null;
+}
+
+export interface SearchIndexRackItem {
+  readonly slug: string;
+  readonly name: string;
+  readonly brand_slug: string;
+  readonly brand_name: string;
+  readonly series_name: string | null;
+  readonly structure_type: string;
+  readonly tube_front_mm: number | null;
+  readonly tube_side_mm: number | null;
+  readonly tube_width_nominal: string | null;
+  readonly hole_diameter_mm: number | null;
+  readonly hole_diameter_nominal: string | null;
+  readonly thumb_src: string | null;
+  readonly opaque: boolean;
+  readonly background: string | null;
+}
+
+export interface SearchIndexAttachmentItem {
+  readonly slug: string;
+  readonly name: string;
+  readonly brand_slug: string;
+  readonly brand_name: string;
+  readonly category: string;
+  readonly mount_type: string;
+  readonly pin_diameter_mm: number | null;
+  readonly pin_diameter_nominal: string | null;
+  readonly target_tube_front_mm: number | null;
+  readonly target_tube_side_mm: number | null;
+  readonly target_tube_nominal: string | null;
+  readonly thumb_src: string | null;
+  readonly opaque: boolean;
+  readonly background: string | null;
+}
+
+export interface SearchIndexBundle {
+  readonly schema_version: 1;
+  readonly generated_at: string;
+  readonly brands: readonly SearchIndexBrandItem[];
+  readonly racks: readonly SearchIndexRackItem[];
+  readonly attachments: readonly SearchIndexAttachmentItem[];
+}
+
+/**
+ * 构建顶栏胶囊快搜专用的极简静态索引（`/data/search-index.json`），
+ * 仅保留 slug/name/brand/tube/category/thumb 关键字段，避免客户端公共 JS 打包全量目录数据。
+ */
+export function buildSearchIndexJson(bundle: CatalogCoreBundle): SearchIndexBundle {
+  const brandBySlug = new Map(bundle.brands.map((b) => [b.slug, b]));
+  const seriesById = new Map(bundle.rack_series.map((s) => [s.id, s]));
+
+  const brands: SearchIndexBrandItem[] = bundle.brands.map((brand) => ({
+    slug: brand.slug,
+    name: brand.name,
+    country_code: brand.country_code,
+    icon_mark:
+      brand.icon_mark !== null && brand.icon_mark !== undefined
+        ? {
+            src: brand.icon_mark.src,
+            width: brand.icon_mark.width,
+            height: brand.icon_mark.height,
+            tone: brand.icon_mark.tone,
+          }
+        : null,
+  }));
+
+  const racks: SearchIndexRackItem[] = bundle.rack_models.map((model) => {
+    const brand = brandBySlug.get(model.brand_slug);
+    const series = seriesById.get(model.series_id);
+    return {
+      slug: model.slug,
+      name: model.name,
+      brand_slug: model.brand_slug,
+      brand_name: brand?.name ?? model.brand_slug,
+      series_name: series?.name ?? null,
+      structure_type: model.structure_type,
+      tube_front_mm: series?.tube_front_mm ?? null,
+      tube_side_mm: series?.tube_side_mm ?? null,
+      tube_width_nominal: series?.tube_width_nominal ?? null,
+      hole_diameter_mm: series?.hole_diameter_mm ?? null,
+      hole_diameter_nominal: series?.hole_diameter_nominal ?? null,
+      thumb_src: model.image_meta?.thumb_src ?? model.image_meta?.src ?? model.image_public_path ?? null,
+      opaque: model.image_meta?.opaque ?? true,
+      background: model.image_meta?.background ?? null,
+    };
+  });
+
+  const attachments: SearchIndexAttachmentItem[] = bundle.attachments.map((att) => {
+    const brand = brandBySlug.get(att.brand_slug);
+    return {
+      slug: att.slug,
+      name: att.name,
+      brand_slug: att.brand_slug,
+      brand_name: brand?.name ?? att.brand_slug,
+      category: att.category,
+      mount_type: att.mount_type,
+      pin_diameter_mm: att.pin_diameter_mm,
+      pin_diameter_nominal: att.pin_diameter_nominal ?? null,
+      target_tube_front_mm: att.target_tube_front_mm,
+      target_tube_side_mm: att.target_tube_side_mm,
+      target_tube_nominal: att.target_tube_nominal ?? null,
+      thumb_src: att.image_meta?.thumb_src ?? att.image_meta?.src ?? att.image_public_path ?? null,
+      opaque: att.image_meta?.opaque ?? true,
+      background: att.image_meta?.background ?? null,
+    };
+  });
+
+  return {
+    schema_version: 1,
+    generated_at: bundle.generated_at,
+    brands,
+    racks,
+    attachments,
+  };
+}
+
 export function buildCloudflareHeadersContent(options?: { readonly previewMode?: boolean }): string {
   const previewMode = options?.previewMode === true;
   const globalRules = [
@@ -840,6 +967,9 @@ export function buildCloudflareHeadersContent(options?: { readonly previewMode?:
     "  Cache-Control: public, max-age=31536000, immutable",
     "",
     "/catalog-images/*",
+    "  Cache-Control: public, max-age=31536000, immutable",
+    "",
+    "/brand-marks/*",
     "  Cache-Control: public, max-age=31536000, immutable",
     "",
     "/data/*",
@@ -920,6 +1050,7 @@ export async function exportOpenDataAssets(options: ExportOpenDataOptions): Prom
   };
   await writeAsset("data/power-rack-specs.json", `${JSON.stringify(openDatasetJson, null, 2)}\n`);
   await writeAsset("data/schema.json", `${JSON.stringify(buildOpenDataSchemaJson(origin), null, 2)}\n`);
+  await writeAsset("data/search-index.json", JSON.stringify(buildSearchIndexJson(bundle)));
 
   // 4. Crawlers & Cloudflare Workers headers
   await writeAsset("robots.txt", buildRobotsTxt(origin));

@@ -13,26 +13,53 @@ import {
   WrenchIcon,
   XCircleIcon,
 } from "lucide-react";
-import {
-  ATTACHMENT_CATEGORIES,
-  COMPATIBILITY_LEVELS,
-  MOUNT_TYPES,
-  REGIONS,
-  roundTo,
-  type Attachment,
-  type AttachmentCategory,
-  type CompatibilityLevel,
-  type Locale,
-  type MountType,
-  type RackModel,
-  type RackSeries,
-  type Region,
+import type {
+  Attachment,
+  AttachmentCategory,
+  CompatibilityLevel,
+  Locale,
+  MountType,
+  RackModel,
+  RackSeries,
+  Region,
 } from "@powerrack/catalog";
+import { REGIONS } from "@powerrack/catalog/locales";
+import { roundTo } from "@powerrack/catalog/units";
 import {
   discoverCompatibleAttachments,
+  formatLocalizedCompatibilityCopy,
+  formatLocalizedHoleFaces,
   type CompatibilityResult,
   type DiscoveredAttachmentItem,
-} from "@powerrack/rack-core";
+} from "@powerrack/rack-core/compatibility";
+
+const ATTACHMENT_CATEGORIES: readonly AttachmentCategory[] = [
+  "j_cup",
+  "spotter_arms",
+  "safety_straps",
+  "dip_attachment",
+  "landmine",
+  "weight_horn",
+  "jammer_arms",
+  "leg_roller",
+];
+
+const COMPATIBILITY_LEVELS: readonly CompatibilityLevel[] = [
+  "L1_exact_fit",
+  "L2_minor_play",
+  "L3_adapter_required",
+  "L4_incompatible",
+];
+
+const MOUNT_TYPES: readonly MountType[] = [
+  "pin_only",
+  "wrap_3_side",
+  "wrap_4_side",
+  "bolt_on",
+  "keyhole",
+  "span_crossmember",
+  "proprietary",
+];
 
 import { TubeCrossSectionSvg } from "@/components/blueprint";
 import {
@@ -58,11 +85,18 @@ import {
   getBrandBySlug,
   getModelsBySeries,
   getSeriesByBrand,
-} from "@/lib/data";
-import { getTranslator } from "@/lib/i18n";
+} from "@/lib/catalog-data";
+import { useTranslator } from "@/lib/i18n-context";
 import { useUnits } from "@/lib/unit-context";
 
 import type { CompatibilityCopy } from "./copy";
+import {
+  formatSeriesDisplayLabel,
+  formatSeriesOptionLabel,
+  formatTubeCrossSectionClean,
+  resolveActiveDiscoverItem,
+  resolveDefaultSeriesModel,
+} from "./workbench-logic";
 
 export interface DiscoverPanelProps {
   readonly locale: Locale;
@@ -70,6 +104,7 @@ export interface DiscoverPanelProps {
   readonly selectedSeries: RackSeries;
   readonly selectedModel: RackModel | undefined;
   readonly inspectedAttachmentSlug: string | undefined;
+  readonly searchQuery: string;
   readonly selectedCategories: readonly AttachmentCategory[];
   readonly selectedMountTypes: readonly MountType[];
   readonly selectedRegion: Region | undefined;
@@ -79,6 +114,7 @@ export interface DiscoverPanelProps {
   readonly onSelectSeries: (seriesId: string) => void;
   readonly onSelectModel: (modelSlug: string | undefined) => void;
   readonly onSelectInspectAttachment: (attachmentSlug: string) => void;
+  readonly onSearchQueryChange: (query: string) => void;
   readonly onToggleCategory: (category: AttachmentCategory) => void;
   readonly onClearCategories: () => void;
   readonly onToggleMountType: (mountType: MountType) => void;
@@ -200,6 +236,7 @@ export function DiscoverPanel({
   selectedSeries,
   selectedModel,
   inspectedAttachmentSlug,
+  searchQuery,
   selectedCategories,
   selectedMountTypes,
   selectedRegion,
@@ -209,6 +246,7 @@ export function DiscoverPanel({
   onSelectSeries,
   onSelectModel,
   onSelectInspectAttachment,
+  onSearchQueryChange,
   onToggleCategory,
   onClearCategories,
   onToggleMountType,
@@ -218,9 +256,8 @@ export function DiscoverPanel({
   onToggleCompatibleOnly,
   onResetFilters,
 }: DiscoverPanelProps) {
-  const translator = getTranslator(locale);
+  const translator = useTranslator();
   const units = useUnits();
-  const [searchQuery, setSearchQuery] = React.useState("");
 
   const brands = getAllBrands();
   const allAttachments = getAllAttachments();
@@ -229,12 +266,16 @@ export function DiscoverPanel({
   const brandSeriesList = React.useMemo(() => getSeriesByBrand(selectedSeries.brand_slug), [selectedSeries.brand_slug]);
   const seriesModels = React.useMemo(() => getModelsBySeries(selectedSeries.id), [selectedSeries.id]);
   const selectedBrand = getBrandBySlug(selectedSeries.brand_slug);
+  const effectiveModel = React.useMemo(
+    () => selectedModel ?? resolveDefaultSeriesModel(selectedSeries, seriesModels),
+    [selectedModel, selectedSeries, seriesModels],
+  );
 
   const discovery = React.useMemo(
     () =>
       discoverCompatibleAttachments({
         rackSeries: selectedSeries,
-        ...(selectedModel !== undefined ? { rackModel: selectedModel } : {}),
+        ...(effectiveModel !== undefined ? { rackModel: effectiveModel } : {}),
         attachments: allAttachments,
         overrides: allOverrides,
         filter: {
@@ -249,7 +290,7 @@ export function DiscoverPanel({
       }),
     [
       selectedSeries,
-      selectedModel,
+      effectiveModel,
       allAttachments,
       allOverrides,
       selectedCategories,
@@ -262,15 +303,18 @@ export function DiscoverPanel({
     ],
   );
 
-  const inspectedItem: DiscoveredAttachmentItem | undefined = React.useMemo(() => {
-    if (inspectedAttachmentSlug !== undefined) {
-      const found = discovery.items.find((item) => item.attachment.slug === inspectedAttachmentSlug);
-      if (found !== undefined) {
-        return found;
-      }
-    }
-    return discovery.items[0];
-  }, [discovery.items, inspectedAttachmentSlug]);
+  const inspectedItem: DiscoveredAttachmentItem | undefined = React.useMemo(
+    () => resolveActiveDiscoverItem(discovery.items, inspectedAttachmentSlug),
+    [discovery.items, inspectedAttachmentSlug],
+  );
+
+  const inspectedLocalized = React.useMemo(
+    () =>
+      inspectedItem !== undefined
+        ? formatLocalizedCompatibilityCopy(inspectedItem.evaluation, locale, units.unitSystem)
+        : null,
+    [inspectedItem, locale, units.unitSystem],
+  );
 
   const handleBrandChange = (brandSlug: string) => {
     const nextList = getSeriesByBrand(brandSlug);
@@ -324,7 +368,12 @@ export function DiscoverPanel({
                   <SelectContent>
                     {brandSeriesList.map((series) => (
                       <SelectItem key={series.id} value={series.id}>
-                        {`${series.name} (${series.generation} · ${String(roundTo(series.tube_front_mm, 1))}mm / ${series.hole_diameter_nominal})`}
+                        {formatSeriesOptionLabel(
+                          selectedBrand?.name ?? series.brand_slug,
+                          series,
+                          units.unitSystem,
+                          false,
+                        )}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -336,17 +385,16 @@ export function DiscoverPanel({
               <div className="flex flex-col gap-1.5">
                 <label className="text-xs font-semibold text-muted-foreground">{copy.modelLabel}</label>
                 <Select
-                  value={selectedModel?.slug ?? "__series_default__"}
-                  onValueChange={(val) => onSelectModel(val === "__series_default__" ? undefined : val)}
+                  value={effectiveModel?.slug ?? seriesModels[0]?.slug ?? ""}
+                  onValueChange={(val) => onSelectModel(val)}
                 >
                   <SelectTrigger className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="__series_default__">{copy.anyModelOption}</SelectItem>
                     {seriesModels.map((model) => (
                       <SelectItem key={model.slug} value={model.slug}>
-                        {`${model.name}${model.has_bottom_gusset ? " (Flat-Foot Gusset)" : ""}`}
+                        {`${model.name}${model.has_bottom_gusset ? ` (${copy.flatFootGussetTag})` : ""}`}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -359,9 +407,10 @@ export function DiscoverPanel({
               <div className="min-w-0">
                 <div className="text-[11px] font-medium text-muted-foreground">{copy.uprightTrueSpec}</div>
                 <div className="mt-0.5 text-sm font-semibold text-foreground tabular-nums">
-                  {units.formatTube(
+                  {formatTubeCrossSectionClean(
                     selectedSeries.tube_front_mm,
                     selectedSeries.tube_side_mm,
+                    units.unitSystem,
                     selectedSeries.tube_width_nominal,
                   )}
                 </div>
@@ -381,22 +430,22 @@ export function DiscoverPanel({
               <div className="min-w-0">
                 <div className="text-[11px] font-medium text-muted-foreground">{copy.facesSpecLabel}</div>
                 <div className="mt-0.5 text-sm font-semibold text-foreground tabular-nums">
-                  {`${String(selectedSeries.hole_faces)}-sided`}
+                  {formatLocalizedHoleFaces(selectedSeries.hole_faces, locale)}
                   {selectedSeries.has_keyhole_slots && selectedSeries.keyhole_pin_mm !== null
-                    ? ` · ${copy.keyholeSpecLabel} ${String(roundTo(selectedSeries.keyhole_pin_mm, 1))}mm`
+                    ? ` · ${copy.keyholeSpecLabel} ${units.formatHole(selectedSeries.keyhole_pin_mm)}`
                     : ""}
                 </div>
               </div>
             </div>
 
             {/* Flat-foot bottom gusset note when applicable */}
-            {selectedModel?.has_bottom_gusset && selectedModel.gusset_blocked_holes > 0 ? (
+            {effectiveModel?.has_bottom_gusset && effectiveModel.gusset_blocked_holes > 0 ? (
               <div className="flex items-start gap-2 rounded-lg border border-status-l2-stroke/50 bg-status-l2-bg/70 px-3 py-2 text-xs text-status-l2-fg">
                 <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <div>
                   <span className="font-semibold">{copy.gussetNoticeHeading}: </span>
                   <span>
-                    {`${selectedModel.name} blocks the lowest ${String(selectedModel.gusset_blocked_holes)} upright holes.`}
+                    {`${effectiveModel.name} ${copy.gussetBlocksPrefix} ${String(effectiveModel.gusset_blocked_holes)} ${copy.gussetBlocksSuffix}.`}
                   </span>
                 </div>
               </div>
@@ -404,26 +453,20 @@ export function DiscoverPanel({
 
             {/* Cross-tool links (pure internal wiki/tool navigation, zero affiliate buttons) */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              {selectedModel !== undefined ? (
+              {effectiveModel !== undefined ? (
                 <>
                   <Button asChild variant="outline" size="sm">
-                    <Link href={translator.path(`/space-simulator/?rack=${selectedModel.slug}`)}>
+                    <Link href={translator.path(`/space-simulator/?rack=${effectiveModel.slug}`)}>
                       {copy.simulateRackLink}
                     </Link>
                   </Button>
                   <Button asChild variant="ghost" size="sm">
-                    <Link href={translator.path(`/racks/${selectedModel.slug}/`)}>
+                    <Link href={translator.path(`/racks/${effectiveModel.slug}/`)}>
                       {copy.viewRackSpecs}
                       <ExternalLinkIcon className="size-3.5" aria-hidden="true" />
                     </Link>
                   </Button>
                 </>
-              ) : seriesModels[0] !== undefined ? (
-                <Button asChild variant="outline" size="sm">
-                  <Link href={translator.path(`/space-simulator/?rack=${seriesModels[0].slug}`)}>
-                    {copy.simulateRackLink}
-                  </Link>
-                </Button>
               ) : null}
             </div>
           </CardContent>
@@ -460,7 +503,7 @@ export function DiscoverPanel({
                 </div>
 
                 <TubeCrossSectionSvg
-                  rackLabel={`${selectedBrand?.name ?? selectedSeries.brand_slug} ${selectedSeries.name}`}
+                  rackLabel={formatSeriesDisplayLabel(selectedBrand?.name ?? selectedSeries.brand_slug, selectedSeries)}
                   rackTubeFrontMm={selectedSeries.tube_front_mm}
                   rackTubeSideMm={selectedSeries.tube_side_mm}
                   targetLabel={inspectedItem.attachment.name}
@@ -474,13 +517,17 @@ export function DiscoverPanel({
                   locale={locale}
                 />
 
-                <p className="text-xs leading-5 text-muted-foreground">
-                  {inspectedItem.evaluation.details.explanation}
-                </p>
+                <p className="text-xs leading-5 text-muted-foreground">{inspectedLocalized?.explanation ?? ""}</p>
 
                 {inspectedItem.evaluation.recommendedShimMm !== null ? (
                   <div className="rounded-lg border border-dashed border-status-l2-stroke/70 bg-status-l2-bg/60 px-3 py-2 text-xs font-medium text-status-l2-fg tabular-nums">
                     {`${copy.shimAdvicePrefix} ${String(inspectedItem.evaluation.recommendedShimMm)} ${copy.shimPerSideSuffix}`}
+                  </div>
+                ) : null}
+
+                {inspectedLocalized?.adapterNote !== null && inspectedLocalized !== null ? (
+                  <div className="rounded-lg border border-dashed border-status-l3-stroke/60 bg-status-l3-bg/60 px-3 py-2 text-xs text-status-l3-fg">
+                    {inspectedLocalized.adapterNote}
                   </div>
                 ) : null}
 
@@ -532,15 +579,7 @@ export function DiscoverPanel({
             </div>
 
             {hasActiveFilters ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setSearchQuery("");
-                  onResetFilters();
-                }}
-              >
+              <Button type="button" variant="outline" size="sm" onClick={onResetFilters}>
                 <FilterXIcon className="size-3.5" aria-hidden="true" />
                 <span>{copy.resetFilters}</span>
               </Button>
@@ -557,7 +596,7 @@ export function DiscoverPanel({
               <Input
                 type="search"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => onSearchQueryChange(e.target.value)}
                 placeholder={copy.searchPlaceholder}
                 className="pl-9"
               />
@@ -693,15 +732,7 @@ export function DiscoverPanel({
         <Card className="items-center py-12 text-center">
           <p className="text-lg font-semibold text-foreground">{copy.zeroMatchesTitle}</p>
           <p className="max-w-md text-sm text-muted-foreground">{copy.zeroMatchesHint}</p>
-          <Button
-            type="button"
-            variant="default"
-            size="pill"
-            onClick={() => {
-              setSearchQuery("");
-              onResetFilters();
-            }}
-          >
+          <Button type="button" variant="default" size="pill" onClick={onResetFilters}>
             {copy.resetFilters}
           </Button>
         </Card>
@@ -727,6 +758,7 @@ export function DiscoverPanel({
                     const { attachment, evaluation, sameBrand } = item;
                     const attBrand = getBrandBySlug(attachment.brand_slug);
                     const evidence = getEvidenceBadge(evaluation, copy);
+                    const localized = formatLocalizedCompatibilityCopy(evaluation, locale, units.unitSystem);
                     const isInspected = inspectedItem?.attachment.slug === attachment.slug;
 
                     const specMetaParts: string[] = [
@@ -740,11 +772,11 @@ export function DiscoverPanel({
                     }
                     if (attachment.pin_diameter_mm !== null) {
                       specMetaParts.push(
-                        `Pin ${units.formatHole(attachment.pin_diameter_mm)}${attachment.pin_count > 1 ? ` ×${String(attachment.pin_count)}` : ""}`,
+                        `${copy.pinShortLabel} ${units.formatHole(attachment.pin_diameter_mm)}${attachment.pin_count > 1 ? ` ×${String(attachment.pin_count)}` : ""}`,
                       );
                     }
                     if (evaluation.tubeDeltaFrontMm !== null) {
-                      specMetaParts.push(`Tube Δ ${units.formatDeltaMm(evaluation.tubeDeltaFrontMm)}`);
+                      specMetaParts.push(`${copy.tubeDeltaLabel} ${units.formatDeltaMm(evaluation.tubeDeltaFrontMm)}`);
                     }
 
                     const hasShimHighlight = evaluation.recommendedShimMm !== null;
@@ -793,7 +825,7 @@ export function DiscoverPanel({
                               <div className="mt-0.5 flex flex-wrap items-center gap-1.5 tabular-nums">
                                 {hasShimHighlight ? (
                                   <span className="inline-flex items-center rounded-md bg-status-l2-bg px-1.5 py-0.5 text-[11px] font-semibold text-status-l2-fg">
-                                    {`UHMW +${String(evaluation.recommendedShimMm)} mm/side`}
+                                    {`${copy.uhmwShortPrefix} +${String(evaluation.recommendedShimMm)} ${copy.perSideUnit}`}
                                   </span>
                                 ) : null}
                                 {hasDriftHighlight && evaluation.holeSpacingDriftMm !== null ? (
@@ -805,7 +837,7 @@ export function DiscoverPanel({
                                         : "bg-status-l2-bg text-status-l2-fg",
                                     )}
                                   >
-                                    {`Drift ${String(roundTo(evaluation.holeSpacingDriftMm, 2))} mm`}
+                                    {`${copy.driftShortLabel} ${String(roundTo(evaluation.holeSpacingDriftMm, 2))} mm`}
                                   </span>
                                 ) : null}
                               </div>
@@ -813,21 +845,19 @@ export function DiscoverPanel({
                           </div>
                         </div>
 
-                        {/* Concise 1-line explanation & adapter note */}
-                        <p className="line-clamp-2 text-xs leading-5 text-muted-foreground">
-                          {evaluation.details.explanation}
-                        </p>
-                        {evaluation.adapterNote !== null ? (
+                        {/* Concise localized explanation & adapter note */}
+                        <p className="line-clamp-2 text-xs leading-5 text-muted-foreground">{localized.explanation}</p>
+                        {localized.adapterNote !== null ? (
                           <div className="rounded-md border border-dashed border-status-l3-stroke/60 bg-status-l3-bg/60 px-2.5 py-1.5 text-xs text-status-l3-fg">
-                            {evaluation.adapterNote}
+                            {localized.adapterNote}
                           </div>
                         ) : null}
 
                         {/* Flat-foot gusset note */}
-                        {evaluation.gussetWarning !== undefined ? (
+                        {localized.gussetNote !== null ? (
                           <div className="flex items-start gap-1.5 rounded-md border border-status-l2-stroke/50 bg-status-l2-bg/50 px-2.5 py-1.5 text-xs text-status-l2-fg">
                             <InfoIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                            <span>{evaluation.gussetWarning.note}</span>
+                            <span>{localized.gussetNote}</span>
                           </div>
                         ) : null}
 

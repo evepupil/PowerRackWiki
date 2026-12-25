@@ -10,15 +10,15 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { useTranslator } from "@/lib/i18n-context";
 import {
   getShellCopy,
-  getTranslator,
   LOCALE_REGISTRY,
   LOCALES,
   stripLocalePrefix,
   switchLocalePath,
   type Locale,
-} from "@/lib/i18n";
+} from "@/lib/i18n-shared";
 import { useSitePreferences, type UnitSystem } from "@/lib/unit-context";
 
 import { BrandMark } from "./BrandMark";
@@ -104,8 +104,8 @@ const CONCISE_NAV_LABELS: Record<
   zh: {
     racks: "深蹲架",
     attachments: "配件",
-    compatibility: "兼容",
-    spaceSim: "空间2D",
+    compatibility: "配件兼容",
+    spaceSim: "空间模拟",
     compare: "对比",
     brands: "品牌",
     lightLabel: "浅色",
@@ -116,7 +116,7 @@ const CONCISE_NAV_LABELS: Record<
 export function TopNav({ locale }: TopNavProps) {
   const pathname = usePathname() ?? "/";
   const normalizedRoute = stripLocalePrefix(pathname);
-  const translator = getTranslator(locale);
+  const translator = useTranslator();
   const copy = getShellCopy(locale);
   const shortNav = CONCISE_NAV_LABELS[locale];
   const { unitSystem, setUnitSystem, resolvedTheme, toggleTheme } = useSitePreferences();

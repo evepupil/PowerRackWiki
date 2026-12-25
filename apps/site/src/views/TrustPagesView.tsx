@@ -66,12 +66,12 @@ const TRUST_CONTENT: Record<Locale, Record<TrustPageSlug, TrustPageDoc>> = {
       lead: "How PowerRackWiki funds ongoing specification verification while keeping engineering tools and compatibility verdicts independent.",
       sections: [
         {
-          heading: "FTC Compliance Statement",
-          body: "Some product links on individual rack pages, attachment pages, and comparison pages use affiliate tracking codes (including regional retailers in North America, Europe, the UK, and Japan). Clicking these links and making a purchase may earn PowerRackWiki a small referral commission at no additional cost to you.",
+          heading: "Amazon Associates & FTC Compliance Statement",
+          body: "As an Amazon Associate I earn from qualifying purchases. Some product links on individual rack pages, attachment pages, and comparison pages also use affiliate tracking codes for regional fitness retailers in North America, Europe, the UK, and Japan. Clicking these links and making a purchase may earn PowerRackWiki a small referral commission at no additional cost to you.",
         },
         {
           heading: "Link Rel Attributes & Non-Affiliate Brands",
-          body: 'Every outbound retail link includes rel="sponsored nofollow noopener". Brands without public affiliate programs (such as Eleiko and REP Fitness) retain direct official links alongside transparent same-spec alternatives so our catalog coverage stays unbiased.',
+          body: 'Commercial and affiliate retail links include rel="sponsored nofollow noopener". Brands without public affiliate programs (such as Eleiko and REP Fitness) retain direct official links using rel="noopener noreferrer" alongside transparent same-spec alternatives so our catalog coverage stays unbiased.',
         },
         {
           heading: "Clean Tool & Open Data Rule",
@@ -154,12 +154,12 @@ const TRUST_CONTENT: Record<Locale, Record<TrustPageSlug, TrustPageDoc>> = {
       lead: "So finanziert PowerRackWiki die laufende Datenprüfung, während alle technischen Bewertungen neutral bleiben.",
       sections: [
         {
-          heading: "Hinweis zu Händlerlinks",
-          body: "Einige Produkt- und Vergleichsseiten enthalten Partnerlinks zu Händlern in Nordamerika, Europa, UK und Japan. Bei einem Kauf über diese Links kann PowerRackWiki eine Provision erhalten – ohne Mehrkosten für dich.",
+          heading: "Amazon-Partnerprogramm & Hinweis zu Händlerlinks",
+          body: "Als Amazon-Partner verdiene ich an qualifizierten Verkäufen. Einige Produkt- und Vergleichsseiten enthalten außerdem Partnerlinks zu Fachhändlern in Nordamerika, Europa, UK und Japan. Bei einem Kauf über diese Links kann PowerRackWiki eine Provision erhalten – ohne Mehrkosten für dich.",
         },
         {
           heading: "Kennzeichnung & Marken ohne Partnerprogramm",
-          body: 'Alle ausgehenden Händlerlinks tragen rel="sponsored nofollow noopener". Marken ohne Partnerprogramm (wie Eleiko oder REP Fitness) behalten direkte Herstellerlinks.',
+          body: 'Kommerzielle Partnerlinks tragen rel="sponsored nofollow noopener". Marken ohne Partnerprogramm (wie Eleiko oder REP Fitness) behalten direkte Herstellerlinks mit rel="noopener noreferrer".',
         },
         {
           heading: "Saubere Werkzeug- und Datenseiten",
@@ -226,8 +226,8 @@ const TRUST_CONTENT: Record<Locale, Record<TrustPageSlug, TrustPageDoc>> = {
       lead: "Comment PowerRackWiki finance la maintenance des fiches tout en préservant l'indépendance des outils techniques.",
       sections: [
         {
-          heading: "Liens marchands",
-          body: "Certains liens sur les pages produits et comparatifs peuvent générer une commission d'affiliation sans surcoût pour vous. Tous portent l'attribut rel=\"sponsored nofollow noopener\".",
+          heading: "Programme Partenaires Amazon et liens marchands",
+          body: 'En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises. Certains liens sur les pages produits et comparatifs peuvent générer une commission d\'affiliation sans surcoût pour vous et portent l\'attribut rel="sponsored nofollow noopener", tandis que les liens directs des marques sans affiliation utilisent rel="noopener noreferrer".',
         },
         {
           heading: "Outils et données sans publicité",
@@ -290,8 +290,8 @@ const TRUST_CONTENT: Record<Locale, Record<TrustPageSlug, TrustPageDoc>> = {
       lead: "Cómo financiamos la verificación continua de especificaciones manteniendo herramientas neutrales.",
       sections: [
         {
-          heading: "Enlaces comerciales",
-          body: 'Algunos enlaces en páginas de producto y comparativas incluyen códigos de afiliado con rel="sponsored nofollow noopener" sin coste adicional para ti. Las herramientas y datos abiertos no incluyen enlaces de afiliados.',
+          heading: "Programa de Afiliados de Amazon y enlaces comerciales",
+          body: 'En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. Algunos enlaces en páginas de producto y comparativas incluyen códigos de afiliado con rel="sponsored nofollow noopener" sin coste adicional para ti, mientras que las marcas sin programa de afiliados enlazan directamente con rel="noopener noreferrer". Las herramientas y datos abiertos no incluyen enlaces de afiliados.',
         },
       ],
     },
@@ -346,8 +346,8 @@ const TRUST_CONTENT: Record<Locale, Record<TrustPageSlug, TrustPageDoc>> = {
       lead: "PowerRackWiki の運営方針および商業リンクの取り扱いについて明示します。",
       sections: [
         {
-          heading: "紹介リンクの取り扱い",
-          body: '製品詳細ページや比較ページの一部販売リンクにはアフィリエイト識別子が含まれる場合がありますが、購入者様の負担額が増えることはありません。すべての販売リンクに rel="sponsored nofollow noopener" を付与しています。',
+          heading: "Amazonアソシエイトおよび紹介リンクの取り扱い",
+          body: 'Amazonのアソシエイトとして、PowerRackWikiは適格販売により収入を得ています。製品詳細ページや比較ページの一部販売リンクにはアフィリエイト識別子が含まれる場合がありますが、購入者様の負担額が増えることはありません。商業リンクには rel="sponsored nofollow noopener" を、非アフィリエイトブランドの公式直リンクには rel="noopener noreferrer" を付与しています。',
         },
         {
           heading: "ツール・オープンデータの完全中立",
@@ -418,12 +418,12 @@ const TRUST_CONTENT: Record<Locale, Record<TrustPageSlug, TrustPageDoc>> = {
       lead: "说明 PowerRackWiki 如何维持数据维护与服务器成本，同时确保参数与兼容结论保持中立。",
       sections: [
         {
-          heading: "合规外链与佣金披露",
-          body: "在深蹲架单品页、配件页与对比页中的部分分区商城购买链接可能包含联盟追踪代码。通过这些链接购买可能会为本站带来少量推广佣金，但不会增加您的任何购买成本。",
+          heading: "亚马逊联盟必备声明与佣金披露",
+          body: "作为亚马逊联盟成员，本站通过符合条件的推广订单获得佣金收益（As an Amazon Associate I earn from qualifying purchases.）。在深蹲架单品页、配件页与对比页中的部分分区商城购买链接也可能包含联盟追踪代码，通过这些链接购买可能会为本站带来少量推广佣金，但不会增加您的任何购买成本。",
         },
         {
           heading: "无联盟品牌客观保留",
-          body: '所有外链均标注 rel="sponsored nofollow noopener"。对于暂未开放公开联盟渠道的品牌（如 Eleiko、REP Fitness），我们依然保留直达官网链接并在下方客观提供同规格现货参考。',
+          body: '商业/联盟推广外链均标注 rel="sponsored nofollow noopener"；对于暂未开放公开联盟渠道的品牌（如 Eleiko、REP Fitness），其直达官网链接标注为 rel="noopener noreferrer"，并在下方客观提供同规格现货参考。',
         },
         {
           heading: "工具页与开放数据页纯净承诺",

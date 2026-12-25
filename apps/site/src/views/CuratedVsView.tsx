@@ -8,9 +8,9 @@ import {
   getCatalogCopy,
   getCompatBadgeVariant,
   ProductTile,
-  RegionBuyCard,
   resolveProductImage,
 } from "@/components/catalog";
+import { RegionBuyCard } from "@/components/catalog/RegionBuyCard";
 import {
   Badge,
   Button,
@@ -37,7 +37,7 @@ import {
   getSeriesById,
   getVariantsByModel,
 } from "@/lib/data";
-import { formatMsrp, formatMsrpRange, formatToleranceDeltaMm } from "@/lib/format";
+import { extractMsrpRangeData, formatMsrp, formatMsrpRange, formatToleranceDeltaMm } from "@/lib/format";
 import { getTranslator } from "@/lib/i18n";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
@@ -210,6 +210,11 @@ export function CuratedVsView({ locale, entry }: CuratedVsViewProps) {
             productName={leftAtt.name}
             productUrl={leftAtt.product_url}
             priceLabel={formatMsrp(leftAtt.msrp_cents, leftAtt.currency, locale)}
+            priceRangeData={
+              leftAtt.msrp_cents !== null
+                ? { minCents: leftAtt.msrp_cents, maxCents: leftAtt.msrp_cents, currency: leftAtt.currency }
+                : null
+            }
             verifiedAt={leftAtt.last_verified_at}
             availableRegions={leftAtt.regions}
             compact
@@ -220,6 +225,11 @@ export function CuratedVsView({ locale, entry }: CuratedVsViewProps) {
             productName={rightAtt.name}
             productUrl={rightAtt.product_url}
             priceLabel={formatMsrp(rightAtt.msrp_cents, rightAtt.currency, locale)}
+            priceRangeData={
+              rightAtt.msrp_cents !== null
+                ? { minCents: rightAtt.msrp_cents, maxCents: rightAtt.msrp_cents, currency: rightAtt.currency }
+                : null
+            }
             verifiedAt={rightAtt.last_verified_at}
             availableRegions={rightAtt.regions}
             compact
@@ -472,6 +482,7 @@ export function CuratedVsView({ locale, entry }: CuratedVsViewProps) {
           productName={leftModel.name}
           productUrl={leftVariants[0]?.product_url ?? leftModel.source_url}
           priceLabel={formatMsrpRange(leftVariants, locale)}
+          priceRangeData={extractMsrpRangeData(leftVariants)}
           verifiedAt={leftModel.last_verified_at}
           availableRegions={leftBrand.regions}
         />
@@ -481,6 +492,7 @@ export function CuratedVsView({ locale, entry }: CuratedVsViewProps) {
           productName={rightModel.name}
           productUrl={rightVariants[0]?.product_url ?? rightModel.source_url}
           priceLabel={formatMsrpRange(rightVariants, locale)}
+          priceRangeData={extractMsrpRangeData(rightVariants)}
           verifiedAt={rightModel.last_verified_at}
           availableRegions={rightBrand.regions}
         />

@@ -1,10 +1,11 @@
-import { formatFeetInches, inchesToMm, roundTo, type Locale, type UnitSystem } from "@powerrack/catalog";
+import type { Locale, UnitSystem } from "@powerrack/catalog";
+import { formatFeetInches, inchesToMm, roundTo } from "@powerrack/catalog/units";
 import {
   elevationToSvgY,
   type ClearanceStatus,
   type SpaceBlueprintGeometry,
   type SpaceSimulationInput,
-} from "@powerrack/rack-core";
+} from "@powerrack/rack-core/space";
 
 export interface ExportBlueprintPngOptions {
   readonly geometry: SpaceBlueprintGeometry;

@@ -2,19 +2,15 @@
 
 import * as React from "react";
 import { AlertTriangleIcon, CheckCircle2Icon, WrenchIcon, XCircleIcon } from "lucide-react";
-import { inchesToMm, roundTo, type UnitSystem } from "@powerrack/catalog";
-import {
-  BARBELL_PRESETS,
-  PLATE_PRESETS,
-  type ClearanceStatus,
-  type SpaceEvaluationResult,
-  type SpaceSimulationInput,
-} from "@powerrack/rack-core";
+import type { UnitSystem } from "@powerrack/catalog";
+import { inchesToMm, roundTo } from "@powerrack/catalog/units";
+import type { ClearanceStatus, SpaceEvaluationResult, SpaceSimulationInput } from "@powerrack/rack-core/space";
 
 import { Badge } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
 
 import type { SpaceSimulatorCopy } from "./copy";
+import { buildSpaceQuickFixes, type SpaceQuickFixAction } from "./workbench-logic";
 
 export interface ClearanceScoreboardProps {
   readonly copy: SpaceSimulatorCopy;
@@ -24,19 +20,13 @@ export interface ClearanceScoreboardProps {
   readonly onApplyQuickFix: (patch: Partial<SpaceSimulationInput>) => void;
 }
 
-interface QuickFixAction {
-  readonly id: string;
-  readonly label: string;
-  readonly patch: Partial<SpaceSimulationInput>;
-}
-
 interface FixRowItem {
   readonly id: string;
   readonly status: ClearanceStatus;
   readonly title: string;
   readonly deltaText: string;
   readonly explanation: string;
-  readonly fixes: readonly QuickFixAction[];
+  readonly fixes: readonly SpaceQuickFixAction[];
 }
 
 function fmtSigned(inches: number, unitSystem: UnitSystem, forceSign = false): string {
@@ -113,89 +103,7 @@ export function ClearanceScoreboard({
   onApplyQuickFix,
 }: ClearanceScoreboardProps) {
   const { checks } = evaluation;
-
-  const plateFixes: QuickFixAction[] = [];
-  if (checks.plateLoading.status !== "safe") {
-    if (simulation.barbellLengthIn > BARBELL_PRESETS.short_olympic.lengthIn + 0.2) {
-      plateFixes.push({
-        id: "short-bar",
-        label: copy.quickFix.useShortBar,
-        patch: {
-          barbellLengthIn: BARBELL_PRESETS.short_olympic.lengthIn,
-          barbellInnerCollarIn: BARBELL_PRESETS.short_olympic.innerCollarSpacingIn,
-        },
-      });
-    }
-    if (Math.abs(simulation.rackOffsetXIn) > 0.5) {
-      plateFixes.push({
-        id: "center-rack",
-        label: copy.quickFix.centerRack,
-        patch: { rackOffsetXIn: 0 },
-      });
-    }
-  }
-
-  const rackHeightFixes: QuickFixAction[] = [];
-  let offered80Rack = false;
-  if (checks.rackHeight.status !== "safe") {
-    const targetHeight = evaluation.effectiveCeiling.inches >= 83 ? 80 : 72;
-    if (simulation.rackHeightIn > targetHeight) {
-      if (targetHeight === 80) {
-        offered80Rack = true;
-      }
-      rackHeightFixes.push({
-        id: "shorter-rack",
-        label: targetHeight === 80 ? copy.quickFix.switch80Rack : copy.quickFix.switch72Rack,
-        patch: { rackHeightIn: targetHeight },
-      });
-    }
-  }
-
-  const pullupFixes: QuickFixAction[] = [];
-  if (checks.pullupHeadroom.status !== "safe") {
-    if (simulation.pullupMount !== "inverted") {
-      pullupFixes.push({
-        id: "invert-pullup",
-        label: copy.quickFix.invertPullup,
-        patch: { pullupMount: "inverted" },
-      });
-    }
-    if (simulation.rackHeightIn > 80 && !offered80Rack) {
-      pullupFixes.push({
-        id: "switch-80-pu",
-        label: copy.quickFix.switch80Rack,
-        patch: { rackHeightIn: 80 },
-      });
-    }
-  }
-
-  const ohpFixes: QuickFixAction[] = [];
-  if (
-    checks.overheadPress.status === "danger" &&
-    simulation.plateDiameterIn > PLATE_PRESETS.bumper_25lb.diameterIn + 0.2
-  ) {
-    ohpFixes.push({
-      id: "use-25lb",
-      label: copy.quickFix.switch25lbPlates,
-      patch: { plateDiameterIn: PLATE_PRESETS.bumper_25lb.diameterIn },
-    });
-  }
-
-  const inclineFixes: QuickFixAction[] = [];
-  if (checks.inclineBench.hasShallowRackInterference) {
-    inclineFixes.push(
-      {
-        id: "bench-out",
-        label: copy.quickFix.moveBenchOut,
-        patch: { benchPosition: "out" },
-      },
-      {
-        id: "rack-30d",
-        label: copy.quickFix.use30Depth,
-        patch: { rackDepthIn: 30 },
-      },
-    );
-  }
+  const quickFixes = buildSpaceQuickFixes(simulation, evaluation, copy);
 
   const coreCards = [
     {
@@ -203,20 +111,20 @@ export function ClearanceScoreboard({
       shortTitle: copy.shortChecks.plate_loading,
       title: copy.checks.plate_loading,
       value: fmtSigned(checks.plateLoading.value.inches, unitSystem),
-      detail: `L ${fmtSigned(checks.plateLoading.leftClearance.inches, unitSystem)} / R ${fmtSigned(checks.plateLoading.rightClearance.inches, unitSystem)}`,
+      detail: `${copy.leftShortLabel} ${fmtSigned(checks.plateLoading.leftClearance.inches, unitSystem)} / ${copy.rightShortLabel} ${fmtSigned(checks.plateLoading.rightClearance.inches, unitSystem)}`,
       status: checks.plateLoading.status,
       recs: checks.plateLoading.recommendations,
-      fixes: plateFixes,
+      fixes: quickFixes.plateLoading,
     },
     {
       id: "sleeve_pinch" as const,
       shortTitle: copy.shortChecks.sleeve_pinch,
       title: copy.checks.sleeve_pinch,
       value: fmtSigned(checks.sleevePinch.value.inches, unitSystem),
-      detail: `${fmtSigned(checks.sleevePinch.perSideGap.inches, unitSystem)} / side`,
+      detail: `${fmtSigned(checks.sleevePinch.perSideGap.inches, unitSystem)} ${copy.perSideSuffix}`,
       status: checks.sleevePinch.status,
       recs: checks.sleevePinch.recommendations,
-      fixes: [] as QuickFixAction[],
+      fixes: [] as readonly SpaceQuickFixAction[],
     },
     {
       id: "rack_height" as const,
@@ -226,7 +134,7 @@ export function ClearanceScoreboard({
       detail: `${copy.effectiveCeilingLabel} ${fmtSigned(evaluation.effectiveCeiling.inches, unitSystem)}`,
       status: checks.rackHeight.status,
       recs: checks.rackHeight.recommendations,
-      fixes: rackHeightFixes,
+      fixes: quickFixes.rackHeight,
     },
     {
       id: "pullup_headroom" as const,
@@ -236,17 +144,27 @@ export function ClearanceScoreboard({
       detail: copy.pullupMounts[simulation.pullupMount],
       status: checks.pullupHeadroom.status,
       recs: checks.pullupHeadroom.recommendations,
-      fixes: pullupFixes,
+      fixes: quickFixes.pullupHeadroom,
     },
     {
       id: "overhead_press" as const,
       shortTitle: copy.shortChecks.overhead_press,
       title: copy.checks.overhead_press,
       value: fmtSigned(checks.overheadPress.value.inches, unitSystem, true),
-      detail: `Peak ${fmtSigned(checks.overheadPress.peakHeight.inches, unitSystem)}`,
+      detail: `${copy.peakPrefix} ${fmtSigned(checks.overheadPress.peakHeight.inches, unitSystem)}`,
       status: checks.overheadPress.status,
       recs: checks.overheadPress.recommendations,
-      fixes: ohpFixes,
+      fixes: quickFixes.overheadPress,
+    },
+    {
+      id: "room_depth" as const,
+      shortTitle: copy.shortChecks.room_depth,
+      title: copy.checks.room_depth,
+      value: fmtSigned(checks.roomDepth.value.inches, unitSystem, true),
+      detail: `${copy.occupiedDepthPrefix} ${fmtSigned(checks.roomDepth.totalOccupiedDepth.inches, unitSystem)}`,
+      status: checks.roomDepth.status,
+      recs: checks.roomDepth.recommendations,
+      fixes: quickFixes.roomDepth,
     },
   ];
 
@@ -273,7 +191,7 @@ export function ClearanceScoreboard({
       title: copy.checks.incline_bench,
       deltaText: copy.statusLabels[checks.inclineBench.status],
       explanation: copy.recommendations.move_incline_bench_outside_or_use_30in_rack,
-      fixes: inclineFixes,
+      fixes: quickFixes.inclineBench,
     });
   }
 
@@ -296,7 +214,7 @@ export function ClearanceScoreboard({
 
   return (
     <div className="flex flex-col gap-3.5">
-      {/* Compact single-row / wrapping 5-point traffic-light status pill strip */}
+      {/* Compact single-row / wrapping 6-point traffic-light status pill strip */}
       <div className="flex flex-wrap items-center gap-2" aria-label={copy.scoreboardHeading}>
         {coreCards.map((card) => (
           <div
@@ -316,7 +234,7 @@ export function ClearanceScoreboard({
         ))}
       </div>
 
-      {/* Room Fixes & Options horizontal rows list (GolfSimWiki benchmark) */}
+      {/* Room Fixes & Options horizontal rows list */}
       <div className="flex flex-col gap-2 border-t border-border pt-3.5">
         <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
           <WrenchIcon className="size-3.5" aria-hidden="true" />

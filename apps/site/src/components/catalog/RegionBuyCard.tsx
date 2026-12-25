@@ -1,16 +1,24 @@
 "use client";
 
-import { ExternalLinkIcon, ShieldCheckIcon } from "lucide-react";
+import { AlertTriangleIcon, ExternalLinkIcon, ShieldCheckIcon } from "lucide-react";
 import { useMemo } from "react";
-import { REGIONS, type Brand, type Locale, type Region } from "@powerrack/catalog";
-import { buildAffiliateLink, getRegionalRetailers } from "@powerrack/rack-core";
+import type { Brand, Locale, Region } from "@powerrack/catalog";
+import { REGIONS } from "@powerrack/catalog/locales";
+import { buildAffiliateLink, getRegionalRetailers, ORGANIC_LINK_REL } from "@powerrack/rack-core/affiliate";
 
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, SegmentedControl } from "@/components/ui";
-import { getRetailers } from "@/lib/data";
-import { getTranslator } from "@/lib/i18n";
+import { formatMsrp, formatRegionalPriceRange } from "@/lib/format";
+import { useTranslator } from "@/lib/i18n-context";
+import { getAllRetailers } from "@/lib/retailers-data";
 import { useSitePreferences } from "@/lib/unit-context";
 
 import { getCatalogCopy } from "./catalog-copy";
+
+export interface PriceRangeData {
+  readonly minCents: number;
+  readonly maxCents: number;
+  readonly currency: string;
+}
 
 export interface RegionBuyCardProps {
   readonly locale: Locale;
@@ -18,10 +26,63 @@ export interface RegionBuyCardProps {
   readonly productName: string;
   readonly productUrl: string;
   readonly priceLabel: string | null;
+  readonly priceRangeData?: PriceRangeData | null | undefined;
   readonly verifiedAt: string;
   readonly availableRegions?: readonly Region[] | undefined;
   readonly compact?: boolean | undefined;
 }
+
+interface RegionBuyUiCopy {
+  readonly shortCta: string;
+  readonly crossBorderTag: string;
+  readonly crossBorderNotice: (region: Region) => string;
+  readonly approxCurrencyNote: (fromCurrency: string) => string;
+}
+
+const REGION_BUY_UI: Record<Locale, RegionBuyUiCopy> = {
+  en: {
+    shortCta: "Check price",
+    crossBorderTag: "Import / duties",
+    crossBorderNotice: (r) =>
+      `Not stocked locally in ${r}. Ordering from the origin store may incur international freight & import duties — check regional alternatives below.`,
+    approxCurrencyNote: (c) => `Est. reference from ${c}`,
+  },
+  de: {
+    shortCta: "Preis prüfen",
+    crossBorderTag: "Import / Zoll",
+    crossBorderNotice: (r) =>
+      `Kein lokaler Direktvertrieb in ${r}. Bei Bestellung aus dem Ursprungsland können Zoll & Fracht anfallen — siehe lokale Alternativen unten.`,
+    approxCurrencyNote: (c) => `Richtwert umgerechnet aus ${c}`,
+  },
+  fr: {
+    shortCta: "Voir le prix",
+    crossBorderTag: "Import / douane",
+    crossBorderNotice: (r) =>
+      `Non distribué localement en ${r}. Commander à l'étranger peut entraîner frais de port et droits de douane — voir les alternatives locales ci-dessous.`,
+    approxCurrencyNote: (c) => `Estimation indicative depuis ${c}`,
+  },
+  es: {
+    shortCta: "Ver precio",
+    crossBorderTag: "Importación",
+    crossBorderNotice: (r) =>
+      `Sin distribución local directa en ${r}. Pedir desde origen puede implicar envío internacional y aranceles — consulta alternativas locales abajo.`,
+    approxCurrencyNote: (c) => `Referencia estimada desde ${c}`,
+  },
+  ja: {
+    shortCta: "価格を確認",
+    crossBorderTag: "海外発送・関税注意",
+    crossBorderNotice: (r) =>
+      `${r} での正規国内在庫は未確認です。海外直送時は国際送料・関税がかかる場合があります。下部の地域別代替モデルもご参照ください。`,
+    approxCurrencyNote: (c) => `${c} 基準の参考換算`,
+  },
+  zh: {
+    shortCta: "查价",
+    crossBorderTag: "跨境含税运风险",
+    crossBorderNotice: (r) =>
+      `该品牌在 ${r} 暂无本地直售渠道，从原产国直邮可能产生高额运费与关税，建议优先参考下方同规格本地平替。`,
+    approxCurrencyNote: (c) => `按 ${c} 折算参考价`,
+  },
+};
 
 export function RegionBuyCard({
   locale,
@@ -29,23 +90,28 @@ export function RegionBuyCard({
   productName,
   productUrl,
   priceLabel,
+  priceRangeData,
   verifiedAt,
   availableRegions,
   compact = false,
 }: RegionBuyCardProps) {
   const { region, setRegion } = useSitePreferences();
-  const translator = getTranslator(locale);
+  const translator = useTranslator();
   const copy = getCatalogCopy(locale);
+  const ui = REGION_BUY_UI[locale];
 
-  const allRetailers = getRetailers();
+  const allRetailers = getAllRetailers();
 
   const channels = useMemo(() => {
     const raw = getRegionalRetailers({
       region,
+      locale,
       retailers: allRetailers,
       brandSlug: brand.slug,
       productUrl,
       searchQuery: `${brand.name} ${productName}`,
+      ...(availableRegions !== undefined ? { availableRegions } : {}),
+      isCommercialAffiliate: brand.has_affiliate,
     });
 
     const seenUrls = new Set<string>();
@@ -56,7 +122,17 @@ export function RegionBuyCard({
       seenUrls.add(channel.link.url);
       return true;
     });
-  }, [allRetailers, brand.name, brand.slug, productName, productUrl, region]);
+  }, [
+    allRetailers,
+    availableRegions,
+    brand.has_affiliate,
+    brand.name,
+    brand.slug,
+    locale,
+    productName,
+    productUrl,
+    region,
+  ]);
 
   const directOfficialLink = useMemo(
     () =>
@@ -65,15 +141,34 @@ export function RegionBuyCard({
         region,
         retailers: allRetailers,
         brandSlug: brand.slug,
+        isCommercialAffiliate: brand.has_affiliate,
       }),
-    [allRetailers, brand.slug, productUrl, region],
+    [allRetailers, brand.has_affiliate, brand.slug, productUrl, region],
   );
+
+  const regionalPrice = useMemo(() => {
+    if (priceRangeData !== undefined && priceRangeData !== null) {
+      return formatRegionalPriceRange(
+        priceRangeData.minCents,
+        priceRangeData.maxCents,
+        priceRangeData.currency,
+        region,
+        locale,
+      );
+    }
+    return null;
+  }, [locale, priceRangeData, region]);
+
+  const displayedPrice = regionalPrice?.formatted ?? priceLabel ?? copy.variants.msrpNotListed;
+  const isCrossBorderRegion = availableRegions !== undefined && !availableRegions.includes(region);
 
   const primaryChannels = channels.slice(0, compact ? 2 : 3);
   const regionOptions: readonly { readonly value: Region; readonly label: string }[] = REGIONS.map((code) => ({
     value: code,
     label: code,
   }));
+
+  void formatMsrp;
 
   return (
     <Card
@@ -92,11 +187,14 @@ export function RegionBuyCard({
         </div>
 
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
-          <div>
+          <div className="min-w-0">
             <span className="text-xs text-muted-foreground">{copy.commerce.officialMsrp}</span>
-            <p className="text-xl leading-7 font-bold text-foreground tabular-nums">
-              {priceLabel ?? copy.variants.msrpNotListed}
-            </p>
+            <p className="text-xl leading-7 font-bold text-foreground tabular-nums">{displayedPrice}</p>
+            {regionalPrice?.isConverted === true ? (
+              <p className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">
+                {ui.approxCurrencyNote(regionalPrice.sourceCurrency)} ({regionalPrice.originalFormatted})
+              </p>
+            ) : null}
           </div>
           <span className="text-xs text-muted-foreground tabular-nums">
             {copy.commerce.verifiedDate}: {translator.formatDate(verifiedAt)}
@@ -105,14 +203,24 @@ export function RegionBuyCard({
       </CardHeader>
 
       <CardContent className="space-y-2.5 px-5 pt-3">
+        {isCrossBorderRegion ? (
+          <div
+            role="note"
+            className="flex items-start gap-2 rounded-xl border border-status-warn-stroke/60 bg-status-warn-bg/50 px-3 py-2 text-xs leading-4 text-status-warn-fg"
+          >
+            <AlertTriangleIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+            <span>{ui.crossBorderNotice(region)}</span>
+          </div>
+        ) : null}
+
         {!brand.has_affiliate ? (
           <>
             <p className="rounded-xl border border-border bg-secondary/45 px-3 py-2 text-xs leading-4 text-muted-foreground">
               {copy.commerce.noAffiliateNotice}
             </p>
-            <Button asChild variant="default" className="h-10 w-full justify-between rounded-xl">
-              <a href={directOfficialLink.originalUrl} target="_blank" rel={directOfficialLink.rel}>
-                <span className="truncate">{copy.commerce.visitOfficial}</span>
+            <Button asChild variant="default" className="h-10 w-full justify-between gap-2 rounded-xl">
+              <a href={directOfficialLink.originalUrl} target="_blank" rel={ORGANIC_LINK_REL}>
+                <span className="min-w-0 truncate">{copy.commerce.visitOfficial}</span>
                 <ExternalLinkIcon className="size-4 shrink-0" aria-hidden="true" />
               </a>
             </Button>
@@ -122,29 +230,35 @@ export function RegionBuyCard({
             <Button
               key={channel.retailer.id}
               asChild
-              variant={index === 0 ? "default" : "outline"}
-              className="h-10 w-full justify-between rounded-xl"
+              variant={index === 0 && !channel.isCrossBorder ? "default" : "outline"}
+              className="h-10 w-full justify-between gap-2 rounded-xl px-3.5"
             >
               <a href={channel.link.url} target="_blank" rel={channel.link.rel}>
-                <span className="truncate">
-                  {translator.t("commerce.checkLatestPrice")} · {channel.retailer.name}
+                <span className="min-w-0 truncate font-semibold">{channel.retailer.name}</span>
+                <span className="inline-flex shrink-0 items-center gap-1.5 text-xs opacity-85">
+                  <span>{channel.isCrossBorder ? ui.crossBorderTag : ui.shortCta}</span>
+                  <ExternalLinkIcon className="size-3.5 shrink-0" aria-hidden="true" />
                 </span>
-                <ExternalLinkIcon className="size-4 shrink-0" aria-hidden="true" />
               </a>
             </Button>
           ))
         ) : (
-          <Button asChild variant="default" className="h-10 w-full justify-between rounded-xl">
+          <Button
+            asChild
+            variant={isCrossBorderRegion ? "outline" : "default"}
+            className="h-10 w-full justify-between gap-2 rounded-xl px-3.5"
+          >
             <a href={directOfficialLink.url} target="_blank" rel={directOfficialLink.rel}>
-              <span className="truncate">
-                {translator.t("commerce.checkLatestPrice")} · {brand.name}
+              <span className="min-w-0 truncate font-semibold">{brand.name}</span>
+              <span className="inline-flex shrink-0 items-center gap-1.5 text-xs opacity-85">
+                <span>{isCrossBorderRegion ? ui.crossBorderTag : ui.shortCta}</span>
+                <ExternalLinkIcon className="size-3.5 shrink-0" aria-hidden="true" />
               </span>
-              <ExternalLinkIcon className="size-4 shrink-0" aria-hidden="true" />
             </a>
           </Button>
         )}
 
-        {availableRegions !== undefined && !availableRegions.includes(region) ? (
+        {isCrossBorderRegion && availableRegions !== undefined ? (
           <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px] text-muted-foreground">
             <span>{copy.spec.availableRegions}:</span>
             {availableRegions.map((reg) => (

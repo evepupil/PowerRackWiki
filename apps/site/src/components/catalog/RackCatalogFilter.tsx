@@ -50,9 +50,9 @@ import {
   Slider,
   cn,
 } from "@/components/ui";
-import { getAllBrands, getAllModels, getAllSeries, getAllVariants } from "@/lib/data";
+import { getAllBrands, getAllModels, getAllSeries, getAllVariants } from "@/lib/catalog-data";
 import { formatMsrpRange } from "@/lib/format";
-import { getTranslator } from "@/lib/i18n";
+import { useTranslator } from "@/lib/i18n-context";
 import { useUnits } from "@/lib/unit-context";
 
 import { classifyTubeEcosystem, getCatalogCopy, type TubeEcosystemBucket } from "./catalog-copy";
@@ -443,7 +443,7 @@ function MiniHistogram({
 
 export function RackCatalogFilter({ locale, initialBrandSlug }: RackCatalogFilterProps) {
   const units = useUnits();
-  const translator = getTranslator(locale);
+  const translator = useTranslator();
   const copy = getCatalogCopy(locale);
   const ui = FILTER_UI[locale];
 

@@ -3,19 +3,20 @@
 import * as React from "react";
 import Link from "next/link";
 import { AlertTriangleIcon, ArrowRightIcon, CheckCircle2Icon, WrenchIcon, XCircleIcon } from "lucide-react";
-import { formatFeetInches, inchesToMm, mmToInches, roundTo, type Locale } from "@powerrack/catalog";
+import type { Locale } from "@powerrack/catalog";
+import { formatFeetInches, inchesToMm, mmToInches, roundTo } from "@powerrack/catalog/units";
+import { discoverCompatibleAttachments, selectRepresentativeRackModel } from "@powerrack/rack-core/compatibility";
+import { encodeSpaceQuery } from "@powerrack/rack-core/share";
 import {
   buildSpaceBlueprintGeometry,
   createSpaceSimulationInput,
-  discoverCompatibleAttachments,
-  encodeSpaceQuery,
   evaluateSpaceClearances,
   ROOM_PRESET_IDS,
   ROOM_PRESETS,
   type ClearanceStatus,
   type RoomPresetId,
   type SpaceSimulationInput,
-} from "@powerrack/rack-core";
+} from "@powerrack/rack-core/space";
 
 import { GarageSideViewSvg, GarageTopViewSvg } from "@/components/blueprint";
 import { Button, Slider, cn } from "@/components/ui";
@@ -26,8 +27,8 @@ import {
   getModelsBySeries,
   getSeriesById,
   getVariantsByModel,
-} from "@/lib/data";
-import { buildLocalizedPath } from "@/lib/i18n";
+} from "@/lib/catalog-data";
+import { buildLocalizedPath } from "@/lib/i18n-shared";
 import { useUnits } from "@/lib/unit-context";
 
 export interface HomeQuickWorkbenchProps {
@@ -44,7 +45,7 @@ const UPRIGHT_PRESETS: readonly UprightQuickPreset[] = [
   { seriesId: "rogue-monster", label: "Rogue Monster", spec: '76.2mm · 1"' },
   { seriesId: "rep-pr-5000", label: "REP PR-5000", spec: '75mm · 1"' },
   { seriesId: "rogue-monster-lite", label: "Monster Lite", spec: '76.2mm · 5/8"' },
-  { seriesId: "titan-x-3", label: "Titan X-3", spec: '75mm · 5/8"' },
+  { seriesId: "titan-x-3", label: "Titan X-3", spec: '75mm · 11/16"' },
   { seriesId: "atx-800-series", label: "ATX 800", spec: "80mm · 21mm" },
 ];
 
@@ -56,6 +57,8 @@ interface WorkbenchCopy {
   readonly tileCeilingOhp: string;
   readonly tilePlateLoading: string;
   readonly tileAttachments: string;
+  readonly rackExceedsCeiling: string;
+  readonly rackTightCeiling: string;
   readonly ohpClear: string;
   readonly ohpTight: string;
   readonly ohpHit: string;
@@ -77,6 +80,8 @@ const WORKBENCH_COPY: Record<Locale, WorkbenchCopy> = {
     tileCeilingOhp: "Ceiling & OHP",
     tilePlateLoading: "Plate Loading",
     tileAttachments: "Compatible Attachments",
+    rackExceedsCeiling: "Rack Exceeds Ceiling",
+    rackTightCeiling: "Tight Rack Clearance",
     ohpClear: "OHP Clear",
     ohpTight: "OHP Tight",
     ohpHit: "OHP Collision",
@@ -96,6 +101,8 @@ const WORKBENCH_COPY: Record<Locale, WorkbenchCopy> = {
     tileCeilingOhp: "Decke & OHP",
     tilePlateLoading: "Scheiben-Abstand",
     tileAttachments: "Passendes Zubehör",
+    rackExceedsCeiling: "Rack zu hoch",
+    rackTightCeiling: "Decke knapp (Rack)",
     ohpClear: "OHP frei",
     ohpTight: "OHP knapp",
     ohpHit: "OHP-Kollision",
@@ -115,6 +122,8 @@ const WORKBENCH_COPY: Record<Locale, WorkbenchCopy> = {
     tileCeilingOhp: "Plafond & OHP",
     tilePlateLoading: "Chargement disques",
     tileAttachments: "Accessoires compatibles",
+    rackExceedsCeiling: "Rack trop haut",
+    rackTightCeiling: "Plafond juste (rack)",
     ohpClear: "OHP libre",
     ohpTight: "OHP juste",
     ohpHit: "Collision OHP",
@@ -134,6 +143,8 @@ const WORKBENCH_COPY: Record<Locale, WorkbenchCopy> = {
     tileCeilingOhp: "Techo y OHP",
     tilePlateLoading: "Carga de discos",
     tileAttachments: "Accesorios compatibles",
+    rackExceedsCeiling: "Rack supera el techo",
+    rackTightCeiling: "Techo justo (rack)",
     ohpClear: "OHP libre",
     ohpTight: "OHP justo",
     ohpHit: "Colisión OHP",
@@ -153,6 +164,8 @@ const WORKBENCH_COPY: Record<Locale, WorkbenchCopy> = {
     tileCeilingOhp: "天井高・OHP",
     tilePlateLoading: "プレート装填余白",
     tileAttachments: "適合アタッチメント",
+    rackExceedsCeiling: "ラック高が天井超過",
+    rackTightCeiling: "ラック上部余白少",
     ohpClear: "OHP クリア",
     ohpTight: "OHP 余裕少",
     ohpHit: "OHP 干渉",
@@ -172,6 +185,8 @@ const WORKBENCH_COPY: Record<Locale, WorkbenchCopy> = {
     tileCeilingOhp: "净高与 OHP",
     tilePlateLoading: "两侧装片净空",
     tileAttachments: "兼容配件数量",
+    rackExceedsCeiling: "架高超出层高",
+    rackTightCeiling: "架顶净空偏紧",
     ohpClear: "站姿推举无碍",
     ohpTight: "净高临界偏紧",
     ohpHit: "站姿推举撞顶",
@@ -264,20 +279,22 @@ export function HomeQuickWorkbench({ locale }: HomeQuickWorkbenchProps) {
 
   const handleSelectSeries = (seriesId: string) => {
     setSelectedSeriesId(seriesId);
+    const series = getSeriesById(seriesId);
     const models = getModelsBySeries(seriesId);
-    const flagship = models[0];
-    if (flagship !== undefined) {
-      const variants = getVariantsByModel(flagship.slug);
+    const representative = series !== undefined ? selectRepresentativeRackModel(series, models).model : models[0];
+    if (representative !== undefined) {
+      const variants = getVariantsByModel(representative.slug);
       const primary = variants[0];
+      const depthMm = primary?.footprint_depth_mm ?? primary?.depth_mm;
       setSimulation((prev) => ({
         ...prev,
-        ...(flagship.outside_width_mm !== null
-          ? { rackOuterWidthIn: roundTo(mmToInches(flagship.outside_width_mm, 2), 1) }
+        ...(representative.outside_width_mm !== null
+          ? { rackOuterWidthIn: roundTo(mmToInches(representative.outside_width_mm, 2), 1) }
           : {}),
         ...(primary !== undefined
           ? {
               rackHeightIn: roundTo(mmToInches(primary.height_mm, 2), 1),
-              rackDepthIn: roundTo(mmToInches(primary.depth_mm, 2), 1),
+              ...(depthMm !== undefined ? { rackDepthIn: roundTo(mmToInches(depthMm, 2), 1) } : {}),
             }
           : {}),
       }));
@@ -294,8 +311,10 @@ export function HomeQuickWorkbench({ locale }: HomeQuickWorkbenchProps) {
       return { compatible: 0, total: attachments.length, l1: 0, l2: 0 };
     }
     const overrides = getAllCompatibilityOverrides();
+    const rep = selectRepresentativeRackModel(series, getModelsBySeries(series.id));
     const res = discoverCompatibleAttachments({
       rackSeries: series,
+      ...(rep.model !== undefined ? { rackModel: rep.model } : {}),
       attachments,
       overrides,
     });
@@ -307,17 +326,36 @@ export function HomeQuickWorkbench({ locale }: HomeQuickWorkbenchProps) {
     };
   }, [selectedSeriesId]);
 
+  const rackHeightCheck = evaluation.checks.rackHeight;
+  const ohpCheck = evaluation.checks.overheadPress;
+  const rackExceedsCeiling = rackHeightCheck.status === "danger";
+  const ohpFails = ohpCheck.status === "danger";
+
   const ceilingStatus: ClearanceStatus =
-    evaluation.checks.rackHeight.status === "danger" || evaluation.checks.overheadPress.status === "danger"
+    rackExceedsCeiling || ohpFails
       ? "danger"
-      : evaluation.checks.rackHeight.status === "warn" || evaluation.checks.overheadPress.status === "warn"
+      : rackHeightCheck.status === "warn" || ohpCheck.status === "warn"
         ? "warn"
         : "safe";
 
   const plateStatus = evaluation.checks.plateLoading.status;
 
-  const ceilingHeadline =
-    ceilingStatus === "safe" ? copy.ohpClear : ceilingStatus === "warn" ? copy.ohpTight : copy.ohpHit;
+  // 拆分“架高超顶”与“站姿推举撞顶”两个独立状态，避免出现“OHP Collision (+2.4")”自相矛盾
+  const ceilingHeadline = rackExceedsCeiling
+    ? copy.rackExceedsCeiling
+    : ohpFails
+      ? copy.ohpHit
+      : rackHeightCheck.status === "warn" && ohpCheck.status === "safe"
+        ? copy.rackTightCeiling
+        : ohpCheck.status === "warn"
+          ? copy.ohpTight
+          : copy.ohpClear;
+
+  const ceilingMarginInches =
+    rackExceedsCeiling || (rackHeightCheck.status === "warn" && ohpCheck.status === "safe")
+      ? rackHeightCheck.value.inches
+      : ohpCheck.value.inches;
+
   const loadingHeadline =
     plateStatus === "safe" ? copy.loadingClear : plateStatus === "warn" ? copy.loadingTight : copy.loadingBlocked;
 
@@ -498,7 +536,7 @@ export function HomeQuickWorkbench({ locale }: HomeQuickWorkbenchProps) {
                 <span className="truncate">{copy.tileCeilingOhp}</span>
               </div>
               <div className="truncate text-sm font-semibold tabular-nums">
-                {`${ceilingHeadline} (${formatSignedMargin(evaluation.checks.overheadPress.value.inches, units.isMetric)})`}
+                {`${ceilingHeadline} (${formatSignedMargin(ceilingMarginInches, units.isMetric)})`}
               </div>
             </div>
 

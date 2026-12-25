@@ -45,6 +45,15 @@ export interface SiteContentBundle {
   readonly glossary: readonly GlossaryEntry[];
 }
 
+export interface LocalizedContentBundle {
+  readonly schema_version: 1;
+  readonly locale: Exclude<Locale, "en">;
+  readonly generated_at: string;
+  readonly guides: readonly GuideEntry[];
+  readonly glossary: readonly GlossaryEntry[];
+  readonly brand_summaries: Readonly<Record<string, string>>;
+}
+
 export interface ImageCoverageReport {
   readonly ok: boolean;
   readonly currentRacksTotal: number;
@@ -72,11 +81,13 @@ export interface ExportCatalogOptions {
   readonly imageMetaBySha256?: ReadonlyMap<string, ExportedProductImageMeta>;
   readonly brandMarksByBrand?: ReadonlyMap<string, BrandMarkPair>;
   readonly enforceImageCoverage?: boolean;
+  readonly affiliateEnv?: Readonly<Record<string, string | undefined>>;
 }
 
 export interface ExportCatalogResult {
   readonly bundle: CatalogCoreBundle;
   readonly siteContent: SiteContentBundle;
+  readonly localizedContent: Readonly<Partial<Record<Exclude<Locale, "en">, LocalizedContentBundle>>>;
   readonly i18nBundles: Readonly<Record<Locale, I18nBundle>>;
   readonly usedSeedFallback: boolean;
   readonly sourceLabel: string;
@@ -107,10 +118,132 @@ async function loadSeedSubmission(seedPath: string): Promise<{
   };
 }
 
+function applyAffiliateTagEnvOverrides(
+  retailers: readonly RetailerEntry[],
+  env: Readonly<Record<string, string | undefined>>,
+): RetailerEntry[] {
+  const jsonOverrides = new Map<string, string>();
+  const rawJson = env["POWERRACK_AFFILIATE_TAGS_JSON"]?.trim();
+  if (rawJson !== undefined && rawJson.length > 0) {
+    try {
+      const parsed = JSON.parse(rawJson) as unknown;
+      if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) {
+        for (const [id, tag] of Object.entries(parsed as Record<string, unknown>)) {
+          if (typeof tag === "string" && tag.trim().length > 0) {
+            jsonOverrides.set(id.trim(), tag.trim());
+          }
+        }
+      }
+    } catch {
+      // Malformed env JSON falls back gracefully to clean links
+    }
+  }
+
+  return retailers.map((retailer) => {
+    const envKey = `AFFILIATE_TAG_${retailer.id.toUpperCase().replace(/[^A-Z0-9]+/g, "_")}`;
+    const directEnvTag = env[envKey]?.trim();
+    const resolvedTag =
+      directEnvTag !== undefined && directEnvTag.length > 0
+        ? directEnvTag
+        : (jsonOverrides.get(retailer.id) ?? retailer.affiliate_tag);
+    if (resolvedTag === retailer.affiliate_tag) {
+      return retailer;
+    }
+    return {
+      ...retailer,
+      affiliate_tag: resolvedTag,
+    };
+  });
+}
+
+function parseLocalizedBrandSummaries(raw: unknown): Record<string, string> {
+  const summaries: Record<string, string> = {};
+  if (Array.isArray(raw)) {
+    for (const item of raw) {
+      if (typeof item === "object" && item !== null) {
+        const rec = item as Record<string, unknown>;
+        const slug = typeof rec["slug"] === "string" ? rec["slug"].trim() : "";
+        const summary = typeof rec["summary"] === "string" ? rec["summary"].trim() : "";
+        if (slug.length > 0 && summary.length > 0) {
+          summaries[slug] = summary;
+        }
+      }
+    }
+    return summaries;
+  }
+  if (typeof raw === "object" && raw !== null) {
+    for (const [slug, val] of Object.entries(raw as Record<string, unknown>)) {
+      if (typeof val === "string" && val.trim().length > 0) {
+        summaries[slug] = val.trim();
+      } else if (typeof val === "object" && val !== null) {
+        const nested = (val as Record<string, unknown>)["summary"];
+        if (typeof nested === "string" && nested.trim().length > 0) {
+          summaries[slug] = nested.trim();
+        }
+      }
+    }
+  }
+  return summaries;
+}
+
+/**
+ * 读取可选的 `content/locales/<locale>/{guides,glossary,brands}.json`（de/fr/es/ja/zh）。
+ * 若某语种文件存在则读取并校验，缺失条目或文件不存在时优雅回退至英文基线不崩。
+ */
+export async function loadLocalizedContentBundles(
+  contentDir: string,
+  baseSiteContent: SiteContentBundle,
+  generatedAt: string,
+): Promise<Record<Exclude<Locale, "en">, LocalizedContentBundle>> {
+  const nonEnLocales = LOCALES.filter((l): l is Exclude<Locale, "en"> => l !== "en");
+  const result = {} as Record<Exclude<Locale, "en">, LocalizedContentBundle>;
+
+  for (const locale of nonEnLocales) {
+    const localeDir = join(contentDir, "locales", locale);
+    const guidesPath = join(localeDir, "guides.json");
+    const glossaryPath = join(localeDir, "glossary.json");
+    const brandsPath = join(localeDir, "brands.json");
+
+    let guides: readonly GuideEntry[] = baseSiteContent.guides;
+    if (existsSync(guidesPath)) {
+      const parsedGuides = GuidesConfigSchema.parse(await readJsonFile(guidesPath));
+      const bySlug = new Map(parsedGuides.map((g) => [g.slug, g]));
+      guides = baseSiteContent.guides.map((baseGuide) => bySlug.get(baseGuide.slug) ?? baseGuide);
+    }
+
+    let glossary: readonly GlossaryEntry[] = baseSiteContent.glossary;
+    if (existsSync(glossaryPath)) {
+      const parsedGlossary = GlossaryConfigSchema.parse(await readJsonFile(glossaryPath));
+      const byTermId = new Map(parsedGlossary.map((g) => [g.term_id, g]));
+      glossary = baseSiteContent.glossary.map((baseTerm) => byTermId.get(baseTerm.term_id) ?? baseTerm);
+    }
+
+    let brandSummaries: Record<string, string> = {};
+    if (existsSync(brandsPath)) {
+      brandSummaries = parseLocalizedBrandSummaries(await readJsonFile(brandsPath));
+    }
+
+    result[locale] = {
+      schema_version: 1,
+      locale,
+      generated_at: generatedAt,
+      guides,
+      glossary,
+      brand_summaries: brandSummaries,
+    };
+  }
+
+  return result;
+}
+
 /**
  * 读取并校验 `content/{site,retailers,curated-vs,guides,glossary}.json`，汇总生成可供静态前端零 fs 导入的 `site-content.json`。
  */
-export async function loadAndValidateSiteContent(contentDir: string, generatedAt: string): Promise<SiteContentBundle> {
+export async function loadAndValidateSiteContent(
+  contentDir: string,
+  generatedAt: string,
+  affiliateEnv: Readonly<Record<string, string | undefined>> = process.env,
+): Promise<SiteContentBundle> {
   const [rawSite, rawRetailers, rawCuratedVs, rawGuides, rawGlossary] = await Promise.all([
     readJsonFile(join(contentDir, "site.json")),
     readJsonFile(join(contentDir, "retailers.json")),
@@ -119,11 +252,13 @@ export async function loadAndValidateSiteContent(contentDir: string, generatedAt
     readJsonFile(join(contentDir, "glossary.json")),
   ]);
 
+  const parsedRetailers = RetailersConfigSchema.parse(rawRetailers);
+
   return {
     schema_version: 1,
     generated_at: generatedAt,
     site: SiteConfigSchema.parse(rawSite),
-    retailers: RetailersConfigSchema.parse(rawRetailers),
+    retailers: applyAffiliateTagEnvOverrides(parsedRetailers, affiliateEnv),
     curated_vs: CuratedVsConfigSchema.parse(rawCuratedVs),
     guides: GuidesConfigSchema.parse(rawGuides),
     glossary: GlossaryConfigSchema.parse(rawGlossary),
@@ -431,9 +566,11 @@ export async function exportCatalogBundles(options: ExportCatalogOptions = {}): 
     : evaluateImageCoverageGate(bundle);
 
   const [siteContent, i18nBundles] = await Promise.all([
-    loadAndValidateSiteContent(contentDir, generatedAt),
+    loadAndValidateSiteContent(contentDir, generatedAt, options.affiliateEnv ?? process.env),
     loadAndValidateI18nBundles(join(contentDir, "i18n"), { strict: options.strictI18n ?? true }),
   ]);
+
+  const localizedContent = await loadLocalizedContentBundles(contentDir, siteContent, generatedAt);
 
   await mkdir(outDataDir, { recursive: true });
   const writtenFiles: string[] = [];
@@ -446,13 +583,18 @@ export async function exportCatalogBundles(options: ExportCatalogOptions = {}): 
 
   await writeJson("catalog-core.json", bundle);
   await writeJson("site-content.json", siteContent);
+  await writeJson("retailers.json", siteContent.retailers);
   for (const locale of LOCALES) {
     await writeJson(`i18n-${locale}.json`, i18nBundles[locale]);
+  }
+  for (const [locale, contentBundle] of Object.entries(localizedContent)) {
+    await writeJson(`content-${locale}.json`, contentBundle);
   }
 
   return {
     bundle,
     siteContent,
+    localizedContent,
     i18nBundles,
     usedSeedFallback,
     sourceLabel,

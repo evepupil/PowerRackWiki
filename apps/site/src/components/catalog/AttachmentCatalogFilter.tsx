@@ -46,8 +46,8 @@ import {
   Slider,
   cn,
 } from "@/components/ui";
-import { getAllAttachments, getAllBrands } from "@/lib/data";
-import { getTranslator } from "@/lib/i18n";
+import { getAllAttachments, getAllBrands } from "@/lib/catalog-data";
+import { useTranslator } from "@/lib/i18n-context";
 import { useUnits } from "@/lib/unit-context";
 
 import { classifyTubeEcosystem, getCatalogCopy, type TubeEcosystemBucket } from "./catalog-copy";
@@ -310,7 +310,7 @@ function parseEcoParam(raw: string | null): TubeEcosystemBucket | null {
 
 export function AttachmentCatalogFilter({ locale, initialBrandSlug }: AttachmentCatalogFilterProps) {
   const units = useUnits();
-  const translator = getTranslator(locale);
+  const translator = useTranslator();
   const copy = getCatalogCopy(locale);
   const ui = ATT_UI[locale];
 

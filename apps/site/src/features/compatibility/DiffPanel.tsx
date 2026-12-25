@@ -2,13 +2,16 @@
 
 import * as React from "react";
 import { ArrowLeftRightIcon, ShieldAlertIcon } from "lucide-react";
-import { inchesToMm, mmToInches, roundTo, type HoleFaces, type Locale, type RackSeries } from "@powerrack/catalog";
+import type { HoleFaces, Locale, RackSeries } from "@powerrack/catalog";
+import { inchesToMm, mmToInches, roundTo } from "@powerrack/catalog/units";
 import {
   compareRacks,
   createCustomRackTarget,
+  formatLocalizedCompatibilityCopy,
+  formatLocalizedHoleFaces,
   type RackComparisonTarget,
   type RackDiffResult,
-} from "@powerrack/rack-core";
+} from "@powerrack/rack-core/compatibility";
 
 import { TubeCrossSectionSvg } from "@/components/blueprint";
 import {
@@ -37,12 +40,18 @@ import {
   getAllSeries,
   getBrandBySlug,
   getModelsBySeries,
-} from "@/lib/data";
-import { getTranslator } from "@/lib/i18n";
+} from "@/lib/catalog-data";
+import { useTranslator } from "@/lib/i18n-context";
 import { useUnits } from "@/lib/unit-context";
 
 import type { CompatibilityCopy } from "./copy";
 import { renderLevelBadge } from "./DiscoverPanel";
+import {
+  formatProbeGuidanceLines,
+  formatSeriesDisplayLabel,
+  formatSeriesOptionLabel,
+  resolveDefaultSeriesModel,
+} from "./workbench-logic";
 
 export interface CustomSideSpec {
   readonly enabled: boolean;
@@ -142,7 +151,7 @@ export function DiffPanel({
   onDiffComputed,
 }: DiffPanelProps) {
   const units = useUnits();
-  const translator = getTranslator(locale);
+  const translator = useTranslator();
   const allSeries = getAllSeries();
   const allAttachments = getAllAttachments();
   const allOverrides = getAllCompatibilityOverrides();
@@ -150,12 +159,9 @@ export function DiffPanel({
   const leftTarget = React.useMemo<RackComparisonTarget>(() => {
     const brand = getBrandBySlug(leftSeries.brand_slug);
     const models = getModelsBySeries(leftSeries.id);
-    const defaultModel =
-      models.find((m) => !m.is_proprietary_frame && !m.has_bottom_gusset) ??
-      models.find((m) => !m.is_proprietary_frame) ??
-      models[0];
+    const defaultModel = resolveDefaultSeriesModel(leftSeries, models);
     return {
-      label: `${brand?.name ?? leftSeries.brand_slug} ${leftSeries.name}`,
+      label: formatSeriesDisplayLabel(brand?.name ?? leftSeries.brand_slug, leftSeries),
       series: leftSeries,
       ...(defaultModel !== undefined ? { model: defaultModel } : {}),
     };
@@ -164,7 +170,7 @@ export function DiffPanel({
   const rightTarget = React.useMemo<RackComparisonTarget>(() => {
     if (rightCustom.enabled) {
       return createCustomRackTarget({
-        label: `Custom (${String(roundTo(rightCustom.tubeFrontMm, 1))}×${String(roundTo(rightCustom.tubeSideMm, 1))}mm)`,
+        label: `${copy.customRackLabel} (${String(roundTo(rightCustom.tubeFrontMm, 1))}×${String(roundTo(rightCustom.tubeSideMm, 1))} mm)`,
         unitSystem: "metric",
         tubeFront: rightCustom.tubeFrontMm,
         tubeSide: rightCustom.tubeSideMm,
@@ -175,16 +181,13 @@ export function DiffPanel({
     }
     const brand = getBrandBySlug(rightSeries.brand_slug);
     const models = getModelsBySeries(rightSeries.id);
-    const defaultModel =
-      models.find((m) => !m.is_proprietary_frame && !m.has_bottom_gusset) ??
-      models.find((m) => !m.is_proprietary_frame) ??
-      models[0];
+    const defaultModel = resolveDefaultSeriesModel(rightSeries, models);
     return {
-      label: `${brand?.name ?? rightSeries.brand_slug} ${rightSeries.name}`,
+      label: formatSeriesDisplayLabel(brand?.name ?? rightSeries.brand_slug, rightSeries),
       series: rightSeries,
       ...(defaultModel !== undefined ? { model: defaultModel } : {}),
     };
-  }, [rightSeries, rightCustom]);
+  }, [rightSeries, rightCustom, copy.customRackLabel]);
 
   const diff = React.useMemo(
     () =>
@@ -225,7 +228,7 @@ export function DiffPanel({
       return "—";
     }
     if (field === "hole_faces") {
-      return `${String(value)}-sided`;
+      return formatLocalizedHoleFaces(value, locale);
     }
     if (field === "hole_diameter_mm") {
       return units.formatHole(value);
@@ -251,7 +254,7 @@ export function DiffPanel({
                     const b = getBrandBySlug(s.brand_slug);
                     return (
                       <SelectItem key={s.id} value={s.id}>
-                        {`${b?.name ?? s.brand_slug} ${s.name} (${String(roundTo(s.tube_front_mm, 1))}×${String(roundTo(s.tube_side_mm, 1))}mm · ${s.hole_diameter_nominal})`}
+                        {formatSeriesOptionLabel(b?.name ?? s.brand_slug, s, units.unitSystem, true)}
                       </SelectItem>
                     );
                   })}
@@ -373,8 +376,8 @@ export function DiffPanel({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="4">4-sided</SelectItem>
-                        <SelectItem value="2">2-sided</SelectItem>
+                        <SelectItem value="4">{formatLocalizedHoleFaces(4, locale)}</SelectItem>
+                        <SelectItem value="2">{formatLocalizedHoleFaces(2, locale)}</SelectItem>
                       </SelectContent>
                     </Select>
                   </label>
@@ -421,7 +424,34 @@ export function DiffPanel({
                 unitSystem={units.unitSystem}
                 locale={locale}
               />
-              <p className="text-xs leading-5 text-muted-foreground">{jCupProbe.leftOnRight.details.explanation}</p>
+              <p className="text-xs leading-5 text-muted-foreground">
+                {formatLocalizedCompatibilityCopy(jCupProbe.leftOnRight, locale, units.unitSystem).explanation}
+              </p>
+              {(() => {
+                const leftAdapter = formatLocalizedCompatibilityCopy(
+                  jCupProbe.leftOnRight,
+                  locale,
+                  units.unitSystem,
+                ).adapterNote;
+                const leftShim = jCupProbe.leftOnRight.recommendedShimMm;
+                if (leftAdapter === null && leftShim === null) {
+                  return null;
+                }
+                return (
+                  <div className="flex flex-col gap-1.5 text-xs">
+                    {leftShim !== null ? (
+                      <div className="rounded-md border border-dashed border-status-l2-stroke/70 bg-status-l2-bg/60 px-2.5 py-1.5 font-medium text-status-l2-fg tabular-nums">
+                        {`${copy.shimAdvicePrefix} ${String(leftShim)} ${copy.shimPerSideSuffix}`}
+                      </div>
+                    ) : null}
+                    {leftAdapter !== null ? (
+                      <div className="rounded-md border border-dashed border-status-l3-stroke/60 bg-status-l3-bg/60 px-2.5 py-1.5 text-status-l3-fg">
+                        {leftAdapter}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })()}
             </CardContent>
           </Card>
 
@@ -447,7 +477,34 @@ export function DiffPanel({
                 unitSystem={units.unitSystem}
                 locale={locale}
               />
-              <p className="text-xs leading-5 text-muted-foreground">{jCupProbe.rightOnLeft.details.explanation}</p>
+              <p className="text-xs leading-5 text-muted-foreground">
+                {formatLocalizedCompatibilityCopy(jCupProbe.rightOnLeft, locale, units.unitSystem).explanation}
+              </p>
+              {(() => {
+                const rightAdapter = formatLocalizedCompatibilityCopy(
+                  jCupProbe.rightOnLeft,
+                  locale,
+                  units.unitSystem,
+                ).adapterNote;
+                const rightShim = jCupProbe.rightOnLeft.recommendedShimMm;
+                if (rightAdapter === null && rightShim === null) {
+                  return null;
+                }
+                return (
+                  <div className="flex flex-col gap-1.5 text-xs">
+                    {rightShim !== null ? (
+                      <div className="rounded-md border border-dashed border-status-l2-stroke/70 bg-status-l2-bg/60 px-2.5 py-1.5 font-medium text-status-l2-fg tabular-nums">
+                        {`${copy.shimAdvicePrefix} ${String(rightShim)} ${copy.shimPerSideSuffix}`}
+                      </div>
+                    ) : null}
+                    {rightAdapter !== null ? (
+                      <div className="rounded-md border border-dashed border-status-l3-stroke/60 bg-status-l3-bg/60 px-2.5 py-1.5 text-status-l3-fg">
+                        {rightAdapter}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })()}
             </CardContent>
           </Card>
         </div>
@@ -483,37 +540,35 @@ export function DiffPanel({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {diff.syntheticProbes.map((probe) => (
-                  <TableRow key={probe.probeType}>
-                    <TableCell className="font-medium">{copy.probes[probe.probeType]}</TableCell>
-                    <TableCell>
-                      <div className="flex flex-col gap-1">
-                        {renderLevelBadge(probe.leftOnRight.level, copy.levels[probe.leftOnRight.level])}
-                        <span className="text-xs text-muted-foreground">
-                          {probe.leftOnRight.recommendedShimMm !== null
-                            ? `UHMW ${String(probe.leftOnRight.recommendedShimMm)} mm/side`
-                            : probe.leftOnRight.holeSpacingDriftMm !== null &&
-                                probe.leftOnRight.holeSpacingDriftMm > 1.5
-                              ? `Drift ${String(roundTo(probe.leftOnRight.holeSpacingDriftMm, 2))} mm`
-                              : probe.leftOnRight.details.explanation}
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex flex-col gap-1">
-                        {renderLevelBadge(probe.rightOnLeft.level, copy.levels[probe.rightOnLeft.level])}
-                        <span className="text-xs text-muted-foreground">
-                          {probe.rightOnLeft.recommendedShimMm !== null
-                            ? `UHMW ${String(probe.rightOnLeft.recommendedShimMm)} mm/side`
-                            : probe.rightOnLeft.holeSpacingDriftMm !== null &&
-                                probe.rightOnLeft.holeSpacingDriftMm > 1.5
-                              ? `Drift ${String(roundTo(probe.rightOnLeft.holeSpacingDriftMm, 2))} mm`
-                              : probe.rightOnLeft.details.explanation}
-                        </span>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {diff.syntheticProbes.map((probe) => {
+                  const leftLines = formatProbeGuidanceLines(probe.leftOnRight, locale, units.unitSystem, copy);
+                  const rightLines = formatProbeGuidanceLines(probe.rightOnLeft, locale, units.unitSystem, copy);
+                  return (
+                    <TableRow key={probe.probeType}>
+                      <TableCell className="font-medium">{copy.probes[probe.probeType]}</TableCell>
+                      <TableCell>
+                        <div className="flex flex-col gap-1">
+                          {renderLevelBadge(probe.leftOnRight.level, copy.levels[probe.leftOnRight.level])}
+                          {leftLines.map((line, index) => (
+                            <span key={index} className="text-xs text-muted-foreground">
+                              {line}
+                            </span>
+                          ))}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-col gap-1">
+                          {renderLevelBadge(probe.rightOnLeft.level, copy.levels[probe.rightOnLeft.level])}
+                          {rightLines.map((line, index) => (
+                            <span key={index} className="text-xs text-muted-foreground">
+                              {line}
+                            </span>
+                          ))}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </div>

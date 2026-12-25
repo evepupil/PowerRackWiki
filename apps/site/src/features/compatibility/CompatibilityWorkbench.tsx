@@ -3,31 +3,33 @@
 import * as React from "react";
 import { AlertTriangleIcon, CheckIcon, CopyIcon, FileCode2Icon, XIcon } from "lucide-react";
 import type { AttachmentCategory, Locale, MountType, Region } from "@powerrack/catalog";
+import type { RackDiffResult } from "@powerrack/rack-core/compatibility";
 import {
   decodeCompatibilityQuery,
   encodeCompatibilityQuery,
-  evaluateCompatibility,
-  formatCompatibilityMarkdown,
   type CompatibilityShareState,
   type CompatibilityToolMode,
-  type RackDiffResult,
-} from "@powerrack/rack-core";
+} from "@powerrack/rack-core/share";
 
 import { Button, SegmentedControl } from "@/components/ui";
 import {
+  getAllAttachments,
+  getAllBrands,
   getAllCompatibilityOverrides,
   getAllSeries,
   getAttachmentBySlug,
   getBrandBySlug,
   getModelBySlug,
+  getModelsBySeries,
   getSeriesById,
-} from "@/lib/data";
-import { getTranslator } from "@/lib/i18n";
+} from "@/lib/catalog-data";
+import { useTranslator } from "@/lib/i18n-context";
 import { useUnits } from "@/lib/unit-context";
 
 import { getCompatibilityCopy } from "./copy";
 import { DiffPanel, type CustomSideSpec } from "./DiffPanel";
 import { DiscoverPanel } from "./DiscoverPanel";
+import { buildDiffRedditMarkdown, buildDiscoverRedditMarkdown, resolveDefaultSeriesModel } from "./workbench-logic";
 
 export interface CompatibilityWorkbenchProps {
   readonly locale: Locale;
@@ -83,18 +85,29 @@ function normalizeFriendlyCompatibilityQuery(search: string): {
   return { params: out, extraWarnings };
 }
 
+function getRepresentativeSlugForSeries(seriesId: string): string | undefined {
+  const series = getSeriesById(seriesId);
+  if (series === undefined) {
+    return undefined;
+  }
+  return resolveDefaultSeriesModel(series, getModelsBySeries(series.id))?.slug;
+}
+
 export function CompatibilityWorkbench({ locale }: CompatibilityWorkbenchProps) {
-  const translator = getTranslator(locale);
+  const translator = useTranslator();
   const copy = getCompatibilityCopy(locale);
   const units = useUnits();
 
   const allSeries = getAllSeries();
   const fallbackPrimary = getSeriesById(DEFAULT_PRIMARY_SERIES_ID) ?? allSeries[0];
   const fallbackCompare = getSeriesById(DEFAULT_COMPARE_SERIES_ID) ?? allSeries[1] ?? allSeries[0];
+  const initialSeriesId = fallbackPrimary?.id ?? DEFAULT_PRIMARY_SERIES_ID;
 
   const [mode, setMode] = React.useState<CompatibilityToolMode>("discover");
-  const [rackSeriesId, setRackSeriesId] = React.useState<string>(fallbackPrimary?.id ?? DEFAULT_PRIMARY_SERIES_ID);
-  const [rackModelSlug, setRackModelSlug] = React.useState<string | undefined>(undefined);
+  const [rackSeriesId, setRackSeriesId] = React.useState<string>(initialSeriesId);
+  const [rackModelSlug, setRackModelSlug] = React.useState<string | undefined>(() =>
+    getRepresentativeSlugForSeries(initialSeriesId),
+  );
   const [compareSeriesId, setCompareSeriesId] = React.useState<string>(
     fallbackCompare?.id ?? DEFAULT_COMPARE_SERIES_ID,
   );
@@ -105,6 +118,7 @@ export function CompatibilityWorkbench({ locale }: CompatibilityWorkbenchProps) 
   const [acceptShim, setAcceptShim] = React.useState<boolean>(true);
   const [acceptAdapter, setAcceptAdapter] = React.useState<boolean>(true);
   const [compatibleOnly, setCompatibleOnly] = React.useState<boolean>(false);
+  const [searchQuery, setSearchQuery] = React.useState<string>("");
   const [rightCustom, setRightCustom] = React.useState<CustomSideSpec>({
     enabled: false,
     tubeFrontMm: 75,
@@ -131,13 +145,15 @@ export function CompatibilityWorkbench({ locale }: CompatibilityWorkbenchProps) 
 
       setMode(decoded.state.mode);
 
+      let nextSeriesId = initialSeriesId;
       if (decoded.state.rackSeriesId !== undefined) {
         if (getSeriesById(decoded.state.rackSeriesId) !== undefined) {
-          setRackSeriesId(decoded.state.rackSeriesId);
+          nextSeriesId = decoded.state.rackSeriesId;
         } else {
           hadInvalid = true;
         }
       }
+
       if (decoded.state.rackModelSlug !== undefined) {
         const foundModel = getModelBySlug(decoded.state.rackModelSlug);
         if (foundModel !== undefined) {
@@ -145,9 +161,12 @@ export function CompatibilityWorkbench({ locale }: CompatibilityWorkbenchProps) 
           setRackModelSlug(foundModel.slug);
         } else {
           hadInvalid = true;
+          setRackSeriesId(nextSeriesId);
+          setRackModelSlug(getRepresentativeSlugForSeries(nextSeriesId));
         }
       } else {
-        setRackModelSlug(undefined);
+        setRackSeriesId(nextSeriesId);
+        setRackModelSlug(getRepresentativeSlugForSeries(nextSeriesId));
       }
 
       if (decoded.state.compareSeriesId !== undefined) {
@@ -191,8 +210,8 @@ export function CompatibilityWorkbench({ locale }: CompatibilityWorkbenchProps) 
       setUrlWarningOpen(hadInvalid);
       setHydratedFromUrl(true);
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- URL hydration runs once on mount and popstate; units.setUnitSystem is stable
+    [initialSeriesId],
   );
 
   React.useEffect(() => {
@@ -265,7 +284,18 @@ export function CompatibilityWorkbench({ locale }: CompatibilityWorkbenchProps) 
 
   const selectedSeries = getSeriesById(rackSeriesId) ?? fallbackPrimary;
   const compareSeries = getSeriesById(compareSeriesId) ?? fallbackCompare;
-  const selectedModel = rackModelSlug !== undefined ? getModelBySlug(rackModelSlug) : undefined;
+  const selectedModel = React.useMemo(() => {
+    if (selectedSeries === undefined) {
+      return undefined;
+    }
+    if (rackModelSlug !== undefined) {
+      const explicit = getModelBySlug(rackModelSlug);
+      if (explicit !== undefined && explicit.series_id === selectedSeries.id) {
+        return explicit;
+      }
+    }
+    return resolveDefaultSeriesModel(selectedSeries, getModelsBySeries(selectedSeries.id));
+  }, [selectedSeries, rackModelSlug]);
 
   if (selectedSeries === undefined || compareSeries === undefined) {
     return null;
@@ -301,37 +331,38 @@ export function CompatibilityWorkbench({ locale }: CompatibilityWorkbenchProps) 
   const handleCopyMarkdown = () => {
     const shareUrl = getCurrentShareUrl();
     if (mode === "diff" && latestDiffRef.current !== null) {
-      const md = formatCompatibilityMarkdown({
-        kind: "diff",
-        diff: latestDiffRef.current,
-        unitSystem: units.unitSystem,
-        shareUrl,
-      });
+      const md = buildDiffRedditMarkdown(latestDiffRef.current, units.unitSystem, shareUrl);
       void copyText(md, "markdown");
       return;
     }
 
-    const attachment =
-      (inspectedAttachmentSlug !== undefined ? getAttachmentBySlug(inspectedAttachmentSlug) : undefined) ?? undefined;
-    if (attachment !== undefined) {
-      const result = evaluateCompatibility(selectedSeries, attachment, {
-        ...(selectedModel !== undefined ? { rackModel: selectedModel } : {}),
-        overrides: getAllCompatibilityOverrides(),
-      });
-      const brand = getBrandBySlug(selectedSeries.brand_slug);
-      const attBrand = getBrandBySlug(attachment.brand_slug);
-      const md = formatCompatibilityMarkdown({
-        kind: "pair",
-        rackName: `${brand?.name ?? selectedSeries.brand_slug} ${selectedModel?.name ?? selectedSeries.name}`,
-        attachmentName: `${attBrand?.name ?? attachment.brand_slug} ${attachment.name}`,
-        result,
-        unitSystem: units.unitSystem,
-        shareUrl,
-      });
-      void copyText(md, "markdown");
-    } else {
-      void copyText(shareUrl, "markdown");
-    }
+    const brandsBySlug = new Map(getAllBrands().map((brand) => [brand.slug, brand]));
+    const md = buildDiscoverRedditMarkdown({
+      rackSeries: selectedSeries,
+      rackModel: selectedModel,
+      rackBrand: getBrandBySlug(selectedSeries.brand_slug),
+      attachments: getAllAttachments(),
+      brandsBySlug,
+      overrides: getAllCompatibilityOverrides(),
+      filter: {
+        ...(categories.length > 0 ? { categories } : {}),
+        ...(mountTypes.length > 0 ? { mountTypes } : {}),
+        ...(region !== undefined ? { region } : {}),
+        acceptShim,
+        acceptAdapter,
+        compatibleOnly,
+        ...(searchQuery.trim().length > 0 ? { searchQuery: searchQuery.trim() } : {}),
+      },
+      inspectedAttachmentSlug,
+      unitSystem: units.unitSystem,
+      shareUrl,
+    });
+    void copyText(md, "markdown");
+  };
+
+  const handleSelectSeries = (nextSeriesId: string) => {
+    setRackSeriesId(nextSeriesId);
+    setRackModelSlug(getRepresentativeSlugForSeries(nextSeriesId));
   };
 
   return (
@@ -360,12 +391,11 @@ export function CompatibilityWorkbench({ locale }: CompatibilityWorkbenchProps) 
 
       {/* Clean airy header + Centered Mode Switch + Share Controls (Zero Ads / Zero Affiliate Links) */}
       <div className="flex flex-col gap-3.5">
-        <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0">
             <h1 className="font-heading text-2xl leading-8 font-bold tracking-tight text-foreground sm:text-[28px] sm:leading-[34px]">
               {translator.t("compat.title")}
             </h1>
-            <p className="mt-1 text-sm leading-5 text-muted-foreground">{copy.subtitle}</p>
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -415,18 +445,17 @@ export function CompatibilityWorkbench({ locale }: CompatibilityWorkbenchProps) 
           selectedSeries={selectedSeries}
           selectedModel={selectedModel}
           inspectedAttachmentSlug={inspectedAttachmentSlug}
+          searchQuery={searchQuery}
           selectedCategories={categories}
           selectedMountTypes={mountTypes}
           selectedRegion={region}
           acceptShim={acceptShim}
           acceptAdapter={acceptAdapter}
           compatibleOnly={compatibleOnly}
-          onSelectSeries={(nextSeriesId) => {
-            setRackSeriesId(nextSeriesId);
-            setRackModelSlug(undefined);
-          }}
+          onSelectSeries={handleSelectSeries}
           onSelectModel={setRackModelSlug}
           onSelectInspectAttachment={setInspectedAttachmentSlug}
+          onSearchQueryChange={setSearchQuery}
           onToggleCategory={(category) =>
             setCategories((prev) =>
               prev.includes(category) ? prev.filter((item) => item !== category) : [...prev, category],
@@ -441,6 +470,7 @@ export function CompatibilityWorkbench({ locale }: CompatibilityWorkbenchProps) 
           onToggleAcceptAdapter={() => setAcceptAdapter((prev) => !prev)}
           onToggleCompatibleOnly={() => setCompatibleOnly((prev) => !prev)}
           onResetFilters={() => {
+            setSearchQuery("");
             setCategories([]);
             setMountTypes([]);
             setRegion(undefined);
@@ -456,15 +486,12 @@ export function CompatibilityWorkbench({ locale }: CompatibilityWorkbenchProps) 
           leftSeries={selectedSeries}
           rightSeries={compareSeries}
           rightCustom={rightCustom}
-          onSelectLeftSeries={(id) => {
-            setRackSeriesId(id);
-            setRackModelSlug(undefined);
-          }}
+          onSelectLeftSeries={handleSelectSeries}
           onSelectRightSeries={setCompareSeriesId}
           onSwapSides={() => {
             setRackSeriesId(compareSeries.id);
             setCompareSeriesId(selectedSeries.id);
-            setRackModelSlug(undefined);
+            setRackModelSlug(getRepresentativeSlugForSeries(compareSeries.id));
           }}
           onUpdateRightCustom={setRightCustom}
           onDiffComputed={(nextDiff) => {

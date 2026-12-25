@@ -301,7 +301,9 @@ export function RackSpecTable({ locale, model, series, sources }: RackSpecTableP
           label: copy.spec.holeDiameter,
           value: (
             <span className="font-mono text-[13px]">
-              {units.formatHole(series.hole_diameter_mm)} ({series.hole_diameter_mm} mm)
+              {units.isMetric
+                ? units.formatHole(series.hole_diameter_mm)
+                : `${units.formatHole(series.hole_diameter_mm)} (${String(series.hole_diameter_mm)} mm)`}
             </span>
           ),
           ...resolveSrc(["hole_diameter_mm"], seriesFallback),
@@ -317,7 +319,9 @@ export function RackSpecTable({ locale, model, series, sources }: RackSpecTableP
           label: copy.spec.holeSpacingMain,
           value: (
             <span className="font-mono text-[13px]">
-              {units.formatHoleSpacing(series.hole_spacing_main_mm, null)} ({series.hole_spacing_main_mm} mm)
+              {units.isMetric
+                ? units.formatHoleSpacing(series.hole_spacing_main_mm, null)
+                : `${units.formatHoleSpacing(series.hole_spacing_main_mm, null)} (${String(series.hole_spacing_main_mm)} mm)`}
             </span>
           ),
           ...resolveSrc(["hole_spacing_main_mm"], seriesFallback),
@@ -328,7 +332,9 @@ export function RackSpecTable({ locale, model, series, sources }: RackSpecTableP
           value:
             series.hole_spacing_bench_mm !== null ? (
               <span className="font-mono text-[13px]">
-                {units.formatLength(series.hole_spacing_bench_mm)} ({series.hole_spacing_bench_mm} mm)
+                {units.isMetric
+                  ? units.formatLength(series.hole_spacing_bench_mm)
+                  : `${units.formatLength(series.hole_spacing_bench_mm)} (${String(series.hole_spacing_bench_mm)} mm)`}
               </span>
             ) : (
               <span className="text-muted-foreground">{copy.spec.uniformSpacing}</span>
@@ -540,7 +546,9 @@ export function AttachmentSpecTable({ locale, attachment, sources }: AttachmentS
             locale,
             attachment.pin_diameter_mm !== null ? (
               <span className="font-mono text-[13px]">
-                {units.formatHole(attachment.pin_diameter_mm)} ({attachment.pin_diameter_mm} mm)
+                {units.isMetric
+                  ? units.formatHole(attachment.pin_diameter_mm)
+                  : `${units.formatHole(attachment.pin_diameter_mm)} (${String(attachment.pin_diameter_mm)} mm)`}
               </span>
             ) : null,
             missing["pin_diameter_mm"],
@@ -561,7 +569,9 @@ export function AttachmentSpecTable({ locale, attachment, sources }: AttachmentS
             locale,
             attachment.pin_center_span_mm !== null ? (
               <span className="font-mono text-[13px]">
-                {units.formatLength(attachment.pin_center_span_mm)} ({attachment.pin_center_span_mm} mm)
+                {units.isMetric
+                  ? units.formatLength(attachment.pin_center_span_mm)
+                  : `${units.formatLength(attachment.pin_center_span_mm)} (${String(attachment.pin_center_span_mm)} mm)`}
               </span>
             ) : null,
             missing["pin_center_span_mm"],

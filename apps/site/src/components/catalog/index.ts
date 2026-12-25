@@ -17,12 +17,7 @@ export {
   type RackSpecTableProps,
 } from "./SpecTable";
 export { VariantMatrix, type VariantMatrixProps } from "./VariantMatrix";
-export { RegionBuyCard, type RegionBuyCardProps } from "./RegionBuyCard";
-export { AlternativesCard, type AlternativesCardProps } from "./AlternativesCard";
-export { RackCatalogFilter, type RackCatalogFilterProps } from "./RackCatalogFilter";
-export { AttachmentCatalogFilter, type AttachmentCatalogFilterProps } from "./AttachmentCatalogFilter";
 export { CompareTable, type ComparableRackColumn, type CompareTableProps } from "./CompareTable";
-export { DynamicCompareClient, type DynamicCompareClientProps } from "./DynamicCompareClient";
 export {
   brandInitials,
   hasRealProductImage,

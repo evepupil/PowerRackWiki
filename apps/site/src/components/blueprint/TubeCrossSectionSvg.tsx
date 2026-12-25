@@ -1,14 +1,8 @@
 "use client";
 
 import * as React from "react";
-import {
-  inchesToMm,
-  mmToInches,
-  roundTo,
-  type CompatibilityLevel,
-  type Locale,
-  type UnitSystem,
-} from "@powerrack/catalog";
+import type { CompatibilityLevel, Locale, UnitSystem } from "@powerrack/catalog";
+import { inchesToMm, mmToInches, roundTo } from "@powerrack/catalog/units";
 
 import { cn } from "@/components/ui/cn";
 
@@ -38,6 +32,7 @@ interface SvgCopy {
   readonly pinLabel: string;
   readonly sleeveLabel: string;
   readonly bindLabel: string;
+  readonly tooLooseLabel: string;
   readonly naPin: string;
 }
 
@@ -52,6 +47,7 @@ const SVG_COPY: Record<Locale, SvgCopy> = {
     pinLabel: "Pin",
     sleeveLabel: "Sleeve",
     bindLabel: "BIND",
+    tooLooseLabel: "TOO LOOSE",
     naPin: "No pin",
   },
   de: {
@@ -64,6 +60,7 @@ const SVG_COPY: Record<Locale, SvgCopy> = {
     pinLabel: "Bolzen",
     sleeveLabel: "Hülse",
     bindLabel: "KLEMMT",
+    tooLooseLabel: "ZU WEIT",
     naPin: "Ohne Bolzen",
   },
   fr: {
@@ -76,6 +73,7 @@ const SVG_COPY: Record<Locale, SvgCopy> = {
     pinLabel: "Axe",
     sleeveLabel: "Bague",
     bindLabel: "BLOQUÉ",
+    tooLooseLabel: "TROP LARGE",
     naPin: "Sans axe",
   },
   es: {
@@ -88,6 +86,7 @@ const SVG_COPY: Record<Locale, SvgCopy> = {
     pinLabel: "Pasador",
     sleeveLabel: "Casquillo",
     bindLabel: "BLOQUEO",
+    tooLooseLabel: "HOLGURA EXCESIVA",
     naPin: "Sin pasador",
   },
   ja: {
@@ -100,6 +99,7 @@ const SVG_COPY: Record<Locale, SvgCopy> = {
     pinLabel: "ピン",
     sleeveLabel: "ブッシュ",
     bindLabel: "干渉",
+    tooLooseLabel: "過大隙間",
     naPin: "ピンなし",
   },
   zh: {
@@ -112,6 +112,7 @@ const SVG_COPY: Record<Locale, SvgCopy> = {
     pinLabel: "插销",
     sleeveLabel: "变径衬套",
     bindLabel: "卡死",
+    tooLooseLabel: "间隙过大",
     naPin: "无插销",
   },
 };
@@ -231,7 +232,9 @@ export function TubeCrossSectionSvg({
   const bracketThick = 7;
 
   const isBind = hasWrapComparison && (deltaFrontMm < -0.5 || deltaSideMm < -0.5);
-  const showShim = hasWrapComparison && recommendedShimMm !== null && recommendedShimMm > 0 && !isBind;
+  const isExcessiveGap = hasWrapComparison && (deltaFrontMm > 1.8 || deltaSideMm > 1.8);
+  const isTubeIncompatible = isBind || isExcessiveGap;
+  const showShim = hasWrapComparison && recommendedShimMm !== null && recommendedShimMm > 0 && !isTubeIncompatible;
 
   // Right panel: concentric hole & pin (center at x=336, y=116)
   const pinCx = 336;
@@ -311,10 +314,10 @@ export function TubeCrossSectionSvg({
                 `L ${String(bracketInnerX)} ${String(bracketInnerY + bracketInnerH)}`,
                 "Z",
               ].join(" ")}
-              fill={isBind || vis.hatched ? `url(#hatch-${uid})` : vis.bg}
-              stroke={isBind ? "var(--status-l4-stroke)" : vis.stroke}
+              fill={isTubeIncompatible || vis.hatched ? `url(#hatch-${uid})` : vis.bg}
+              stroke={isTubeIncompatible ? "var(--status-l4-stroke)" : vis.stroke}
               strokeWidth="1.75"
-              strokeDasharray={isBind ? undefined : vis.dashArray}
+              strokeDasharray={isTubeIncompatible ? undefined : vis.dashArray}
             />
 
             {/* Optional UHMW shim strips inside left & right gaps */}
@@ -468,9 +471,15 @@ export function TubeCrossSectionSvg({
               width="218"
               height="20"
               rx="4"
-              fill={isBind ? "var(--status-l4-bg)" : showShim ? "var(--status-l2-bg)" : "var(--status-l1-bg)"}
+              fill={
+                isTubeIncompatible ? "var(--status-l4-bg)" : showShim ? "var(--status-l2-bg)" : "var(--status-l1-bg)"
+              }
               stroke={
-                isBind ? "var(--status-l4-stroke)" : showShim ? "var(--status-l2-stroke)" : "var(--status-l1-stroke)"
+                isTubeIncompatible
+                  ? "var(--status-l4-stroke)"
+                  : showShim
+                    ? "var(--status-l2-stroke)"
+                    : "var(--status-l1-stroke)"
               }
               strokeWidth="1"
               strokeDasharray={showShim ? "4 3" : undefined}
@@ -479,16 +488,20 @@ export function TubeCrossSectionSvg({
               x="125"
               y="205.5"
               textAnchor="middle"
-              fill={isBind ? "var(--status-l4-fg)" : showShim ? "var(--status-l2-fg)" : "var(--status-l1-fg)"}
+              fill={
+                isTubeIncompatible ? "var(--status-l4-fg)" : showShim ? "var(--status-l2-fg)" : "var(--status-l1-fg)"
+              }
               fontSize="10.5"
               fontWeight="600"
               style={{ fontVariantNumeric: "tabular-nums" }}
             >
               {isBind
                 ? `Δ ${fmtSignedDelta(deltaFrontMm)} · ${copy.bindLabel}`
-                : showShim && recommendedShimMm !== null
-                  ? `Δ ${fmtSignedDelta(deltaFrontMm)} · ${copy.shimCallout} ${String(recommendedShimMm)}mm${unitSystem === "imperial" && shimInInches !== null ? ` (${String(shimInInches)}")` : ""}`
-                  : `Δ ${fmtSignedDelta(deltaFrontMm)}`}
+                : isExcessiveGap
+                  ? `Δ ${fmtSignedDelta(deltaFrontMm)} · ${copy.tooLooseLabel}`
+                  : showShim && recommendedShimMm !== null
+                    ? `Δ ${fmtSignedDelta(deltaFrontMm)} · ${copy.shimCallout} ${String(recommendedShimMm)}mm${unitSystem === "imperial" && shimInInches !== null ? ` (${String(shimInInches)}")` : ""}`
+                    : `Δ ${fmtSignedDelta(deltaFrontMm)}`}
             </text>
           </g>
         ) : null}

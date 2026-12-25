@@ -40,7 +40,7 @@ const IMPERIAL_LABEL: Record<Locale, string> = {
 
 export function GlossaryView({ locale }: GlossaryViewProps) {
   const copy = getCatalogCopy(locale);
-  const entries = getGlossaryEntries();
+  const entries = getGlossaryEntries(locale);
 
   const breadcrumbs = [
     { name: copy.common.home, routePath: "/" },

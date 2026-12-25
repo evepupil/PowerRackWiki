@@ -35,7 +35,7 @@ const READ_LABEL: Record<Locale, string> = {
 export function GuidesIndexView({ locale }: GuidesIndexViewProps) {
   const translator = getTranslator(locale);
   const copy = getCatalogCopy(locale);
-  const guides = getGuides();
+  const guides = getGuides(locale);
 
   const breadcrumbs = [
     { name: copy.common.home, routePath: "/" },

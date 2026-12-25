@@ -7,7 +7,8 @@ import { CheckIcon, GlobeIcon } from "lucide-react";
 
 import { cn } from "@/components/ui/cn";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { getShellCopy, getTranslator, LOCALE_REGISTRY, LOCALES, switchLocalePath, type Locale } from "@/lib/i18n";
+import { useTranslator } from "@/lib/i18n-context";
+import { getShellCopy, LOCALE_REGISTRY, LOCALES, switchLocalePath, type Locale } from "@/lib/i18n-shared";
 
 export interface FooterProps {
   readonly locale: Locale;
@@ -15,7 +16,7 @@ export interface FooterProps {
 
 export function Footer({ locale }: FooterProps) {
   const pathname = usePathname() ?? "/";
-  const translator = getTranslator(locale);
+  const translator = useTranslator();
   const copy = getShellCopy(locale);
   const [langOpen, setLangOpen] = React.useState(false);
 
@@ -97,7 +98,7 @@ export function Footer({ locale }: FooterProps) {
 
         <p className="border-t border-border/70 pt-3.5 text-xs leading-5 text-muted-foreground">
           <strong className="font-medium text-foreground">{copy.footerDisclosurePrefix}</strong>{" "}
-          {translator.t("footer.disclosure")} {translator.t("footer.disclaimer")}
+          {copy.amazonAssociateDisclosure} {translator.t("footer.disclosure")} {translator.t("footer.disclaimer")}
         </p>
       </div>
     </footer>

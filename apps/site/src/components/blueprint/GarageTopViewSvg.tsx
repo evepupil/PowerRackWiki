@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { formatFeetInches, inchesToMm, roundTo, type Locale, type UnitSystem } from "@powerrack/catalog";
-import type { ClearanceStatus, SpaceBlueprintGeometry, SpaceSimulationInput } from "@powerrack/rack-core";
+import type { Locale, UnitSystem } from "@powerrack/catalog";
+import { formatFeetInches, inchesToMm, roundTo } from "@powerrack/catalog/units";
+import type { ClearanceStatus, SpaceBlueprintGeometry, SpaceSimulationInput } from "@powerrack/rack-core/space";
 
 import { cn } from "@/components/ui/cn";
 
@@ -378,18 +379,45 @@ export function GarageTopViewSvg({
             strokeWidth={evaluation.checks.inclineBench.hasShallowRackInterference ? "1.6" : "1.2"}
             strokeDasharray={evaluation.checks.inclineBench.hasShallowRackInterference ? "4 3" : undefined}
           />
-          {sw(benchRect.height) >= 24 ? (
-            <text
-              x={sx(benchRect.x + benchRect.width / 2)}
-              y={sy(benchRect.y + benchRect.height / 2) + 3}
-              textAnchor="middle"
-              fill={evaluation.checks.inclineBench.hasShallowRackInterference ? benchTok.fg : "var(--muted-foreground)"}
-              fontSize="8.5"
-              fontWeight="600"
-            >
-              {copy.benchTag}
-            </text>
-          ) : null}
+          {(() => {
+            const benchTopPx = sy(benchRect.y);
+            const benchBottomPx = sy(benchRect.y + benchRect.height);
+            const benchHpx = benchBottomPx - benchTopPx;
+            if (benchHpx < 20) return null;
+            const rackBottomPx = sy(rackFrameRect.y + rackFrameRect.height);
+            const clearStart = Math.max(barY, rackBottomPx) + 12;
+            const preferredY =
+              clearStart + 6 <= benchBottomPx - 5
+                ? roundTo((clearStart + benchBottomPx - 4) / 2, 1)
+                : benchBottomPx - 8;
+            const benchCx = sx(benchRect.x + benchRect.width / 2);
+            const pillW = Math.min(Math.max(sw(benchRect.width) - 4, 34), 48);
+            return (
+              <g>
+                <rect
+                  x={roundTo(benchCx - pillW / 2, 1)}
+                  y={roundTo(preferredY - 7.5, 1)}
+                  width={pillW}
+                  height={12}
+                  rx="2.5"
+                  fill="var(--card)"
+                  fillOpacity="0.92"
+                />
+                <text
+                  x={benchCx}
+                  y={roundTo(preferredY + 1.5, 1)}
+                  textAnchor="middle"
+                  fill={
+                    evaluation.checks.inclineBench.hasShallowRackInterference ? benchTok.fg : "var(--muted-foreground)"
+                  }
+                  fontSize="8"
+                  fontWeight="600"
+                >
+                  {copy.benchTag}
+                </text>
+              </g>
+            );
+          })()}
 
           {/* Power rack frame (0px sharp steel corners) */}
           <rect
@@ -415,17 +443,58 @@ export function GarageTopViewSvg({
             />
           ))}
 
-          {/* Rack label inside frame */}
-          <text
-            x={sx(rackFrameRect.x + rackFrameRect.width / 2)}
-            y={sy(rackFrameRect.y + Math.min(rackFrameRect.height * 0.45, 16))}
-            textAnchor="middle"
-            fill="var(--foreground)"
-            fontSize="9.5"
-            fontWeight="700"
-          >
-            {rackLabel !== undefined && rackLabel.length <= 22 ? rackLabel : copy.rackTag}
-          </text>
+          {/* Rack label cleanly fitted inside inner upright clearance without crossing posts or barbell */}
+          {(() => {
+            const innerRackW = Math.max(24, sw(rackFrameRect.width) - 18);
+            const rackCx = sx(rackFrameRect.x + rackFrameRect.width / 2);
+            const rackTopPx = sy(rackFrameRect.y);
+            const rackBottomPx = sy(rackFrameRect.y + rackFrameRect.height);
+            const midY = sy(rackFrameRect.y + rackFrameRect.height * 0.42);
+            const safeLabelY =
+              Math.abs(midY - barY) < 12
+                ? barY - rackTopPx >= 20
+                  ? roundTo(rackTopPx + 13, 1)
+                  : roundTo(Math.min(rackBottomPx - 7, barY + 14), 1)
+                : midY;
+            const rawLabel = rackLabel !== undefined && rackLabel.trim().length > 0 ? rackLabel.trim() : copy.rackTag;
+            let fontSize = 8.5;
+            let displayLabel = rawLabel;
+            if (displayLabel.length * 5.2 > innerRackW) {
+              fontSize = 7.5;
+              const maxChars = Math.max(4, Math.floor(innerRackW / 4.8));
+              if (displayLabel.length > maxChars) {
+                displayLabel =
+                  copy.rackTag.length <= maxChars ? copy.rackTag : `${displayLabel.slice(0, maxChars - 1)}…`;
+              }
+            }
+            const estTextW = Math.min(
+              innerRackW,
+              Math.max(26, Math.round(displayLabel.length * (fontSize * 0.62) + 8)),
+            );
+            return (
+              <g>
+                <rect
+                  x={roundTo(rackCx - estTextW / 2, 1)}
+                  y={roundTo(safeLabelY - 9, 1)}
+                  width={estTextW}
+                  height={13}
+                  rx="2.5"
+                  fill="var(--card)"
+                  fillOpacity="0.9"
+                />
+                <text
+                  x={rackCx}
+                  y={safeLabelY}
+                  textAnchor="middle"
+                  fill="var(--foreground)"
+                  fontSize={String(fontSize)}
+                  fontWeight="700"
+                >
+                  {displayLabel}
+                </text>
+              </g>
+            );
+          })()}
 
           {/* Barbell sleeves + shaft */}
           <rect

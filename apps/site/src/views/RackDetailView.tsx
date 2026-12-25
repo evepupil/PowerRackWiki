@@ -9,6 +9,7 @@ import {
   WrenchIcon,
 } from "lucide-react";
 import {
+  buildLocalizedRackFactSentence,
   getDefaultUnitSystem,
   type Brand,
   type CompatibilityLevel,
@@ -19,18 +20,18 @@ import {
 import { discoverCompatibleAttachments } from "@powerrack/rack-core";
 
 import {
-  AlternativesCard,
   BrandAvatar,
   getCatalogCopy,
   getCompatBadgeVariant,
   PhotoLightbox,
   ProductTile,
   RackSpecTable,
-  RegionBuyCard,
   resolveBrandMarks,
   resolveProductImage,
   VariantMatrix,
 } from "@/components/catalog";
+import { AlternativesCard } from "@/components/catalog/AlternativesCard";
+import { RegionBuyCard } from "@/components/catalog/RegionBuyCard";
 import { DetailActionBar } from "@/components/catalog/SpecTable";
 import {
   Badge,
@@ -57,7 +58,7 @@ import {
   getSourcesForEntity,
   getVariantsByModel,
 } from "@/lib/data";
-import { formatHoleSize, formatHoleSpacing, formatMsrpRange } from "@/lib/format";
+import { extractMsrpRangeData, formatHoleSize, formatHoleSpacing, formatMsrpRange } from "@/lib/format";
 import { getTranslator } from "@/lib/i18n";
 import { buildBreadcrumbJsonLd, buildRackProductJsonLd } from "@/lib/seo";
 
@@ -211,9 +212,15 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
     series.hole_faces === 4 ? copy.common.fourSidedHoles : copy.common.twoSidedHoles,
   ].join(" · ");
 
-  const factSentence =
-    model.summary_fact ??
-    `${brand.name} ${model.name} (${series.name}) is a ${copy.structureTypes[model.structure_type]} built on ${String(series.tube_front_mm)}×${String(series.tube_side_mm)} mm uprights with ${String(series.hole_diameter_mm)} mm holes on ${String(series.hole_spacing_main_mm)} mm centers.`;
+  const factSentence = buildLocalizedRackFactSentence(
+    locale,
+    brand,
+    series,
+    model,
+    variants,
+    unitSystem,
+    copy.structureTypes[model.structure_type],
+  );
 
   const percentileRows =
     percentiles !== undefined
@@ -383,13 +390,16 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
                       <TableBody>
                         {diff.changes.map((chg) => {
                           const genFieldLabel: Record<string, string> = {
+                            tube_size_mm: copy.spec.tubeCrossSection,
                             tube_front_mm: `${copy.spec.tubeCrossSection} (Front)`,
                             tube_side_mm: `${copy.spec.tubeCrossSection} (Side)`,
                             hole_diameter_mm: copy.spec.holeDiameter,
                             hole_spacing_main_mm: copy.spec.holeSpacingMain,
                             hole_spacing_bench_mm: copy.spec.holeSpacingBench,
                             hole_faces: copy.spec.holeFaces,
+                            keyhole_slots: copy.spec.keyholeSlots,
                             has_keyhole_slots: copy.spec.keyholeSlots,
+                            steel_gauge: copy.spec.steelGauge,
                             hardware_bolt_size: copy.spec.hardwareBolt,
                           };
                           return (
@@ -433,12 +443,14 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
           {percentileRows.length > 0 && percentiles !== undefined ? (
             <Card className="rounded-2xl border-border py-5 shadow-none">
               <CardHeader className="px-4 pb-0 sm:px-6">
-                <CardTitle className="font-heading text-base leading-6 font-semibold sm:text-lg">
-                  {copy.detail.percentilesTitle}
-                </CardTitle>
-                <CardDescription className="text-xs">
-                  {copy.detail.percentilesSub} (n = {String(percentiles.peer_count)})
-                </CardDescription>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <CardTitle className="font-heading text-base leading-6 font-semibold sm:text-lg">
+                    {copy.detail.percentilesTitle}
+                  </CardTitle>
+                  <Badge variant="outline" className="font-mono text-[11px] tabular-nums">
+                    n = {String(percentiles.peer_count)}
+                  </Badge>
+                </div>
               </CardHeader>
               <CardContent className="mt-4 grid grid-cols-1 gap-3 px-4 sm:grid-cols-2 sm:px-6">
                 {percentileRows.map((row) => (
@@ -468,12 +480,9 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
           <Card className="rounded-2xl border-border py-5 shadow-none">
             <CardHeader className="px-4 pb-0 sm:px-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <CardTitle className="font-heading text-base leading-6 font-semibold sm:text-lg">
-                    {copy.detail.compatPreviewTitle}
-                  </CardTitle>
-                  <CardDescription className="mt-0.5 text-xs">{copy.detail.compatPreviewSub}</CardDescription>
-                </div>
+                <CardTitle className="font-heading text-base leading-6 font-semibold sm:text-lg">
+                  {copy.detail.compatPreviewTitle}
+                </CardTitle>
                 <div className="flex flex-wrap gap-1.5">
                   <Badge variant="l1" className="tabular-nums">
                     L1: {String(discovered.counts.L1_exact_fit)}
@@ -530,12 +539,16 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
                 })}
               </div>
 
-              <Button asChild variant="outline" className="h-10 w-full justify-between rounded-xl">
+              <Button
+                asChild
+                variant="outline"
+                className="h-auto min-h-10 w-full justify-between gap-2 rounded-xl py-2.5 text-left whitespace-normal"
+              >
                 <Link href={compatHref}>
-                  <span>
+                  <span className="min-w-0 flex-1 leading-5">
                     {copy.detail.openFullMatrix} ({String(discovered.counts.compatibleCount)})
                   </span>
-                  <ArrowRightIcon className="size-4" aria-hidden="true" />
+                  <ArrowRightIcon className="size-4 shrink-0" aria-hidden="true" />
                 </Link>
               </Button>
             </CardContent>
@@ -570,7 +583,7 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
                   {copy.spec.holeDiameter}
                 </dt>
                 <dd className="mt-1 truncate font-mono text-sm font-medium text-foreground tabular-nums">
-                  {String(series.hole_diameter_mm)} mm
+                  {holeFormatted}
                 </dd>
               </div>
               <div className="border-r border-border p-3">
@@ -632,6 +645,7 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
             productName={model.name}
             productUrl={primaryProductUrl}
             priceLabel={priceRange}
+            priceRangeData={extractMsrpRangeData(variants)}
             verifiedAt={model.last_verified_at}
             availableRegions={brand.regions}
           />

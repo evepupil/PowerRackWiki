@@ -10,6 +10,7 @@ import {
   resolveBrandMarks,
   resolveProductImage,
 } from "@/components/catalog";
+import { AlternativesCard } from "@/components/catalog/AlternativesCard";
 import {
   Card,
   CardContent,
@@ -25,6 +26,7 @@ import {
 import {
   getAttachmentsByBrand,
   getGenerationDiffsByBrand,
+  getLocalizedBrandSummary,
   getModelsByBrand,
   getSeriesByBrand,
   getVariantsByModel,
@@ -40,13 +42,16 @@ export interface BrandDetailViewProps {
   readonly brand: Brand;
 }
 
-const BRAND_UI: Record<Locale, { readonly compare: string; readonly pinPrefix: string }> = {
-  en: { compare: "Compare", pinPrefix: "Pin" },
-  de: { compare: "Vergleichen", pinPrefix: "Bolzen" },
-  fr: { compare: "Comparer", pinPrefix: "Axe" },
-  es: { compare: "Comparar", pinPrefix: "Pin" },
-  ja: { compare: "比較", pinPrefix: "ピン" },
-  zh: { compare: "对比", pinPrefix: "插销" },
+const BRAND_UI: Record<
+  Locale,
+  { readonly compare: string; readonly pinPrefix: string; readonly badgeTrue3x3: string }
+> = {
+  en: { compare: "Compare", pinPrefix: "Pin", badgeTrue3x3: 'True 3×3"' },
+  de: { compare: "Vergleichen", pinPrefix: "Bolzen", badgeTrue3x3: 'Echt 3×3"' },
+  fr: { compare: "Comparer", pinPrefix: "Axe", badgeTrue3x3: 'Vrai 3×3"' },
+  es: { compare: "Comparar", pinPrefix: "Pin", badgeTrue3x3: '3×3" Real' },
+  ja: { compare: "比較", pinPrefix: "ピン", badgeTrue3x3: '真 3×3"' },
+  zh: { compare: "对比", pinPrefix: "插销", badgeTrue3x3: '真美制 3×3"' },
 };
 
 function extractDomain(url: string): string {
@@ -91,6 +96,8 @@ export function BrandDetailView({ locale, brand }: BrandDetailViewProps) {
     { name: brand.name, routePath: `/brands/${brand.slug}/` },
   ];
 
+  const localizedSummary = getLocalizedBrandSummary(brand, locale);
+
   return (
     <div className="space-y-8">
       <JsonLd data={buildBreadcrumbJsonLd(locale, breadcrumbs)} />
@@ -99,13 +106,13 @@ export function BrandDetailView({ locale, brand }: BrandDetailViewProps) {
       <div>
         <WikiBreadcrumbs locale={locale} items={breadcrumbs} />
         <header className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
+          <div className="flex min-w-0 items-center gap-4">
             <BrandLogoTile name={brand.name} logo={logoMark} icon={iconMark} />
-            <div className="min-w-0 space-y-1">
+            <div className="min-w-0 flex-1 space-y-1">
               <h1 className="font-heading text-[26px] leading-[32px] font-bold tracking-tight text-foreground sm:text-[28px] sm:leading-[34px]">
                 {brand.name}
               </h1>
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted-foreground">
+              <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted-foreground">
                 <Link
                   href={translator.path(`/countries/${brand.country_code.toLowerCase()}/`)}
                   className="hover:text-foreground hover:underline"
@@ -117,10 +124,10 @@ export function BrandDetailView({ locale, brand }: BrandDetailViewProps) {
                   href={brand.website_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-foreground"
+                  className="inline-flex min-w-0 items-center gap-1 break-all underline underline-offset-2 hover:text-foreground"
                 >
-                  <span>{domain}</span>
-                  <ExternalLinkIcon className="size-3.5" aria-hidden="true" />
+                  <span className="break-all">{domain}</span>
+                  <ExternalLinkIcon className="size-3.5 shrink-0" aria-hidden="true" />
                 </a>
                 <span>·</span>
                 <span>{brand.default_unit_system === "metric" ? copy.common.metric : copy.common.imperial}</span>
@@ -129,8 +136,8 @@ export function BrandDetailView({ locale, brand }: BrandDetailViewProps) {
           </div>
         </header>
 
-        {brand.summary !== undefined ? (
-          <p className="mt-4 max-w-3xl text-[15px] leading-6 text-muted-foreground">{brand.summary}</p>
+        {localizedSummary !== undefined ? (
+          <p className="mt-4 max-w-3xl text-[15px] leading-6 text-muted-foreground">{localizedSummary}</p>
         ) : null}
       </div>
 
@@ -151,7 +158,7 @@ export function BrandDetailView({ locale, brand }: BrandDetailViewProps) {
                 : undefined;
               const badge = series
                 ? Math.abs(series.tube_front_mm - 76.2) <= 0.4
-                  ? 'True 3×3"'
+                  ? ui.badgeTrue3x3
                   : Math.abs(series.tube_front_mm - 75) <= 0.6
                     ? "75 mm"
                     : `${String(series.tube_front_mm)} mm`
@@ -280,16 +287,38 @@ export function BrandDetailView({ locale, brand }: BrandDetailViewProps) {
                   {diff.previous_generation} → {diff.current_generation}
                 </p>
                 <ul className="space-y-1 text-xs text-muted-foreground">
-                  {diff.changes.map((c) => (
-                    <li key={c.field} className="font-mono tabular-nums">
-                      {c.field}: {c.previous} → <strong className="text-foreground">{c.current}</strong>
-                    </li>
-                  ))}
+                  {diff.changes.map((c) => {
+                    const genFieldLabel: Record<string, string> = {
+                      tube_size_mm: copy.spec.tubeCrossSection,
+                      tube_front_mm: `${copy.spec.tubeCrossSection} (Front)`,
+                      tube_side_mm: `${copy.spec.tubeCrossSection} (Side)`,
+                      hole_diameter_mm: copy.spec.holeDiameter,
+                      hole_spacing_main_mm: copy.spec.holeSpacingMain,
+                      hole_spacing_bench_mm: copy.spec.holeSpacingBench,
+                      hole_faces: copy.spec.holeFaces,
+                      keyhole_slots: copy.spec.keyholeSlots,
+                      has_keyhole_slots: copy.spec.keyholeSlots,
+                      steel_gauge: copy.spec.steelGauge,
+                      hardware_bolt_size: copy.spec.hardwareBolt,
+                    };
+                    return (
+                      <li key={c.field} className="tabular-nums">
+                        <span className="font-medium text-foreground">{genFieldLabel[c.field] ?? c.field}</span>:{" "}
+                        <span className="font-mono">{c.previous}</span> →{" "}
+                        <strong className="font-mono text-foreground">{c.current}</strong>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             ))}
           </CardContent>
         </Card>
+      ) : null}
+
+      {/* Non-affiliate brand same-spec alternatives & universal compatible attachments (P1-9) */}
+      {!brand.has_affiliate && seriesList[0] !== undefined ? (
+        <AlternativesCard locale={locale} targetBrand={brand} targetSeries={seriesList[0]} />
       ) : null}
     </div>
   );

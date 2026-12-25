@@ -252,6 +252,18 @@ describe("L4 packages/build static export, open data, sitemap, verify-out & inde
     expect(existsSync(join(outPublicDir, "data", "sources.csv"))).toBe(true);
     expect(existsSync(join(outPublicDir, "data", "power-rack-specs.json"))).toBe(true);
     expect(existsSync(join(outPublicDir, "data", "schema.json"))).toBe(true);
+    expect(existsSync(join(outPublicDir, "data", "search-index.json"))).toBe(true);
+    expect(existsSync(join(outDataDir, "retailers.json"))).toBe(true);
+    expect(existsSync(join(outDataDir, "content-de.json"))).toBe(true);
+
+    const searchIndexRaw = JSON.parse(await readFile(join(outPublicDir, "data", "search-index.json"), "utf8")) as {
+      brands: unknown[];
+      racks: unknown[];
+      attachments: unknown[];
+    };
+    expect(searchIndexRaw.brands.length).toBe(4);
+    expect(searchIndexRaw.racks.length).toBe(6);
+    expect(searchIndexRaw.attachments.length).toBe(8);
 
     const robotsTxt = await readFile(join(outPublicDir, "robots.txt"), "utf8");
     expect(robotsTxt).toContain("User-agent: GPTBot");
@@ -262,6 +274,7 @@ describe("L4 packages/build static export, open data, sitemap, verify-out & inde
     const headersTxt = await readFile(join(outPublicDir, "_headers"), "utf8");
     expect(headersTxt).toContain("workers.dev");
     expect(headersTxt).toContain("X-Robots-Tag: noindex, nofollow");
+    expect(headersTxt).toContain("/brand-marks/*");
 
     // 5. 6-language sitemap with xhtml:link and x-default
     const sitemapXml = await readFile(join(outPublicDir, "sitemap.xml"), "utf8");
@@ -391,6 +404,45 @@ describe("L4 packages/build static export, open data, sitemap, verify-out & inde
     expect(report.errors.some((e) => e.code === "INVALID_HEADERS")).toBe(true);
     expect(report.errors.some((e) => e.code === "TOOL_PAGE_AD_DETECTED")).toBe(true);
     expect(report.errors.some((e) => e.code === "FORBIDDEN_COPY_APP")).toBe(true);
+  });
+
+  it("blocks verify-out when a tool page JS chunk leaks affiliate/commerce data or any artifact leaks local paths", async () => {
+    const outDir = createTempDir();
+    await writeSyntheticSixLocaleSite(outDir, {
+      compatibilityHeadExtra: '<script src="/_next/static/chunks/compat-chunk.js"></script>',
+    });
+    await mkdir(join(outDir, "_next", "static", "chunks"), { recursive: true });
+    await writeFile(
+      join(outDir, "_next", "static", "chunks", "compat-chunk.js"),
+      'const cfg = { affiliate_tag: "prw-20", host: "amazon.de" };',
+      "utf8",
+    );
+    await writeFile(join(outDir, "llms.txt"), "# PowerRackWiki\nDebug: C:\\code\\PowerRackWiki\\secret.ts\n", "utf8");
+
+    const report = await verifyStaticExportDir(outDir, { siteUrl: "https://powerrackwiki.com" });
+    expect(report.ok).toBe(false);
+    expect(report.errors.some((e) => e.code === "TOOL_PAGE_COMMERCE_CHUNK_LEAK")).toBe(true);
+    expect(report.errors.some((e) => e.code === "LOCAL_PATH_LEAKED")).toBe(true);
+  });
+
+  it("injects build-time affiliate tags via env overrides cleanly without mutating source files", async () => {
+    const dir = createTempDir();
+    const outDataDir = join(dir, "data");
+    const res = await exportCatalogBundles({
+      projectRoot: WORKSPACE_ROOT,
+      contentDir: CONTENT_DIR,
+      seedPath: SEED_PATH,
+      outDataDir,
+      useSeed: true,
+      affiliateEnv: {
+        POWERRACK_AFFILIATE_TAGS_JSON: '{"rogue-us":"prw-env-na"}',
+        AFFILIATE_TAG_AMAZON_ES: "prw-es-21",
+      },
+    });
+    expect(res.siteContent.retailers.find((r) => r.id === "rogue-us")?.affiliate_tag).toBe("prw-env-na");
+    expect(res.siteContent.retailers.find((r) => r.id === "amazon-es")?.affiliate_tag).toBe("prw-es-21");
+    expect(res.writtenFiles).toContain("retailers.json");
+    expect(res.writtenFiles).toContain("content-de.json");
   });
 
   it("diffs sitemap entries incrementally and blocks suspected fake bulk lastmod updates", async () => {

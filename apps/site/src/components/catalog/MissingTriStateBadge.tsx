@@ -4,7 +4,7 @@ import { AlertTriangleIcon, ExternalLinkIcon, MinusCircleIcon, HelpCircleIcon } 
 import type { Locale, MissingFieldMeta, MissingReason } from "@powerrack/catalog";
 
 import { Badge, Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui";
-import { getTranslator } from "@/lib/i18n";
+import { useTranslator } from "@/lib/i18n-context";
 
 import { getCatalogCopy, getMissingReasonKey } from "./catalog-copy";
 
@@ -23,7 +23,7 @@ function extractDomain(url: string): string {
 }
 
 export function MissingTriStateBadge({ locale, reason, meta }: MissingTriStateBadgeProps) {
-  const translator = getTranslator(locale);
+  const translator = useTranslator();
   const copy = getCatalogCopy(locale);
   const label = translator.t(getMissingReasonKey(reason));
 

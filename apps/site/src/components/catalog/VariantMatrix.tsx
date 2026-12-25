@@ -9,7 +9,6 @@ import {
   Badge,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
   Table,
@@ -19,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui";
-import { getTranslator } from "@/lib/i18n";
+import { useTranslator } from "@/lib/i18n-context";
 import { useUnits } from "@/lib/unit-context";
 
 import { getCatalogCopy } from "./catalog-copy";
@@ -46,7 +45,7 @@ function getColorSwatchClass(colorName: string): string {
 
 export function VariantMatrix({ locale, modelSlug, variants }: VariantMatrixProps) {
   const units = useUnits();
-  const translator = getTranslator(locale);
+  const translator = useTranslator();
   const copy = getCatalogCopy(locale);
   const [colorsExpanded, setColorsExpanded] = useState(false);
 
@@ -92,12 +91,9 @@ export function VariantMatrix({ locale, modelSlug, variants }: VariantMatrixProp
     <Card className="overflow-hidden rounded-2xl border-border py-0 shadow-none">
       <CardHeader className="border-b border-border px-4 py-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <CardTitle className="font-heading text-base leading-6 font-semibold sm:text-lg">
-              {copy.variants.title}
-            </CardTitle>
-            <CardDescription className="mt-0.5 text-xs">{copy.variants.subtitle}</CardDescription>
-          </div>
+          <CardTitle className="font-heading text-base leading-6 font-semibold sm:text-lg">
+            {copy.variants.title}
+          </CardTitle>
           {matrix.allColors.length > 0 ? (
             <button
               type="button"

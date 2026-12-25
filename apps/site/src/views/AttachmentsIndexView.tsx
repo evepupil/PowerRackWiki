@@ -1,6 +1,7 @@
 import type { Locale } from "@powerrack/catalog";
 
-import { AttachmentCatalogFilter, getCatalogCopy } from "@/components/catalog";
+import { getCatalogCopy } from "@/components/catalog";
+import { AttachmentCatalogFilter } from "@/components/catalog/AttachmentCatalogFilter";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
 import { JsonLd, WikiBreadcrumbs } from "./JsonLd";

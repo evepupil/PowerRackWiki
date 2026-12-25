@@ -62,6 +62,7 @@ interface HomeCopy {
   readonly compareLabel: string;
   readonly racksUnit: string;
   readonly pinPrefix: string;
+  readonly badgeTrue3x3: string;
   readonly tabs: {
     readonly true3x3: string;
     readonly metric75: string;
@@ -90,6 +91,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     compareLabel: "Compare",
     racksUnit: "racks",
     pinPrefix: "Pin",
+    badgeTrue3x3: 'True 3×3"',
     tabs: {
       true3x3: 'True 3×3" Racks',
       metric75: "Metric 75mm Racks",
@@ -128,6 +130,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     compareLabel: "Vergleichen",
     racksUnit: "Racks",
     pinPrefix: "Bolzen",
+    badgeTrue3x3: 'Echt 3×3"',
     tabs: {
       true3x3: 'Echte 3×3" Racks',
       metric75: "Metrisch 75mm Racks",
@@ -166,6 +169,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     compareLabel: "Comparer",
     racksUnit: "racks",
     pinPrefix: "Axe",
+    badgeTrue3x3: 'Vrai 3×3"',
     tabs: {
       true3x3: 'Racks 3×3"',
       metric75: "Racks 75mm",
@@ -204,6 +208,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     compareLabel: "Comparar",
     racksUnit: "racks",
     pinPrefix: "Pin",
+    badgeTrue3x3: '3×3" Real',
     tabs: {
       true3x3: 'Racks 3×3"',
       metric75: "Racks 75mm",
@@ -242,6 +247,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     compareLabel: "比較",
     racksUnit: "ラック",
     pinPrefix: "ピン",
+    badgeTrue3x3: '真 3×3"',
     tabs: {
       true3x3: '真 3×3" ラック',
       metric75: "75mm ラック",
@@ -280,6 +286,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     compareLabel: "对比",
     racksUnit: "款架子",
     pinPrefix: "插销",
+    badgeTrue3x3: '真美制 3×3"',
     tabs: {
       true3x3: '真美制 3×3" 架',
       metric75: "公制 75mm 架",
@@ -465,7 +472,7 @@ export function HomeView({ locale }: HomeViewProps) {
       : undefined;
     const badge = series
       ? Math.abs(series.tube_front_mm - 76.2) <= 0.4
-        ? 'True 3×3"'
+        ? copy.badgeTrue3x3
         : Math.abs(series.tube_front_mm - 75) <= 0.6
           ? "75 mm"
           : `${String(series.tube_front_mm)} mm`
@@ -721,7 +728,7 @@ export function HomeView({ locale }: HomeViewProps) {
                     />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="line-clamp-1 text-[15px] leading-5 font-semibold text-foreground group-hover:underline group-hover:underline-offset-2">
+                    <div className="line-clamp-2 text-[15px] leading-5 font-semibold text-foreground group-hover:underline group-hover:underline-offset-2">
                       {vs.title}
                     </div>
                     <p className="mt-1 line-clamp-2 text-xs leading-4 text-muted-foreground">{vs.highlight_reason}</p>

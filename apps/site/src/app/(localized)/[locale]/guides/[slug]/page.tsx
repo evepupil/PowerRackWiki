@@ -29,7 +29,7 @@ export default async function LocalizedGuideDetailPage({
   const { locale: rawLocale, slug } = await params;
   const locale = resolveLocalizedLocale(rawLocale);
   if (locale === null) notFound();
-  const guide = getGuideBySlug(slug);
+  const guide = getGuideBySlug(slug, locale);
   if (guide === undefined) notFound();
 
   return <GuideDetailView locale={locale} guide={guide} />;

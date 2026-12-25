@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AlertTriangleIcon, ArrowRightIcon, CheckCircle2Icon, WrenchIcon, XCircleIcon, XIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { CompatibilityLevel, Locale } from "@powerrack/catalog";
-import { compareRacks } from "@powerrack/rack-core";
+import { compareRacks } from "@powerrack/rack-core/compatibility";
 
 import {
   Badge,
@@ -27,9 +27,9 @@ import {
   getAllModels,
   getAllSeries,
   getAllVariants,
-} from "@/lib/data";
-import { formatMsrpRange } from "@/lib/format";
-import { getTranslator } from "@/lib/i18n";
+} from "@/lib/catalog-data";
+import { extractMsrpRangeData, formatMsrpRange } from "@/lib/format";
+import { useTranslator } from "@/lib/i18n-context";
 
 import { getCatalogCopy, getCompatBadgeVariant } from "./catalog-copy";
 import { CompareTable, type ComparableRackColumn } from "./CompareTable";
@@ -54,7 +54,7 @@ function CompatIcon({ level }: { readonly level: CompatibilityLevel }) {
 }
 
 export function DynamicCompareClient({ locale, initialSlugs }: DynamicCompareClientProps) {
-  const translator = getTranslator(locale);
+  const translator = useTranslator();
   const copy = getCatalogCopy(locale);
 
   const allModels = getAllModels();
@@ -295,6 +295,7 @@ export function DynamicCompareClient({ locale, initialSlugs }: DynamicCompareCli
                   productName={col.model.name}
                   productUrl={firstVariant?.product_url ?? col.model.source_url}
                   priceLabel={formatMsrpRange(col.variants, locale)}
+                  priceRangeData={extractMsrpRangeData(col.variants)}
                   verifiedAt={col.model.last_verified_at}
                   availableRegions={col.brand.regions}
                   compact

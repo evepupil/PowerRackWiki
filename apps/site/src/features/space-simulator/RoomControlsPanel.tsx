@@ -3,7 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { ExternalLinkIcon } from "lucide-react";
-import { inchesToMm, mmToInches, roundTo, type Locale } from "@powerrack/catalog";
+import type { Locale } from "@powerrack/catalog";
+import { inchesToMm, mmToInches, roundTo } from "@powerrack/catalog/units";
 import {
   BARBELL_PRESETS,
   BARBELL_PRESET_IDS,
@@ -16,7 +17,7 @@ import {
   type PullupMountMode,
   type RoomPresetId,
   type SpaceSimulationInput,
-} from "@powerrack/rack-core";
+} from "@powerrack/rack-core/space";
 
 import {
   Button,
@@ -31,11 +32,12 @@ import {
   Slider,
 } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
-import { getAllModels, getBrandBySlug, getModelBySlug, getVariantsByModel } from "@/lib/data";
-import { getTranslator } from "@/lib/i18n";
+import { getAllModels, getBrandBySlug, getModelBySlug, getVariantsByModel } from "@/lib/catalog-data";
+import { useTranslator } from "@/lib/i18n-context";
 import { useUnits } from "@/lib/unit-context";
 
 import type { SpaceSimulatorCopy } from "./copy";
+import { getVariantEffectiveDepthMm } from "./workbench-logic";
 
 export interface RoomControlsPanelProps {
   readonly locale: Locale;
@@ -172,7 +174,6 @@ function DimensionSliderField({
 }
 
 export function RoomControlsPanel({
-  locale,
   copy,
   simulation,
   activePresetId,
@@ -181,7 +182,7 @@ export function RoomControlsPanel({
   onUpdateSimulation,
   onSelectCatalogRack,
 }: RoomControlsPanelProps) {
-  const translator = getTranslator(locale);
+  const translator = useTranslator();
   const units = useUnits();
   const allModels = getAllModels();
 
@@ -452,7 +453,7 @@ export function RoomControlsPanel({
               <div className="flex flex-wrap gap-1.5">
                 {selectedVariants.map((variant) => {
                   const vH = roundTo(mmToInches(variant.height_mm, 2), 1);
-                  const vD = roundTo(mmToInches(variant.depth_mm, 2), 1);
+                  const vD = roundTo(mmToInches(getVariantEffectiveDepthMm(variant), 2), 1);
                   const isCurrent =
                     Math.abs(simulation.rackHeightIn - vH) < 0.8 && Math.abs(simulation.rackDepthIn - vD) < 0.8;
                   return (
@@ -500,7 +501,7 @@ export function RoomControlsPanel({
             label={copy.rackDepthLabel}
             valueIn={simulation.rackDepthIn}
             minIn={16}
-            maxIn={60}
+            maxIn={100}
             stepIn={1}
             unitMode={units.unitSystem}
             displayUnit={detailUnit}
@@ -530,6 +531,18 @@ export function RoomControlsPanel({
             displayUnit={detailUnit}
             validRangePrefix={copy.validRangePrefix}
             onChangeIn={(cableRearDepthIn) => onUpdateSimulation({ cableRearDepthIn })}
+          />
+
+          <DimensionSliderField
+            label={copy.backWallGapLabel}
+            valueIn={simulation.rackBackWallGapIn}
+            minIn={0}
+            maxIn={48}
+            stepIn={1}
+            unitMode={units.unitSystem}
+            displayUnit={detailUnit}
+            validRangePrefix={copy.validRangePrefix}
+            onChangeIn={(rackBackWallGapIn) => onUpdateSimulation({ rackBackWallGapIn })}
           />
 
           {/* Pull-up bar mount mode */}

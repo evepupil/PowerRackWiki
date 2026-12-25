@@ -1,5 +1,12 @@
 import type { Metadata } from "next";
-import { LOCALES, type CountryCode, type Locale } from "@powerrack/catalog";
+import {
+  buildLocalizedAttachmentFactSentence,
+  buildLocalizedRackFactSentence,
+  getDefaultUnitSystem,
+  LOCALES,
+  type CountryCode,
+  type Locale,
+} from "@powerrack/catalog";
 
 import { getCatalogCopy } from "@/components/catalog";
 import {
@@ -8,8 +15,10 @@ import {
   getCountrySummaryByCode,
   getCuratedVsByPairSlug,
   getGuideBySlug,
+  getLocalizedBrandSummary,
   getModelBySlug,
   getSeriesById,
+  getVariantsByModel,
 } from "@/lib/data";
 import { getTranslator, isSupportedLocale } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo";
@@ -43,12 +52,20 @@ export function buildRackDetailMetadata(locale: Locale, slug: string): Metadata 
   }
   const brand = getBrandBySlug(model.brand_slug);
   const series = getSeriesById(model.series_id);
+  const copy = getCatalogCopy(locale);
   const title = brand !== undefined ? `${brand.name} ${model.name}` : model.name;
-  const specSummary =
-    series !== undefined
-      ? `${String(series.tube_front_mm)}×${String(series.tube_side_mm)} mm upright, ${String(series.hole_diameter_mm)} mm holes, ${String(series.hole_spacing_main_mm)} mm spacing.`
-      : "";
-  const description = model.summary_fact ?? `${title} specifications: ${specSummary}`;
+  const description =
+    brand !== undefined && series !== undefined
+      ? buildLocalizedRackFactSentence(
+          locale,
+          brand,
+          series,
+          model,
+          getVariantsByModel(model.slug),
+          getDefaultUnitSystem(locale),
+          copy.structureTypes[model.structure_type],
+        )
+      : (model.summary_fact ?? title);
 
   return buildPageMetadata({
     locale,
@@ -79,10 +96,17 @@ export function buildAttachmentDetailMetadata(locale: Locale, slug: string): Met
   const brand = getBrandBySlug(attachment.brand_slug);
   const title = brand !== undefined ? `${brand.name} ${attachment.name}` : attachment.name;
   const copy = getCatalogCopy(locale);
-  const pinStr = attachment.pin_diameter_mm !== null ? `${String(attachment.pin_diameter_mm)} mm pin` : "";
   const description =
-    attachment.notes ??
-    `${title} (${copy.attachmentCategories[attachment.category]}, ${copy.mountTypes[attachment.mount_type]}${pinStr ? `, ${pinStr}` : ""}).`;
+    brand !== undefined
+      ? buildLocalizedAttachmentFactSentence(
+          locale,
+          brand,
+          attachment,
+          getDefaultUnitSystem(locale),
+          copy.attachmentCategories[attachment.category],
+          copy.mountTypes[attachment.mount_type],
+        )
+      : (attachment.notes ?? title);
 
   return buildPageMetadata({
     locale,
@@ -134,12 +158,12 @@ export function buildBrandDetailMetadata(locale: Locale, slug: string): Metadata
     return buildBrandsIndexMetadata(locale);
   }
   const copy = getCatalogCopy(locale);
+  const localizedSummary = getLocalizedBrandSummary(brand, locale);
   return buildPageMetadata({
     locale,
     routePath: `/brands/${brand.slug}/`,
     title: `${brand.name} — ${copy.common.racks} & ${copy.common.attachments}`,
-    description:
-      brand.summary ?? `${brand.name} power rack upright specifications, series, and compatible attachments.`,
+    description: localizedSummary ?? `${brand.name} — ${copy.common.racks} & ${copy.common.attachments}`,
   });
 }
 
@@ -182,7 +206,7 @@ export function buildGuidesIndexMetadata(locale: Locale): Metadata {
 }
 
 export function buildGuideDetailMetadata(locale: Locale, slug: string): Metadata {
-  const guide = getGuideBySlug(slug);
+  const guide = getGuideBySlug(slug, locale);
   if (guide === undefined) {
     return buildGuidesIndexMetadata(locale);
   }

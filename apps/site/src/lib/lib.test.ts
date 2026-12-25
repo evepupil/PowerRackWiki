@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LOCALES } from "@powerrack/catalog";
 
+import { getAllBrands as getCatalogBrands, getModelBySlug as getCatalogModelBySlug } from "./catalog-data";
 import {
   getAllBrands,
   getAttachmentsByBrand,
@@ -16,11 +17,13 @@ import {
   formatHeightDimension,
   formatHoleSize,
   formatMsrp,
+  formatRegionalPriceRange,
   formatToleranceDeltaMm,
   formatTubeCrossSection,
   formatWeightValue,
 } from "./format";
 import { detectLocaleFromPathname, getShellCopy, getTranslator, stripLocalePrefix, switchLocalePath } from "./i18n";
+import { getAllRetailers } from "./retailers-data";
 import {
   buildAttachmentProductJsonLd,
   buildBreadcrumbJsonLd,
@@ -35,7 +38,20 @@ describe("site data & indexed accessors", () => {
   it("loads catalog-core and supports fast indexed lookups", () => {
     const core = getCatalogCore();
     expect(core.schema_version).toBe(1);
-    expect(getAllBrands().length).toBeGreaterThanOrEqual(4);
+    expect(getAllBrands().length).toBeGreaterThanOrEqual(12);
+    expect(getCatalogBrands().length).toBe(getAllBrands().length);
+    expect(getCatalogModelBySlug("rogue-rm-4")?.series_id).toBe("rogue-monster");
+
+    // Slim retailers module has expected regional channels without showcase domain leaks
+    const retailers = getAllRetailers();
+    expect(retailers.some((r) => r.id === "amazon-es")).toBe(true);
+    expect(retailers.some((r) => r.id === "rep-uk" && r.regions.includes("UK"))).toBe(true);
+    expect(retailers.some((r) => r.id === "rep-eu" && !r.regions.includes("UK"))).toBe(true);
+    expect(retailers.find((r) => r.id === "megafitness-de")?.domains).not.toContain("atxfitness.com");
+    expect(retailers.some((r) => r.id === "griffin-fitness-us")).toBe(true);
+    expect(retailers.some((r) => r.id === "darko-lifting-us")).toBe(true);
+    expect(retailers.some((r) => r.id === "gymreapers-us")).toBe(true);
+    expect(retailers.some((r) => r.id === "abmat-us")).toBe(true);
 
     const rogue = getBrandBySlug("rogue-fitness");
     expect(rogue?.name).toBe("Rogue Fitness");
@@ -68,6 +84,7 @@ describe("i18n & locale routing", () => {
       expect(tr.t("compat.matches", { count: 3 })).toContain("3");
 
       const shellCopy = getShellCopy(locale);
+      expect(shellCopy.amazonAssociateDisclosure.length).toBeGreaterThan(10);
       for (const value of Object.values(shellCopy)) {
         expect(value).not.toMatch(/\bApp\b/);
       }
@@ -89,6 +106,7 @@ describe("unit formatting", () => {
   it("formats lengths, tubes, holes, weight, MSRP, and tolerance deltas accurately", () => {
     expect(formatTubeCrossSection(76.2, 76.2, "imperial")).toBe('3" × 3" (76.2 mm)');
     expect(formatTubeCrossSection(75, 75, "metric")).toBe("75 × 75 mm");
+    expect(formatTubeCrossSection(75, 75, "imperial", '3"x3" (75mm)')).toBe('3"x3" (75 × 75 mm)');
     expect(formatHoleSize(15.875, "imperial")).toBe('5/8"');
     expect(formatHoleSize(21, "metric")).toBe("21 mm");
     expect(formatHeightDimension(2292.35, "imperial")).toContain("90.3");
@@ -96,6 +114,13 @@ describe("unit formatting", () => {
     expect(formatWeightValue(453.59, "imperial")).toBe("1000 lb");
     expect(formatWeightValue(453.59, "metric")).toBe("453.6 kg");
     expect(formatMsrp(139500, "USD", "en")).toBe("$1,395");
+    const euConverted = formatRegionalPriceRange(183000, 191000, "USD", "EU", "de");
+    expect(euConverted?.isConverted).toBe(true);
+    expect(euConverted?.targetCurrency).toBe("EUR");
+    expect(euConverted?.formatted).toContain("€");
+    const naNative = formatRegionalPriceRange(183000, 191000, "USD", "NA", "en");
+    expect(naNative?.isConverted).toBe(false);
+    expect(naNative?.formatted).toBe("$1,830 – $1,910");
     expect(formatToleranceDeltaMm(1.2)).toBe("+1.20 mm");
     expect(formatToleranceDeltaMm(-0.5, "imperial")).toBe('-0.020" (-0.50 mm)');
   });
@@ -109,6 +134,19 @@ describe("SEO metadata & JSON-LD", () => {
       title: "Rogue RM-4",
       description: "Technische Daten für Rogue RM-4.",
     });
+
+    // Title passed to Next.js layout template must NOT pre-append "| PowerRackWiki" (prevents double suffix)
+    expect(meta.title).toBe("Rogue RM-4");
+    expect(meta.openGraph?.title).toBe("Rogue RM-4 | PowerRackWiki");
+
+    const absMeta = buildPageMetadata({
+      locale: "en",
+      routePath: "/",
+      title: "PowerRackWiki — Power Rack Reference",
+      description: "Reference",
+      absoluteTitle: true,
+    });
+    expect(absMeta.title).toEqual({ absolute: "PowerRackWiki — Power Rack Reference" });
 
     expect(meta.alternates?.canonical).toBe("https://powerrackwiki.com/de/racks/rogue-rm-4/");
     const languages = meta.alternates?.languages as Record<string, string> | undefined;

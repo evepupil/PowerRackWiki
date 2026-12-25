@@ -9,13 +9,14 @@ import {
   XCircleIcon,
 } from "lucide-react";
 import {
+  buildLocalizedAttachmentFactSentence,
   getDefaultUnitSystem,
   type Attachment,
   type Brand,
   type CompatibilityLevel,
   type Locale,
 } from "@powerrack/catalog";
-import { compareCompatibilityLevels, evaluateCompatibility } from "@powerrack/rack-core";
+import { compareCompatibilityLevels, evaluateCompatibility, selectRepresentativeRackModel } from "@powerrack/rack-core";
 
 import {
   AttachmentSpecTable,
@@ -24,17 +25,17 @@ import {
   getCompatBadgeVariant,
   PhotoLightbox,
   ProductTile,
-  RegionBuyCard,
   resolveBrandMarks,
   resolveProductImage,
 } from "@/components/catalog";
+import { AttachmentAlternativesCard } from "@/components/catalog/AlternativesCard";
+import { RegionBuyCard } from "@/components/catalog/RegionBuyCard";
 import { DetailActionBar } from "@/components/catalog/SpecTable";
 import {
   Badge,
   Button,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
   Table,
@@ -72,6 +73,7 @@ const ATT_UI_COPY: Record<
     readonly madeBy: string;
     readonly attachmentsHere: string;
     readonly pinWord: string;
+    readonly excludesProprietary: (count: number) => string;
   }
 > = {
   en: {
@@ -80,6 +82,7 @@ const ATT_UI_COPY: Record<
     madeBy: "Made by",
     attachmentsHere: "attachments here",
     pinWord: "pin",
+    excludesProprietary: (n) => `Excludes ${String(n)} proprietary-frame sub-model${n > 1 ? "s" : ""}`,
   },
   de: {
     viewPhoto: "Foto ansehen",
@@ -87,6 +90,7 @@ const ATT_UI_COPY: Record<
     madeBy: "Hergestellt von",
     attachmentsHere: "Zubehörteile hier",
     pinWord: "Bolzen",
+    excludesProprietary: (n) => `Ohne ${String(n)} Spezialrahmen-Sondermodell${n > 1 ? "e" : ""}`,
   },
   fr: {
     viewPhoto: "Voir la photo",
@@ -94,6 +98,7 @@ const ATT_UI_COPY: Record<
     madeBy: "Fabriqué par",
     attachmentsHere: "accessoires ici",
     pinWord: "axe",
+    excludesProprietary: (n) => `Hors ${String(n)} sous-modèle${n > 1 ? "s" : ""} à cadre propriétaire`,
   },
   es: {
     viewPhoto: "Ver foto",
@@ -101,6 +106,7 @@ const ATT_UI_COPY: Record<
     madeBy: "Fabricado por",
     attachmentsHere: "accesorios aquí",
     pinWord: "pin",
+    excludesProprietary: (n) => `Excluye ${String(n)} submodelo${n > 1 ? "s" : ""} de estructura propietaria`,
   },
   ja: {
     viewPhoto: "写真を見る",
@@ -108,6 +114,7 @@ const ATT_UI_COPY: Record<
     madeBy: "メーカー",
     attachmentsHere: "パーツ収録",
     pinWord: "ピン",
+    excludesProprietary: (n) => `独自フレーム系サブモデル ${String(n)} 機種を除く`,
   },
   zh: {
     viewPhoto: "查看大图",
@@ -115,6 +122,7 @@ const ATT_UI_COPY: Record<
     madeBy: "品牌制造商",
     attachmentsHere: "款配件已收录",
     pinWord: "插销",
+    excludesProprietary: (n) => `不含 ${String(n)} 款专有框架子型号`,
   },
 };
 
@@ -154,15 +162,18 @@ export function AttachmentDetailView({ locale, attachment, brand }: AttachmentDe
   const seriesFitList = allSeries
     .map((series) => {
       const models = getModelsBySeries(series.id);
-      const firstModel = models[0];
+      const selection = selectRepresentativeRackModel(series, models);
+      const representativeModel = selection.model;
       const evaluation = evaluateCompatibility(series, attachment, {
-        ...(firstModel !== undefined ? { rackModel: firstModel } : {}),
+        ...(representativeModel !== undefined ? { rackModel: representativeModel } : {}),
         overrides,
       });
       return {
         series,
         seriesBrand: brandMap.get(series.brand_slug),
-        firstModel,
+        representativeModel,
+        proprietaryCount: selection.proprietaryCount,
+        allProprietary: selection.allProprietary,
         evaluation,
       };
     })
@@ -194,6 +205,15 @@ export function AttachmentDetailView({ locale, attachment, brand }: AttachmentDe
       ? `${String(attachment.target_tube_front_mm)}×${String(attachment.target_tube_side_mm)} mm`
       : null;
   const pinLabel = attachment.pin_diameter_mm !== null ? formatHoleSize(attachment.pin_diameter_mm, unitSystem) : null;
+
+  const factSentence = buildLocalizedAttachmentFactSentence(
+    locale,
+    brand,
+    attachment,
+    unitSystem,
+    copy.attachmentCategories[attachment.category],
+    copy.mountTypes[attachment.mount_type],
+  );
 
   const keySpecParts = [
     targetTubeLabel,
@@ -298,10 +318,11 @@ export function AttachmentDetailView({ locale, attachment, brand }: AttachmentDe
             </div>
           </div>
 
-          {/* Notes + Safety Warning + Verified Date */}
+          {/* Localized Fact Sentence + Safety Warning + Verified Date */}
           <div className="space-y-3 border-b border-border pb-6">
-            {attachment.notes !== undefined ? (
-              <p className="text-base leading-7 text-foreground/90">{attachment.notes}</p>
+            <p className="text-base leading-7 text-foreground/90">{factSentence}</p>
+            {locale === "en" && attachment.notes !== undefined ? (
+              <p className="text-sm leading-6 text-muted-foreground">{attachment.notes}</p>
             ) : null}
 
             {attachment.is_safety_critical ? (
@@ -330,12 +351,9 @@ export function AttachmentDetailView({ locale, attachment, brand }: AttachmentDe
           <Card className="overflow-hidden rounded-2xl border-border py-0 shadow-none">
             <CardHeader className="border-b border-border px-4 py-4 sm:px-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <CardTitle className="font-heading text-base leading-6 font-semibold sm:text-lg">
-                    {copy.detail.compatRacksTitle}
-                  </CardTitle>
-                  <CardDescription className="mt-0.5 text-xs">{copy.detail.compatRacksSub}</CardDescription>
-                </div>
+                <CardTitle className="font-heading text-base leading-6 font-semibold sm:text-lg">
+                  {copy.detail.compatRacksTitle}
+                </CardTitle>
                 <Badge variant="l1" className="tabular-nums">
                   {String(compatibleSeries.length)} / {String(seriesFitList.length)}
                 </Badge>
@@ -355,26 +373,37 @@ export function AttachmentDetailView({ locale, attachment, brand }: AttachmentDe
                 <TableBody>
                   {seriesFitList.slice(0, 20).map((item) => {
                     const targetHref =
-                      item.firstModel !== undefined
-                        ? translator.path(`/racks/${item.firstModel.slug}/`)
+                      item.representativeModel !== undefined
+                        ? translator.path(`/racks/${item.representativeModel.slug}/`)
                         : translator.path(`/brands/${item.series.brand_slug}/`);
+                    const gen = item.series.generation.trim();
+                    const showGen =
+                      gen.length > 0 &&
+                      gen.toLowerCase() !== "current" &&
+                      !item.series.name.toLowerCase().includes(gen.toLowerCase());
+                    const seriesDisplayTitle = `${item.seriesBrand?.name ?? item.series.brand_slug} ${item.series.name}${showGen ? ` (${gen})` : ""}`;
                     return (
                       <TableRow key={item.series.id}>
                         <TableCell className="py-3 pl-4 sm:pl-6">
                           <div className="flex items-center gap-3">
                             <ProductTile
-                              image={resolveProductImage(item.firstModel)}
+                              image={resolveProductImage(item.representativeModel)}
                               useThumb
                               fit="contain"
                               alt=""
                               fallbackKind="rack"
-                              fallbackStructureType={item.firstModel?.structure_type}
+                              fallbackStructureType={item.representativeModel?.structure_type}
                               className="size-10 shrink-0 rounded-lg ring-1 ring-border/70"
                             />
                             <div className="min-w-0">
                               <Link href={targetHref} className="font-semibold text-foreground hover:underline">
-                                {item.seriesBrand?.name ?? item.series.brand_slug} {item.series.name}
+                                {seriesDisplayTitle}
                               </Link>
+                              {item.proprietaryCount > 0 && !item.allProprietary ? (
+                                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                                  {ui.excludesProprietary(item.proprietaryCount)}
+                                </p>
+                              ) : null}
                               {item.evaluation.recommendedShimMm !== null ? (
                                 <p className="mt-0.5 font-mono text-[11px] text-status-warn-fg tabular-nums">
                                   UHMW: {String(item.evaluation.recommendedShimMm)} mm / side
@@ -436,7 +465,7 @@ export function AttachmentDetailView({ locale, attachment, brand }: AttachmentDe
                   {copy.spec.pinDiameter}
                 </dt>
                 <dd className="mt-1 truncate font-mono text-sm font-medium text-foreground tabular-nums">
-                  {attachment.pin_diameter_mm !== null ? `${String(attachment.pin_diameter_mm)} mm` : "—"}
+                  {pinLabel ?? "—"}
                 </dd>
               </div>
               <div className="border-r border-border p-3">
@@ -476,9 +505,16 @@ export function AttachmentDetailView({ locale, attachment, brand }: AttachmentDe
             productName={attachment.name}
             productUrl={attachment.product_url}
             priceLabel={priceLabel}
+            priceRangeData={
+              attachment.msrp_cents !== null
+                ? { minCents: attachment.msrp_cents, maxCents: attachment.msrp_cents, currency: attachment.currency }
+                : null
+            }
             verifiedAt={attachment.last_verified_at}
             availableRegions={attachment.regions}
           />
+
+          <AttachmentAlternativesCard locale={locale} targetBrand={brand} targetAttachment={attachment} />
         </aside>
       </div>
     </div>

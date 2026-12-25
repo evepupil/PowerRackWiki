@@ -76,7 +76,9 @@ export function buildPageMetadata(input: PageMetadataInput): Metadata {
     languages[entry.hreflang] = entry.href;
   }
 
-  const fullTitle = input.absoluteTitle === true ? input.title : `${input.title} | ${site.siteName}`;
+  const suffix = ` | ${site.siteName}`;
+  const cleanedTitle = input.title.endsWith(suffix) ? input.title.slice(0, -suffix.length) : input.title;
+  const fullTitle = input.absoluteTitle === true ? input.title : `${cleanedTitle}${suffix}`;
   const ogLocale = OG_LOCALE_BY_LOCALE[input.locale];
   const alternateOgLocales = LOCALES.filter((code) => code !== input.locale).map((code) => OG_LOCALE_BY_LOCALE[code]);
 
@@ -85,13 +87,14 @@ export function buildPageMetadata(input: PageMetadataInput): Metadata {
       ? [
           {
             url: toAbsoluteSiteUrl(input.ogImagePath),
-            alt: input.ogImageAlt ?? input.title,
+            alt: input.ogImageAlt ?? cleanedTitle,
           },
         ]
       : undefined;
 
   return {
-    title: input.absoluteTitle === true ? { absolute: input.title } : fullTitle,
+    // 布局已声明 title.template = `%s | ${site.siteName}`；此处仅传未拼接站名的页面标题，彻底消除双重拼接
+    title: input.absoluteTitle === true ? { absolute: input.title } : cleanedTitle,
     description: input.description,
     alternates: {
       canonical: canonicalUrl,

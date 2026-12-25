@@ -12,29 +12,33 @@ import {
   SlidersHorizontalIcon,
   XIcon,
 } from "lucide-react";
-import { formatFeetInches, inchesToMm, mmToInches, roundTo, type Locale } from "@powerrack/catalog";
+import type { Locale } from "@powerrack/catalog";
+import { formatFeetInches, inchesToMm, mmToInches, roundTo } from "@powerrack/catalog/units";
+import {
+  decodeSpaceQuery,
+  encodeSpaceQuery,
+  formatSpaceMarkdown,
+  type SpaceShareState,
+} from "@powerrack/rack-core/share";
 import {
   buildSpaceBlueprintGeometry,
   createSpaceSimulationInput,
-  decodeSpaceQuery,
-  encodeSpaceQuery,
   evaluateSpaceClearances,
-  formatSpaceMarkdown,
   ROOM_PRESETS,
   type RoomPresetId,
-  type SpaceShareState,
   type SpaceSimulationInput,
-} from "@powerrack/rack-core";
+} from "@powerrack/rack-core/space";
 
 import { exportBlueprintPng, GarageSideViewSvg, GarageTopViewSvg } from "@/components/blueprint";
 import { Button } from "@/components/ui";
-import { getBrandBySlug, getModelBySlug, getVariantsByModel } from "@/lib/data";
-import { getTranslator } from "@/lib/i18n";
+import { getBrandBySlug, getModelBySlug, getVariantsByModel } from "@/lib/catalog-data";
+import { useTranslator } from "@/lib/i18n-context";
 import { useUnits } from "@/lib/unit-context";
 
 import { ClearanceScoreboard, renderSpaceStatusBadge } from "./ClearanceScoreboard";
 import { getSpaceSimulatorCopy } from "./copy";
 import { RoomControlsPanel } from "./RoomControlsPanel";
+import { extractRackDimensionsFromCatalog } from "./workbench-logic";
 
 export interface SpaceSimulatorWorkbenchProps {
   readonly locale: Locale;
@@ -121,24 +125,13 @@ function getRackDimensionsFromModel(modelSlug: string, variantId?: string): Part
     return null;
   }
   const variants = getVariantsByModel(model.slug);
-  const chosenVariant = (variantId !== undefined ? variants.find((v) => v.id === variantId) : undefined) ?? variants[0];
-
-  const patch: Partial<SpaceSimulationInput> = {
-    ...(chosenVariant !== undefined
-      ? {
-          rackHeightIn: roundTo(mmToInches(chosenVariant.height_mm, 2), 1),
-          rackDepthIn: roundTo(mmToInches(chosenVariant.depth_mm, 2), 1),
-        }
-      : {}),
-    ...(model.outside_width_mm !== null ? { rackOuterWidthIn: roundTo(mmToInches(model.outside_width_mm, 2), 1) } : {}),
-  };
-  return patch;
+  return extractRackDimensionsFromCatalog(model, variants, variantId);
 }
 
 export function SpaceSimulatorWorkbench({ locale }: SpaceSimulatorWorkbenchProps) {
-  const translator = getTranslator(locale);
-  const copy = getSpaceSimulatorCopy(locale);
+  const translator = useTranslator();
   const units = useUnits();
+  const copy = getSpaceSimulatorCopy(locale, units.unitSystem);
 
   const [activePresetId, setActivePresetId] = React.useState<RoomPresetId | undefined>("single_car_garage");
   const [selectedRackSlug, setSelectedRackSlug] = React.useState<string | undefined>(undefined);
@@ -197,7 +190,7 @@ export function SpaceSimulatorWorkbench({ locale }: SpaceSimulatorWorkbenchProps
       setUrlWarningOpen(hadInvalid);
       setHydratedFromUrl(true);
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- URL hydration runs once on mount and popstate; units.setUnitSystem is stable
     [],
   );
 
@@ -362,13 +355,12 @@ export function SpaceSimulatorWorkbench({ locale }: SpaceSimulatorWorkbenchProps
         </div>
       ) : null}
 
-      {/* Clean airy page header (GolfSimWiki benchmark: zero ads / zero affiliate links) */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      {/* Clean airy page header (zero ads / zero affiliate links) */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h1 className="font-heading text-2xl leading-8 font-bold tracking-tight text-foreground sm:text-[28px] sm:leading-[34px]">
             {translator.t("space.title")}
           </h1>
-          <p className="mt-1 text-sm leading-5 text-muted-foreground">{copy.subtitle}</p>
         </div>
         {renderSpaceStatusBadge(evaluation.overallStatus, copy.statusLabels[evaluation.overallStatus])}
       </div>

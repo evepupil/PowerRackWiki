@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Locale } from "@powerrack/catalog";
 
-import { DynamicCompareClient, getCatalogCopy, ProductTile, resolveProductImage } from "@/components/catalog";
+import { getCatalogCopy, ProductTile, resolveProductImage } from "@/components/catalog";
+import { DynamicCompareClient } from "@/components/catalog/DynamicCompareClient";
 import { getAllAttachments, getAllModels, getCuratedVsEntries } from "@/lib/data";
 import { getTranslator } from "@/lib/i18n";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";

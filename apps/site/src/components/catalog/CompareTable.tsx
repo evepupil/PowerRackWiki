@@ -7,7 +7,7 @@ import type { Brand, Locale, RackModel, RackSeries, RackVariant } from "@powerra
 
 import { Card, CardContent, CardHeader, CardTitle, cn } from "@/components/ui";
 import { formatMsrpRange } from "@/lib/format";
-import { getTranslator } from "@/lib/i18n";
+import { useTranslator } from "@/lib/i18n-context";
 import { useUnits } from "@/lib/unit-context";
 
 import { getCatalogCopy } from "./catalog-copy";
@@ -34,7 +34,7 @@ interface CompareRowDef {
 
 export function CompareTable({ locale, items, onRemove }: CompareTableProps) {
   const units = useUnits();
-  const translator = getTranslator(locale);
+  const translator = useTranslator();
   const copy = getCatalogCopy(locale);
   const [diffOnly, setDiffOnly] = useState(false);
 
@@ -78,7 +78,9 @@ export function CompareTable({ locale, items, onRemove }: CompareTableProps) {
           compareKey: String(i.series.hole_diameter_mm),
           display: (
             <span className="font-mono text-xs sm:text-sm">
-              {units.formatHole(i.series.hole_diameter_mm)} ({i.series.hole_diameter_mm} mm)
+              {units.isMetric
+                ? units.formatHole(i.series.hole_diameter_mm)
+                : `${units.formatHole(i.series.hole_diameter_mm)} (${String(i.series.hole_diameter_mm)} mm)`}
             </span>
           ),
         })),

@@ -9,7 +9,13 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { getDefaultRegion, getDefaultUnitSystem, type Locale, type Region, type UnitSystem } from "@powerrack/catalog";
+import {
+  getDefaultRegion,
+  getDefaultUnitSystem,
+  type Locale,
+  type Region,
+  type UnitSystem,
+} from "@powerrack/catalog/locales";
 
 import {
   formatDepthDimension,

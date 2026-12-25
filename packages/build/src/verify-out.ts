@@ -26,6 +26,8 @@ export type StaticExportIssueCode =
   | "HREFLANG_TARGET_MISSING"
   | "HREFLANG_ASYMMETRIC"
   | "TOOL_PAGE_AD_DETECTED"
+  | "TOOL_PAGE_COMMERCE_CHUNK_LEAK"
+  | "LOCAL_PATH_LEAKED"
   | "FORBIDDEN_COPY_APP"
   | "MISSING_CATALOG_MEDIA_ASSET"
   | "IMAGE_COVERAGE_BELOW_THRESHOLD";
@@ -104,7 +106,44 @@ const AD_SCRIPT_PATTERNS: readonly { readonly label: string; readonly regex: Reg
   { label: "Amazon Native Ads", regex: /amazon-adsystem\.com/i },
 ];
 
+const TOOL_COMMERCE_LEAK_PATTERNS: readonly { readonly label: string; readonly regex: RegExp }[] = [
+  { label: "affiliate_tag config", regex: /\baffiliate_tag\b/ },
+  { label: "affiliate_param_name config", regex: /\baffiliate_param_name\b/ },
+  { label: "affiliate_url_template config", regex: /\baffiliate_url_template\b/ },
+  { label: 'rel="sponsored" attribute', regex: /rel\s*[:=]\s*["'][^"']*\bsponsored\b/i },
+  { label: "sponsored affiliate rel constant", regex: /\bsponsored\s+no(?:follow|opener)\b/i },
+  {
+    label: "Amazon regional retailer mapping",
+    regex: /\bamazon-(?:us|de|fr|es|uk|jp)\b|amazon\.(?:de|fr|es|co\.uk|co\.jp)\b/i,
+  },
+  { label: "Commercial retailer disclosure label", regex: /Check price (?:at|on Amazon)\b/i },
+  {
+    label: "RegionBuyCard / AlternativesCard commerce module",
+    regex: /\b(?:RegionBuyCard|AlternativesCard|buildAffiliateLink|getRegionalRetailers)\b/,
+  },
+];
+
+const LOCAL_PATH_LEAK_PATTERNS: readonly { readonly label: string; readonly regex: RegExp }[] = [
+  { label: "Windows workspace path (C:\\code\\)", regex: /[A-Za-z]:\\(?:code|Users)\\/i },
+  { label: "Windows forward-slash path (C:/code/)", regex: /[A-Za-z]:\/(?:code|Users)\//i },
+  { label: "macOS user home path (/Users/...)", regex: /(?:^|[\s"'`(])\/Users\/[A-Za-z0-9._-]+\// },
+  { label: "Linux user home path (/home/...)", regex: /(?:^|[\s"'`(])\/home\/[A-Za-z0-9._-]+\// },
+];
+
 const STANDALONE_APP_WORD_REGEX = /\bApp\b/i;
+
+function extractLocalNextScriptChunks(html: string): string[] {
+  const chunks = new Set<string>();
+  const scriptPattern = /<script\b[^>]*\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>/gi;
+  for (const match of html.matchAll(scriptPattern)) {
+    const rawSrc = decodeHtmlEntities((match[1] ?? match[2] ?? "").trim());
+    const clean = rawSrc.replace(/[?#].*$/, "");
+    if (clean.startsWith("/_next/static/chunks/") && clean.endsWith(".js")) {
+      chunks.add(clean.replace(/^\/+/, ""));
+    }
+  }
+  return [...chunks];
+}
 
 const NAMED_HTML_ENTITIES: Readonly<Record<string, string>> = {
   amp: "&",
@@ -717,9 +756,13 @@ export async function verifyStaticExportDir(
     }
   }
 
-  // 5. Scan HTML pages: internal links, hreflang collection, and community compliance
+  // 5. Scan HTML pages: internal links, hreflang collection, and community compliance (HTML + local JS chunks)
   const htmlFiles = files.filter((f) => f.relativePath.endsWith(".html"));
   const indexablePagesByRoute = new Map<string, ParsedPageHreflang>();
+  const checkedToolChunkFindings = new Map<
+    string,
+    readonly { readonly code: "TOOL_PAGE_AD_DETECTED" | "TOOL_PAGE_COMMERCE_CHUNK_LEAK"; readonly label: string }[]
+  >();
   let checkedToolPages = 0;
 
   for (const htmlFile of htmlFiles) {
@@ -796,6 +839,53 @@ export async function verifyStaticExportDir(
         }
       }
 
+      for (const leakPattern of TOOL_COMMERCE_LEAK_PATTERNS) {
+        if (leakPattern.regex.test(htmlContent)) {
+          errors.push({
+            code: "TOOL_PAGE_COMMERCE_CHUNK_LEAK",
+            severity: "error",
+            filePath: htmlFile.relativePath,
+            message: `Core tool page ${routePath} HTML contains prohibited commerce/affiliate signature (${leakPattern.label})`,
+          });
+        }
+      }
+
+      const chunkPaths = extractLocalNextScriptChunks(htmlContent);
+      for (const chunkRelPath of chunkPaths) {
+        if (!filesSet.has(chunkRelPath)) {
+          continue;
+        }
+        let findings = checkedToolChunkFindings.get(chunkRelPath);
+        if (findings === undefined) {
+          const chunkSource = await readFile(join(resolvedOutDir, ...chunkRelPath.split("/")), "utf8");
+          const chunkHits: {
+            readonly code: "TOOL_PAGE_AD_DETECTED" | "TOOL_PAGE_COMMERCE_CHUNK_LEAK";
+            readonly label: string;
+          }[] = [];
+          for (const adPattern of AD_SCRIPT_PATTERNS) {
+            if (adPattern.regex.test(chunkSource)) {
+              chunkHits.push({ code: "TOOL_PAGE_AD_DETECTED", label: adPattern.label });
+            }
+          }
+          for (const leakPattern of TOOL_COMMERCE_LEAK_PATTERNS) {
+            if (leakPattern.regex.test(chunkSource)) {
+              chunkHits.push({ code: "TOOL_PAGE_COMMERCE_CHUNK_LEAK", label: leakPattern.label });
+            }
+          }
+          findings = chunkHits;
+          checkedToolChunkFindings.set(chunkRelPath, findings);
+        }
+
+        for (const hit of findings) {
+          errors.push({
+            code: hit.code,
+            severity: "error",
+            filePath: `${htmlFile.relativePath} -> ${chunkRelPath}`,
+            message: `Core tool page ${routePath} loads JS chunk ${chunkRelPath} containing prohibited signature (${hit.label})`,
+          });
+        }
+      }
+
       const visibleText = extractVisibleText(htmlContent);
       if (STANDALONE_APP_WORD_REGEX.test(visibleText)) {
         errors.push({
@@ -804,6 +894,26 @@ export async function verifyStaticExportDir(
           filePath: htmlFile.relativePath,
           message: `Core tool page ${routePath} visible text contains forbidden standalone word "App"`,
         });
+      }
+    }
+  }
+
+  // 5b. Scan text/code export artifacts for leaked local machine absolute paths
+  const TEXT_EXPORT_EXT_REGEX = /\.(?:html|json|md|csv|txt|xml|js)$/i;
+  for (const file of files) {
+    if (!TEXT_EXPORT_EXT_REGEX.test(file.relativePath)) {
+      continue;
+    }
+    const content = await readFile(join(resolvedOutDir, ...file.relativePath.split("/")), "utf8");
+    for (const pathPattern of LOCAL_PATH_LEAK_PATTERNS) {
+      if (pathPattern.regex.test(content)) {
+        errors.push({
+          code: "LOCAL_PATH_LEAKED",
+          severity: "error",
+          filePath: file.relativePath,
+          message: `Exported file ${file.relativePath} leaks local filesystem path (${pathPattern.label})`,
+        });
+        break;
       }
     }
   }

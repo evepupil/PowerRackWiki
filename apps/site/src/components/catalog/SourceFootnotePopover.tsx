@@ -4,7 +4,7 @@ import { ExternalLinkIcon } from "lucide-react";
 import type { ConfidenceLevel, Locale } from "@powerrack/catalog";
 
 import { Badge, Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui";
-import { getTranslator } from "@/lib/i18n";
+import { useTranslator } from "@/lib/i18n-context";
 
 import { getCatalogCopy, getConfidenceBadgeVariant } from "./catalog-copy";
 
@@ -33,7 +33,7 @@ export function SourceFootnotePopover({
   indexLabel = "i",
   excerpt,
 }: SourceFootnotePopoverProps) {
-  const translator = getTranslator(locale);
+  const translator = useTranslator();
   const copy = getCatalogCopy(locale);
   const domain = extractDomain(sourceUrl);
   const confidenceLabel = translator.t(`confidence.${confidence}`);

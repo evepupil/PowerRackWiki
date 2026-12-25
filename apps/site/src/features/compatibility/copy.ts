@@ -42,6 +42,15 @@ export interface CompatibilityCopy {
   readonly shimPerSideSuffix: string;
   readonly safetyNoticeHeading: string;
   readonly gussetNoticeHeading: string;
+  readonly gussetBlocksPrefix: string;
+  readonly gussetBlocksSuffix: string;
+  readonly flatFootGussetTag: string;
+  readonly pinShortLabel: string;
+  readonly tubeDeltaLabel: string;
+  readonly uhmwShortPrefix: string;
+  readonly perSideUnit: string;
+  readonly driftShortLabel: string;
+  readonly customRackLabel: string;
   readonly evidenceOfficial: string;
   readonly evidenceCaliper: string;
   readonly evidenceGeometry: string;
@@ -82,7 +91,7 @@ export interface CompatibilityCopy {
 const COPY_BY_LOCALE: Record<Locale, CompatibilityCopy> = {
   en: {
     subtitle:
-      "Millimeter-accurate directional tolerance checks across 12 brands, 39 upright series, and 150 attachments.",
+      "Millimeter-accurate directional tolerance checks across all tracked brands, upright series, and attachments.",
     modeSwitchAria: "Compatibility workbench mode",
     copyShareLink: "Copy Share Link",
     copyRedditMd: "Copy Reddit Markdown",
@@ -101,7 +110,7 @@ const COPY_BY_LOCALE: Record<Locale, CompatibilityCopy> = {
     keyholeSpecLabel: "Side Keyhole",
     simulateRackLink: "Simulate in Garage",
     viewRackSpecs: "Rack Specs",
-    filtersHeading: "Filter 150 Attachments",
+    filtersHeading: "Filter All Attachments",
     searchPlaceholder: "Search attachment, brand, slug...",
     categoryLabel: "Category",
     allCategories: "All",
@@ -122,6 +131,15 @@ const COPY_BY_LOCALE: Record<Locale, CompatibilityCopy> = {
     shimPerSideSuffix: "mm per inner side",
     safetyNoticeHeading: "Load-Bearing Safety Notice",
     gussetNoticeHeading: "Flat-Foot Gusset Clearance",
+    gussetBlocksPrefix: "blocks the lowest",
+    gussetBlocksSuffix: "upright holes",
+    flatFootGussetTag: "Flat-Foot Gusset",
+    pinShortLabel: "Pin",
+    tubeDeltaLabel: "Tube Δ",
+    uhmwShortPrefix: "UHMW",
+    perSideUnit: "mm/side",
+    driftShortLabel: "Drift",
+    customRackLabel: "Custom",
     evidenceOfficial: "Official",
     evidenceCaliper: "Caliper Verified",
     evidenceGeometry: "Geometry Calc",
@@ -186,8 +204,7 @@ const COPY_BY_LOCALE: Record<Locale, CompatibilityCopy> = {
     impacts: { none: "Match", minor: "Minor", breaking: "Breaking" },
   },
   de: {
-    subtitle:
-      "Millimetergenaue richtungsabhängige Toleranzprüfung über 12 Marken, 39 Pfostenserien und 150 Zubehörteile.",
+    subtitle: "Millimetergenaue richtungsabhängige Toleranzprüfung über alle Marken, Pfostenserien und Zubehörteile.",
     modeSwitchAria: "Kompatibilitäts-Modus",
     copyShareLink: "Link kopieren",
     copyRedditMd: "Reddit Markdown",
@@ -206,7 +223,7 @@ const COPY_BY_LOCALE: Record<Locale, CompatibilityCopy> = {
     keyholeSpecLabel: "Schlüsselloch",
     simulateRackLink: "Im Raum-Simulator öffnen",
     viewRackSpecs: "Rack-Daten",
-    filtersHeading: "150 Zubehörteile filtern",
+    filtersHeading: "Alle Zubehörteile filtern",
     searchPlaceholder: "Zubehör, Marke suchen...",
     categoryLabel: "Kategorie",
     allCategories: "Alle",
@@ -227,6 +244,15 @@ const COPY_BY_LOCALE: Record<Locale, CompatibilityCopy> = {
     shimPerSideSuffix: "mm je Innenseite",
     safetyNoticeHeading: "Sicherheitshinweis für tragende Teile",
     gussetNoticeHeading: "Flat-Foot Knotenblech-Hinweis",
+    gussetBlocksPrefix: "blockiert die untersten",
+    gussetBlocksSuffix: "Pfostenlöcher",
+    flatFootGussetTag: "Knotenblech",
+    pinShortLabel: "Bolzen",
+    tubeDeltaLabel: "Pfosten-Δ",
+    uhmwShortPrefix: "UHMW",
+    perSideUnit: "mm/Seite",
+    driftShortLabel: "Versatz",
+    customRackLabel: "Eigene Maße",
     evidenceOfficial: "Offiziell",
     evidenceCaliper: "Messschieber",
     evidenceGeometry: "Geometrie-Rechnung",
@@ -291,7 +317,8 @@ const COPY_BY_LOCALE: Record<Locale, CompatibilityCopy> = {
     impacts: { none: "Gleich", minor: "Leicht", breaking: "Konflikt" },
   },
   fr: {
-    subtitle: "Vérification directionnelle au millimètre sur 12 marques, 39 séries de montants et 150 accessoires.",
+    subtitle:
+      "Vérification directionnelle au millimètre sur l'ensemble des marques, séries de montants et accessoires.",
     modeSwitchAria: "Mode de compatibilité",
     copyShareLink: "Copier le lien",
     copyRedditMd: "Markdown Reddit",
@@ -310,7 +337,7 @@ const COPY_BY_LOCALE: Record<Locale, CompatibilityCopy> = {
     keyholeSpecLabel: "Fente latérale",
     simulateRackLink: "Simuler dans le garage",
     viewRackSpecs: "Fiche rack",
-    filtersHeading: "Filtrer les 150 accessoires",
+    filtersHeading: "Filtrer tous les accessoires",
     searchPlaceholder: "Rechercher un accessoire, marque...",
     categoryLabel: "Catégorie",
     allCategories: "Toutes",
@@ -331,6 +358,15 @@ const COPY_BY_LOCALE: Record<Locale, CompatibilityCopy> = {
     shimPerSideSuffix: "mm par face interne",
     safetyNoticeHeading: "Avis de sécurité (pièce porteuse)",
     gussetNoticeHeading: "Gousset pied plat",
+    gussetBlocksPrefix: "bloque les",
+    gussetBlocksSuffix: "trous inférieurs",
+    flatFootGussetTag: "Gousset bas",
+    pinShortLabel: "Axe",
+    tubeDeltaLabel: "Écart tube",
+    uhmwShortPrefix: "UHMW",
+    perSideUnit: "mm/côté",
+    driftShortLabel: "Dérive",
+    customRackLabel: "Perso",
     evidenceOfficial: "Officiel",
     evidenceCaliper: "Pied à coulisse",
     evidenceGeometry: "Calcul géométrique",
@@ -395,7 +431,7 @@ const COPY_BY_LOCALE: Record<Locale, CompatibilityCopy> = {
     impacts: { none: "Identique", minor: "Mineur", breaking: "Bloquant" },
   },
   es: {
-    subtitle: "Cálculo direccional al milímetro en 12 marcas, 39 series de postes y 150 accesorios.",
+    subtitle: "Cálculo direccional al milímetro en todas las marcas, series de postes y accesorios.",
     modeSwitchAria: "Modo de compatibilidad",
     copyShareLink: "Copiar enlace",
     copyRedditMd: "Markdown Reddit",
@@ -414,7 +450,7 @@ const COPY_BY_LOCALE: Record<Locale, CompatibilityCopy> = {
     keyholeSpecLabel: "Ranura lateral",
     simulateRackLink: "Simular en garaje",
     viewRackSpecs: "Ficha rack",
-    filtersHeading: "Filtrar 150 accesorios",
+    filtersHeading: "Filtrar todos los accesorios",
     searchPlaceholder: "Buscar accesorio, marca...",
     categoryLabel: "Categoría",
     allCategories: "Todas",
@@ -435,6 +471,15 @@ const COPY_BY_LOCALE: Record<Locale, CompatibilityCopy> = {
     shimPerSideSuffix: "mm por lado interior",
     safetyNoticeHeading: "Aviso de seguridad de carga",
     gussetNoticeHeading: "Aviso de cartela inferior",
+    gussetBlocksPrefix: "bloquea los",
+    gussetBlocksSuffix: "orificios inferiores",
+    flatFootGussetTag: "Cartela inferior",
+    pinShortLabel: "Pasador",
+    tubeDeltaLabel: "Δ tubo",
+    uhmwShortPrefix: "UHMW",
+    perSideUnit: "mm/lado",
+    driftShortLabel: "Desvío",
+    customRackLabel: "Personalizado",
     evidenceOfficial: "Oficial",
     evidenceCaliper: "Calibrado",
     evidenceGeometry: "Cálculo geométrico",
@@ -499,7 +544,7 @@ const COPY_BY_LOCALE: Record<Locale, CompatibilityCopy> = {
     impacts: { none: "Igual", minor: "Leve", breaking: "Bloqueo" },
   },
   ja: {
-    subtitle: "12ブランド・39支柱シリーズ・150アタッチメントをミリ単位で片方向公差判定。",
+    subtitle: "全ブランド・全支柱シリーズ・全アタッチメントをミリ単位で片方向公差判定。",
     modeSwitchAria: "互換性チェックモード",
     copyShareLink: "共有リンクをコピー",
     copyRedditMd: "Reddit Markdown",
@@ -518,7 +563,7 @@ const COPY_BY_LOCALE: Record<Locale, CompatibilityCopy> = {
     keyholeSpecLabel: "キーホール",
     simulateRackLink: "空間シミュレーターで検証",
     viewRackSpecs: "ラック詳細",
-    filtersHeading: "150件のアタッチメントを絞り込み",
+    filtersHeading: "全アタッチメントを絞り込み",
     searchPlaceholder: "アタッチメント名・ブランドで検索...",
     categoryLabel: "カテゴリ",
     allCategories: "すべて",
@@ -539,6 +584,15 @@ const COPY_BY_LOCALE: Record<Locale, CompatibilityCopy> = {
     shimPerSideSuffix: "mm（片側内面）",
     safetyNoticeHeading: "耐荷重・安全上の注意",
     gussetNoticeHeading: "フラットフット補強板の干渉注意",
+    gussetBlocksPrefix: "は最下部の",
+    gussetBlocksSuffix: "穴を塞ぎます",
+    flatFootGussetTag: "下部補強板あり",
+    pinShortLabel: "ピン",
+    tubeDeltaLabel: "支柱差",
+    uhmwShortPrefix: "UHMW",
+    perSideUnit: "mm/片側",
+    driftShortLabel: "ピッチずれ",
+    customRackLabel: "カスタム",
     evidenceOfficial: "公式仕様",
     evidenceCaliper: "実測検証済",
     evidenceGeometry: "幾何公差計算",
@@ -603,7 +657,7 @@ const COPY_BY_LOCALE: Record<Locale, CompatibilityCopy> = {
     impacts: { none: "一致", minor: "軽微", breaking: "不適合" },
   },
   zh: {
-    subtitle: "基于全毫米物理真值的单向公差引擎，覆盖 12 品牌、39 立柱系列与 150 款配件。",
+    subtitle: "基于全毫米物理真值的单向公差引擎，覆盖全站品牌、立柱系列与配件。",
     modeSwitchAria: "兼容工作台模式切换",
     copyShareLink: "复制分享链接",
     copyRedditMd: "复制 Reddit 表格",
@@ -622,7 +676,7 @@ const COPY_BY_LOCALE: Record<Locale, CompatibilityCopy> = {
     keyholeSpecLabel: "侧边钥匙孔",
     simulateRackLink: "带入车库蓝图模拟",
     viewRackSpecs: "查看架型百科",
-    filtersHeading: "实时筛选全部 150 款配件",
+    filtersHeading: "实时筛选全部配件",
     searchPlaceholder: "搜索配件名称、品牌、编号...",
     categoryLabel: "配件分类",
     allCategories: "全部 8 类",
@@ -643,6 +697,15 @@ const COPY_BY_LOCALE: Record<Locale, CompatibilityCopy> = {
     shimPerSideSuffix: "mm / 内侧单面",
     safetyNoticeHeading: "承重安全关键件须知",
     gussetNoticeHeading: "平脚三角筋底孔遮挡提示",
+    gussetBlocksPrefix: "会遮挡最下方",
+    gussetBlocksSuffix: "个立柱孔",
+    flatFootGussetTag: "含平脚三角筋",
+    pinShortLabel: "插销",
+    tubeDeltaLabel: "管材差",
+    uhmwShortPrefix: "UHMW 垫片",
+    perSideUnit: "mm/侧",
+    driftShortLabel: "孔距漂移",
+    customRackLabel: "自定义",
     evidenceOfficial: "官方规格",
     evidenceCaliper: "卡尺实测",
     evidenceGeometry: "几何计算",
