@@ -1,0 +1,1251 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-25T17:07:00.535Z",
+  "site": {
+    "siteName": "PowerRackWiki",
+    "siteUrl": "https://powerrackwiki.com",
+    "workerName": "powerrack-wiki",
+    "defaultLocale": "en",
+    "locales": [
+      "en",
+      "de",
+      "fr",
+      "es",
+      "ja",
+      "zh"
+    ],
+    "defaultUnitSystem": "imperial",
+    "brandColors": {
+      "light": "#B91C1C",
+      "dark": "#F87171"
+    },
+    "staleSpecThresholdDays": 90,
+    "stalePriceThresholdDays": 30
+  },
+  "retailers": [
+    {
+      "id": "rogue-us",
+      "name": "Rogue Fitness",
+      "regions": [
+        "NA"
+      ],
+      "domains": [
+        "roguefitness.com",
+        "www.roguefitness.com"
+      ],
+      "priority": 1,
+      "affiliate_param_name": "a_aid",
+      "affiliate_tag": "",
+      "brand_slugs": [
+        "rogue-fitness"
+      ],
+      "disclosure_label": "Check price at Rogue Fitness"
+    },
+    {
+      "id": "rogue-eu",
+      "name": "Rogue Europe",
+      "regions": [
+        "EU",
+        "UK"
+      ],
+      "domains": [
+        "rogueeurope.eu",
+        "www.rogueeurope.eu"
+      ],
+      "priority": 1,
+      "affiliate_param_name": "a_aid",
+      "affiliate_tag": "",
+      "brand_slugs": [
+        "rogue-fitness"
+      ],
+      "disclosure_label": "Check price at Rogue Europe"
+    },
+    {
+      "id": "rep-us",
+      "name": "REP Fitness US",
+      "regions": [
+        "NA"
+      ],
+      "domains": [
+        "repfitness.com",
+        "www.repfitness.com"
+      ],
+      "priority": 1,
+      "affiliate_param_name": "a_aid",
+      "affiliate_tag": "",
+      "brand_slugs": [
+        "rep-fitness"
+      ],
+      "disclosure_label": "Check price at REP Fitness"
+    },
+    {
+      "id": "rep-eu",
+      "name": "REP Fitness EU",
+      "regions": [
+        "EU"
+      ],
+      "domains": [
+        "eu.repfitness.com"
+      ],
+      "priority": 2,
+      "affiliate_param_name": "a_aid",
+      "affiliate_tag": "",
+      "brand_slugs": [
+        "rep-fitness"
+      ],
+      "disclosure_label": "Check price at REP Fitness EU"
+    },
+    {
+      "id": "rep-uk",
+      "name": "REP Fitness UK",
+      "regions": [
+        "UK"
+      ],
+      "domains": [
+        "uk.repfitness.com"
+      ],
+      "priority": 2,
+      "affiliate_param_name": "a_aid",
+      "affiliate_tag": "",
+      "brand_slugs": [
+        "rep-fitness"
+      ],
+      "disclosure_label": "Check price at REP Fitness UK"
+    },
+    {
+      "id": "titan-us",
+      "name": "Titan Fitness",
+      "regions": [
+        "NA"
+      ],
+      "domains": [
+        "titan.fitness",
+        "www.titan.fitness"
+      ],
+      "priority": 2,
+      "affiliate_param_name": "utm_source",
+      "affiliate_tag": "",
+      "brand_slugs": [
+        "titan-fitness"
+      ],
+      "disclosure_label": "Check price at Titan Fitness"
+    },
+    {
+      "id": "bells-of-steel-us",
+      "name": "Bells of Steel",
+      "regions": [
+        "NA"
+      ],
+      "domains": [
+        "bellsofsteel.us",
+        "www.bellsofsteel.us",
+        "bellsofsteel.com",
+        "www.bellsofsteel.com"
+      ],
+      "priority": 2,
+      "affiliate_param_name": "ref",
+      "affiliate_tag": "",
+      "brand_slugs": [
+        "bells-of-steel"
+      ],
+      "disclosure_label": "Check price at Bells of Steel"
+    },
+    {
+      "id": "prx-us",
+      "name": "PRx Performance",
+      "regions": [
+        "NA"
+      ],
+      "domains": [
+        "prxperformance.com",
+        "www.prxperformance.com"
+      ],
+      "priority": 2,
+      "affiliate_param_name": "ref",
+      "affiliate_tag": "",
+      "brand_slugs": [
+        "prx-performance"
+      ],
+      "disclosure_label": "Check price at PRx Performance"
+    },
+    {
+      "id": "force-usa-us",
+      "name": "Force USA",
+      "regions": [
+        "NA"
+      ],
+      "domains": [
+        "forceusa.com",
+        "www.forceusa.com"
+      ],
+      "priority": 2,
+      "affiliate_param_name": "avad",
+      "affiliate_tag": "",
+      "brand_slugs": [
+        "force-usa"
+      ],
+      "disclosure_label": "Check price at Force USA"
+    },
+    {
+      "id": "force-usa-eu",
+      "name": "Force USA Europe",
+      "regions": [
+        "EU"
+      ],
+      "domains": [
+        "forceusa.eu",
+        "www.forceusa.eu"
+      ],
+      "priority": 2,
+      "affiliate_param_name": "avad",
+      "affiliate_tag": "",
+      "brand_slugs": [
+        "force-usa"
+      ],
+      "disclosure_label": "Check price at Force USA EU"
+    },
+    {
+      "id": "force-usa-uk",
+      "name": "Force USA UK",
+      "regions": [
+        "UK"
+      ],
+      "domains": [
+        "forceusa.co.uk",
+        "www.forceusa.co.uk"
+      ],
+      "priority": 2,
+      "affiliate_param_name": "avad",
+      "affiliate_tag": "",
+      "brand_slugs": [
+        "force-usa"
+      ],
+      "disclosure_label": "Check price at Force USA UK"
+    },
+    {
+      "id": "giant-lifting-us",
+      "name": "Giant Lifting",
+      "regions": [
+        "NA"
+      ],
+      "domains": [
+        "giantlifting.com",
+        "www.giantlifting.com"
+      ],
+      "priority": 2,
+      "affiliate_param_name": "ref",
+      "affiliate_tag": "",
+      "brand_slugs": [
+        "giant-lifting"
+      ],
+      "disclosure_label": "Check price at Giant Lifting"
+    },
+    {
+      "id": "mikolo-us",
+      "name": "Mikolo Fitness",
+      "regions": [
+        "NA"
+      ],
+      "domains": [
+        "gym-mikolo.com",
+        "www.gym-mikolo.com"
+      ],
+      "priority": 3,
+      "affiliate_param_name": "ref",
+      "affiliate_tag": "",
+      "brand_slugs": [
+        "mikolo"
+      ],
+      "disclosure_label": "Check price at Mikolo"
+    },
+    {
+      "id": "major-fitness-us",
+      "name": "Major Fitness",
+      "regions": [
+        "NA"
+      ],
+      "domains": [
+        "majorfitness.com",
+        "www.majorfitness.com",
+        "major-lutie.com"
+      ],
+      "priority": 3,
+      "affiliate_param_name": "ref",
+      "affiliate_tag": "",
+      "brand_slugs": [
+        "major-fitness"
+      ],
+      "disclosure_label": "Check price at Major Fitness"
+    },
+    {
+      "id": "griffin-fitness-us",
+      "name": "Griffin Fitness",
+      "regions": [
+        "NA"
+      ],
+      "domains": [
+        "griffin.fitness",
+        "www.griffin.fitness"
+      ],
+      "priority": 2,
+      "affiliate_param_name": "ref",
+      "affiliate_tag": "",
+      "brand_slugs": [
+        "griffin-fitness"
+      ],
+      "disclosure_label": "Check price at Griffin Fitness"
+    },
+    {
+      "id": "darko-lifting-us",
+      "name": "Darko Lifting",
+      "regions": [
+        "NA"
+      ],
+      "domains": [
+        "darkolifting.com",
+        "www.darkolifting.com"
+      ],
+      "priority": 2,
+      "affiliate_param_name": "ref",
+      "affiliate_tag": "",
+      "brand_slugs": [
+        "darko-lifting"
+      ],
+      "disclosure_label": "Check price at Darko Lifting"
+    },
+    {
+      "id": "gymreapers-us",
+      "name": "Gymreapers",
+      "regions": [
+        "NA",
+        "EU",
+        "UK"
+      ],
+      "domains": [
+        "gymreapers.com",
+        "www.gymreapers.com"
+      ],
+      "priority": 2,
+      "affiliate_param_name": "ref",
+      "affiliate_tag": "",
+      "brand_slugs": [
+        "gymreapers"
+      ],
+      "disclosure_label": "Check price at Gymreapers"
+    },
+    {
+      "id": "abmat-us",
+      "name": "AbMat",
+      "regions": [
+        "NA"
+      ],
+      "domains": [
+        "abmat.com",
+        "www.abmat.com"
+      ],
+      "priority": 2,
+      "affiliate_param_name": "ref",
+      "affiliate_tag": "",
+      "brand_slugs": [
+        "abmat"
+      ],
+      "disclosure_label": "Check price at AbMat"
+    },
+    {
+      "id": "strength-shop-eu",
+      "name": "Strength Shop EU",
+      "regions": [
+        "EU"
+      ],
+      "domains": [
+        "strengthshop.eu",
+        "www.strengthshop.eu",
+        "strengthshop.de",
+        "www.strengthshop.de"
+      ],
+      "priority": 1,
+      "affiliate_param_name": "ref",
+      "affiliate_tag": "",
+      "brand_slugs": [
+        "strength-shop"
+      ],
+      "disclosure_label": "Check price at Strength Shop EU"
+    },
+    {
+      "id": "strength-shop-uk",
+      "name": "Strength Shop UK",
+      "regions": [
+        "UK"
+      ],
+      "domains": [
+        "strengthshop.co.uk",
+        "www.strengthshop.co.uk"
+      ],
+      "priority": 1,
+      "affiliate_param_name": "ref",
+      "affiliate_tag": "",
+      "brand_slugs": [
+        "strength-shop"
+      ],
+      "disclosure_label": "Check price at Strength Shop UK"
+    },
+    {
+      "id": "megafitness-de",
+      "name": "Megafitness (ATX EU)",
+      "regions": [
+        "EU"
+      ],
+      "domains": [
+        "megafitness.shop",
+        "www.megafitness.shop"
+      ],
+      "priority": 2,
+      "affiliate_param_name": "ref",
+      "affiliate_tag": "",
+      "brand_slugs": [
+        "atx-fitness"
+      ],
+      "disclosure_label": "Check price at Megafitness"
+    },
+    {
+      "id": "eleiko-direct",
+      "name": "Eleiko Official",
+      "regions": [
+        "NA",
+        "EU",
+        "UK",
+        "JP"
+      ],
+      "domains": [
+        "eleiko.com",
+        "www.eleiko.com",
+        "shop.eleiko.com"
+      ],
+      "priority": 2,
+      "affiliate_param_name": "utm_source",
+      "affiliate_tag": "",
+      "brand_slugs": [
+        "eleiko"
+      ],
+      "disclosure_label": "Visit Eleiko official store"
+    },
+    {
+      "id": "amazon-us",
+      "name": "Amazon US",
+      "regions": [
+        "NA"
+      ],
+      "domains": [
+        "amazon.com",
+        "www.amazon.com"
+      ],
+      "priority": 8,
+      "affiliate_param_name": "tag",
+      "affiliate_tag": "",
+      "disclosure_label": "Check price on Amazon US"
+    },
+    {
+      "id": "amazon-de",
+      "name": "Amazon DE",
+      "regions": [
+        "EU"
+      ],
+      "domains": [
+        "amazon.de",
+        "www.amazon.de"
+      ],
+      "priority": 8,
+      "affiliate_param_name": "tag",
+      "affiliate_tag": "",
+      "disclosure_label": "Check price on Amazon DE"
+    },
+    {
+      "id": "amazon-fr",
+      "name": "Amazon FR",
+      "regions": [
+        "EU"
+      ],
+      "domains": [
+        "amazon.fr",
+        "www.amazon.fr"
+      ],
+      "priority": 8,
+      "affiliate_param_name": "tag",
+      "affiliate_tag": "",
+      "disclosure_label": "Check price on Amazon FR"
+    },
+    {
+      "id": "amazon-es",
+      "name": "Amazon ES",
+      "regions": [
+        "EU"
+      ],
+      "domains": [
+        "amazon.es",
+        "www.amazon.es"
+      ],
+      "priority": 8,
+      "affiliate_param_name": "tag",
+      "affiliate_tag": "",
+      "disclosure_label": "Check price on Amazon ES"
+    },
+    {
+      "id": "amazon-uk",
+      "name": "Amazon UK",
+      "regions": [
+        "UK"
+      ],
+      "domains": [
+        "amazon.co.uk",
+        "www.amazon.co.uk"
+      ],
+      "priority": 8,
+      "affiliate_param_name": "tag",
+      "affiliate_tag": "",
+      "disclosure_label": "Check price on Amazon UK"
+    },
+    {
+      "id": "amazon-jp",
+      "name": "Amazon JP",
+      "regions": [
+        "JP"
+      ],
+      "domains": [
+        "amazon.co.jp",
+        "www.amazon.co.jp"
+      ],
+      "priority": 8,
+      "affiliate_param_name": "tag",
+      "affiliate_tag": "",
+      "disclosure_label": "Check price on Amazon JP"
+    },
+    {
+      "id": "official-direct",
+      "name": "Official Store",
+      "regions": [
+        "NA",
+        "EU",
+        "UK",
+        "JP"
+      ],
+      "domains": [],
+      "priority": 10,
+      "affiliate_param_name": "utm_source",
+      "affiliate_tag": "",
+      "disclosure_label": "Visit official product page"
+    }
+  ],
+  "curated_vs": [
+    {
+      "pair_slug": "rogue-rm-4-vs-rep-pr-5000-4-post",
+      "entity_type": "rack_model",
+      "left_slug": "rogue-rm-4",
+      "right_slug": "rep-pr-5000-4-post",
+      "title": "Rogue RM-4 Monster vs REP PR-5000",
+      "highlight_reason": "Flagship 1-inch ecosystem showdown: true 76.2×76.2mm imperial uprights with 50.8mm spacing and keyhole slots vs metric 75×75mm uprights with 50mm spacing.",
+      "priority": 1
+    },
+    {
+      "pair_slug": "rogue-rml-490-vs-rep-pr-4000-4-post",
+      "entity_type": "rack_model",
+      "left_slug": "rogue-rml-490",
+      "right_slug": "rep-pr-4000-4-post",
+      "title": "Rogue RML-490 vs REP PR-4000",
+      "highlight_reason": "5/8-inch (15.875mm) Westside bench-zone clash: true 76.2×76.2mm frame with 1092.2mm inside width vs metric 75×75mm frame with 1041.4mm inside width.",
+      "priority": 2
+    },
+    {
+      "pair_slug": "bos-manticore-4-post-vs-rogue-rm-4",
+      "entity_type": "rack_model",
+      "left_slug": "bos-manticore-4-post",
+      "right_slug": "rogue-rm-4",
+      "title": "Bells of Steel Manticore vs Rogue RM-4 Monster",
+      "highlight_reason": "Both share true 76.2×76.2mm tubing, 25.4mm (1\") holes, 50.8mm spacing, keyhole side slots, and 1092.2mm (43\") inside width for high cross-brand compatibility.",
+      "priority": 3
+    },
+    {
+      "pair_slug": "bos-hydra-4-post-vs-rep-pr-4000-4-post",
+      "entity_type": "rack_model",
+      "left_slug": "bos-hydra-4-post",
+      "right_slug": "rep-pr-4000-4-post",
+      "title": "Bells of Steel Hydra vs REP PR-4000",
+      "highlight_reason": "True 76.2×76.2mm (3\"×3\") imperial Hydra vs metric 75×75mm PR-4000: both use 5/8\" (15.875mm) holes, creating a classic one-way 1.2mm bracket fit rule.",
+      "priority": 4
+    },
+    {
+      "pair_slug": "rogue-rml-490-vs-titan-x-3-flat-foot",
+      "entity_type": "rack_model",
+      "left_slug": "rogue-rml-490",
+      "right_slug": "titan-x-3-flat-foot",
+      "title": "Rogue RML-490 vs Titan X-3 Flat Foot",
+      "highlight_reason": "True 76.2mm/5/8\" bolt-down Monster Lite vs metric 75mm/11/16\" (17.4625mm) flat-foot X-3 with 3 bottom holes blocked by welded gussets.",
+      "priority": 5
+    },
+    {
+      "pair_slug": "rep-pr-5000-4-post-vs-bos-manticore-4-post",
+      "entity_type": "rack_model",
+      "left_slug": "rep-pr-5000-4-post",
+      "right_slug": "bos-manticore-4-post",
+      "title": "REP PR-5000 vs Bells of Steel Manticore",
+      "highlight_reason": "Metric 75×75mm / 50mm spacing (no keyhole) vs true 76.2×76.2mm / 50.8mm spacing (keyhole side slots): watch 0.8mm/hole drift on 2-pin attachments.",
+      "priority": 6
+    },
+    {
+      "pair_slug": "giant-axis-power-rack-vs-rep-pr-5000-4-post",
+      "entity_type": "rack_model",
+      "left_slug": "giant-axis-power-rack",
+      "right_slug": "rep-pr-5000-4-post",
+      "title": "Giant Lifting AXIS 3X vs REP PR-5000",
+      "highlight_reason": "Two metric 75×75mm / 50mm-pitch ecosystems: Giant uses 25mm holes and 1066.8mm inside width vs REP's 25.4mm (1\") holes and 1041.4mm inside width.",
+      "priority": 7
+    },
+    {
+      "pair_slug": "atx-prx-820-vs-eleiko-prestera-power-rack",
+      "entity_type": "rack_model",
+      "left_slug": "atx-prx-820",
+      "right_slug": "eleiko-prestera-power-rack",
+      "title": "ATX PRX-820 vs Eleiko Prestera",
+      "highlight_reason": "European flagship showdown: German 80×80mm / 21mm-hole (2000kg rated) architecture vs Swedish 70×70mm / 16mm-hole competition system.",
+      "priority": 8
+    },
+    {
+      "pair_slug": "atx-prx-810-vs-strength-shop-riot-mrr-75-standard",
+      "entity_type": "rack_model",
+      "left_slug": "atx-prx-810",
+      "right_slug": "strength-shop-riot-mrr-75-standard",
+      "title": "ATX PRX-810 vs Strength Shop Riot MRR 75",
+      "highlight_reason": "Two EU heavyweights that do not share attachments: ATX 800 uses 80×80mm with proprietary 21mm holes vs Riot MRR 75 using 75×75mm with 17mm holes.",
+      "priority": 9
+    },
+    {
+      "pair_slug": "strength-shop-riot-mrr-75-standard-vs-rep-pr-4000-4-post",
+      "entity_type": "rack_model",
+      "left_slug": "strength-shop-riot-mrr-75-standard",
+      "right_slug": "rep-pr-4000-4-post",
+      "title": "Strength Shop Riot MRR 75 vs REP PR-4000",
+      "highlight_reason": "Both share 75×75mm tubing and 50/25mm spacing, but Riot uses 17mm holes (16mm pins) vs PR-4000's 15.875mm (5/8\") holes—one-way pin tolerance alert.",
+      "priority": 10
+    },
+    {
+      "pair_slug": "prx-profile-pro-v2-folding-vs-rogue-rml-3w",
+      "entity_type": "rack_model",
+      "left_slug": "prx-profile-pro-v2-folding",
+      "right_slug": "rogue-rml-3w",
+      "title": "PRx Profile PRO V2 vs Rogue RML-3W",
+      "highlight_reason": "Garage folding wall-rack battle: vertical gas-shock fold-up vs horizontal fold-back wings, both true 76.2×76.2mm with 5/8\" (15.875mm) Westside holes.",
+      "priority": 11
+    },
+    {
+      "pair_slug": "prx-profile-pro-v1-folding-vs-prx-profile-pro-v2-folding",
+      "entity_type": "rack_model",
+      "left_slug": "prx-profile-pro-v1-folding",
+      "right_slug": "prx-profile-pro-v2-folding",
+      "title": "PRx Profile PRO V1 (1\") vs V2 (5/8\")",
+      "highlight_reason": "Critical generation split (pre- vs post-Aug 2023): V1 uses 25.4mm (1\") holes on 50.8mm pitch, while V2 switches to 15.875mm (5/8\") with 25.4mm bench zone.",
+      "priority": 12
+    },
+    {
+      "pair_slug": "rogue-rm-4-vs-rogue-rml-490",
+      "entity_type": "rack_model",
+      "left_slug": "rogue-rm-4",
+      "right_slug": "rogue-rml-490",
+      "title": "Rogue RM-4 Monster vs Rogue RML-490 Monster Lite",
+      "highlight_reason": "1-inch (25.4mm) hardware with keyhole side slots vs 5/8-inch (15.875mm) hardware with Westside 1-inch bench-zone spacing on identical 76.2mm uprights.",
+      "priority": 13
+    },
+    {
+      "pair_slug": "rep-pr-5000-4-post-vs-rep-pr-4000-4-post",
+      "entity_type": "rack_model",
+      "left_slug": "rep-pr-5000-4-post",
+      "right_slug": "rep-pr-4000-4-post",
+      "title": "REP PR-5000 vs REP PR-4000",
+      "highlight_reason": "Same 75×75mm uprights and 1041.4mm (41\") inside width: choose 25.4mm (1\") uniform 50mm pitch for modularity or 5/8\" Westside bench spacing for fine J-cup steps.",
+      "priority": 14
+    },
+    {
+      "pair_slug": "rep-pr-5000-4-post-vs-titan-series-power-rack",
+      "entity_type": "rack_model",
+      "left_slug": "rep-pr-5000-4-post",
+      "right_slug": "titan-series-power-rack",
+      "title": "REP PR-5000 vs Titan TITAN Series",
+      "highlight_reason": "Metric 75×75mm / 1-inch showdown with subtle drift: REP uses 50mm hole centers vs Titan's imperial 50.8mm (2\") centers, causing 3.2mm drift across 4 holes.",
+      "priority": 15
+    },
+    {
+      "pair_slug": "titan-x-3-flat-foot-vs-rep-pr-4000-4-post",
+      "entity_type": "rack_model",
+      "left_slug": "titan-x-3-flat-foot",
+      "right_slug": "rep-pr-4000-4-post",
+      "title": "Titan X-3 Flat Foot vs REP PR-4000",
+      "highlight_reason": "Both use 75×75mm tubing, but Titan's 11/16\" (17.4625mm) holes on 50.8mm centers vs REP's 5/8\" (15.875mm) holes on 50mm centers affect 2-pin fit and gusset clearance.",
+      "priority": 16
+    },
+    {
+      "pair_slug": "titan-x-3-flat-foot-vs-rogue-rml-390f",
+      "entity_type": "rack_model",
+      "left_slug": "titan-x-3-flat-foot",
+      "right_slug": "rogue-rml-390f",
+      "title": "Titan X-3 Flat Foot vs Rogue RML-390F",
+      "highlight_reason": "Head-to-head flat-foot cages: both have welded bottom gussets blocking 3 lower holes, comparing metric 75mm/11/16\" vs true 76.2mm/5/8\" hardware.",
+      "priority": 17
+    },
+    {
+      "pair_slug": "force-usa-myrack-modular-vs-titan-t-3-power-rack",
+      "entity_type": "rack_model",
+      "left_slug": "force-usa-myrack-modular",
+      "right_slug": "titan-t-3-power-rack",
+      "title": "Force USA MyRack vs Titan T-3",
+      "highlight_reason": "Value garage-rack face-off: 60×60mm / 5/8\" modular MyRack vs 50.8×76.2mm (2\"×3\") / 11/16\" Titan T-3 with heavy-duty upright depth.",
+      "priority": 18
+    },
+    {
+      "pair_slug": "mikolo-k6-2-0-vs-major-fitness-f22-pro",
+      "entity_type": "rack_model",
+      "left_slug": "mikolo-k6-2-0",
+      "right_slug": "major-fitness-f22-pro",
+      "title": "Mikolo K6-2.0 vs Major Fitness F22 Pro",
+      "highlight_reason": "Budget all-in-one cable racks with 1\" holes and 50.8mm pitch: 50.8×50.8mm (2\"×2\") K6-2.0 vs 50.8×76.2mm (2\"×3\") 12-gauge F22 Pro.",
+      "priority": 19
+    },
+    {
+      "pair_slug": "force-usa-g6-vs-mikolo-m4-2-0",
+      "entity_type": "rack_model",
+      "left_slug": "force-usa-g6",
+      "right_slug": "mikolo-m4-2-0",
+      "title": "Force USA G6 vs Mikolo M4-2.0",
+      "highlight_reason": "All-in-one Smith functional trainers on 2\"×2\" tubing: G6 uses 5/8\" holes with Westside bench zone vs M4-2.0's 1\" holes on 2\" centers.",
+      "priority": 20
+    },
+    {
+      "pair_slug": "rep-pr-5000-4-post-vs-atx-prx-810",
+      "entity_type": "rack_model",
+      "left_slug": "rep-pr-5000-4-post",
+      "right_slug": "atx-prx-810",
+      "title": "REP PR-5000 vs ATX PRX-810",
+      "highlight_reason": "Metric pitch parity (50mm) does not mean cross-fit: REP PR-5000 is 75×75mm / 25.4mm holes vs ATX PRX-810 true 80×80mm / 21mm German heavy-duty uprights.",
+      "priority": 21
+    },
+    {
+      "pair_slug": "atx-prx-810-vs-eleiko-xf-80-power-rack",
+      "entity_type": "rack_model",
+      "left_slug": "atx-prx-810",
+      "right_slug": "eleiko-xf-80-power-rack",
+      "title": "ATX PRX-810 vs Eleiko XF 80",
+      "highlight_reason": "Rare 80×80mm / 50mm-pitch European duel: ATX uses 21mm holes (20mm pins) and 2000kg rating vs Eleiko XF 80's 16mm holes and 2400mm height.",
+      "priority": 22
+    },
+    {
+      "pair_slug": "atx-prx-750-vs-eleiko-prestera-power-rack",
+      "entity_type": "rack_model",
+      "left_slug": "atx-prx-750",
+      "right_slug": "eleiko-prestera-power-rack",
+      "title": "ATX PRX-750 vs Eleiko Prestera",
+      "highlight_reason": "Both share 70×70mm uprights and 50mm hole spacing, yet ATX's 21mm holes and Eleiko's 16mm holes keep their J-cups and spotters incompatible.",
+      "priority": 23
+    },
+    {
+      "pair_slug": "atx-prx-720-vs-atx-prx-810",
+      "entity_type": "rack_model",
+      "left_slug": "atx-prx-720",
+      "right_slug": "atx-prx-810",
+      "title": "ATX PRX-720 (70mm) vs ATX PRX-810 (80mm)",
+      "highlight_reason": "Shared 21mm ATX pins do not swap across series: PRX-720 uses 70×70mm tubing (800kg rated) vs PRX-810 80×80mm tubing (2000kg rated).",
+      "priority": 24
+    },
+    {
+      "pair_slug": "eleiko-prestera-power-rack-vs-eleiko-prestera-stainless-power-rack",
+      "entity_type": "rack_model",
+      "left_slug": "eleiko-prestera-power-rack",
+      "right_slug": "eleiko-prestera-stainless-power-rack",
+      "title": "Eleiko Prestera Powder Coat vs Stainless",
+      "highlight_reason": "Identical 70×70mm / 16mm Prestera geometry, except powder coat uses 50mm spacing while stainless upgrades to 25mm micro-spacing throughout.",
+      "priority": 25
+    },
+    {
+      "pair_slug": "strength-shop-riot-mrr-75-standard-vs-titan-x-3-flat-foot",
+      "entity_type": "rack_model",
+      "left_slug": "strength-shop-riot-mrr-75-standard",
+      "right_slug": "titan-x-3-flat-foot",
+      "title": "Strength Shop Riot MRR 75 vs Titan X-3 Flat Foot",
+      "highlight_reason": "EU vs US 75×75mm cousins: 17mm holes on 50/25mm metric pitch (1800–2300mm heights) vs 17.4625mm (11/16\") holes on 50.8/25.4mm imperial pitch.",
+      "priority": 26
+    },
+    {
+      "pair_slug": "strength-shop-riot-mrr-75-folding-wall-vs-rep-pr-4100-folding",
+      "entity_type": "rack_model",
+      "left_slug": "strength-shop-riot-mrr-75-folding-wall",
+      "right_slug": "rep-pr-4100-folding",
+      "title": "Strength Shop Riot MRR 75 Folding vs REP PR-4100",
+      "highlight_reason": "Space-saving 75×75mm wall-mounted folding racks: EU 17mm hole / 483.5mm shallow depth vs US 15.875mm (5/8\") / 546.1–1041.4mm options.",
+      "priority": 27
+    },
+    {
+      "pair_slug": "bos-hydra-flat-foot-vs-rogue-rml-390f",
+      "entity_type": "rack_model",
+      "left_slug": "bos-hydra-flat-foot",
+      "right_slug": "rogue-rml-390f",
+      "title": "Bells of Steel Hydra Flat Foot vs Rogue RML-390F",
+      "highlight_reason": "True 76.2×76.2mm / 5/8\" flat-foot rivalry: Hydra omits welded corner gussets for full bottom-hole access vs RML-390F's gusset blocking 3 holes.",
+      "priority": 28
+    },
+    {
+      "pair_slug": "rogue-r-3-vs-titan-t-3-power-rack",
+      "entity_type": "rack_model",
+      "left_slug": "rogue-r-3",
+      "right_slug": "titan-t-3-power-rack",
+      "title": "Rogue R-3 Infinity vs Titan T-3",
+      "highlight_reason": "Classic 2\"×3\" (50.8×76.2mm) Westside comparison: Rogue's 5/8\" (15.875mm) holes vs Titan's 11/16\" (17.4625mm) holes.",
+      "priority": 29
+    },
+    {
+      "pair_slug": "giant-axis-power-rack-vs-titan-series-power-rack",
+      "entity_type": "rack_model",
+      "left_slug": "giant-axis-power-rack",
+      "right_slug": "titan-series-power-rack",
+      "title": "Giant Lifting AXIS 3X vs Titan TITAN Series",
+      "highlight_reason": "Value 75×75mm heavy racks: Giant uses 25mm holes and 50mm centers (80\"/92\" options) vs Titan's 25.4mm (1\") holes, keyhole slots, and 50.8mm centers.",
+      "priority": 30
+    },
+    {
+      "pair_slug": "giant-wall-rack-2-0-3x-vs-prx-profile-pro-v2-folding",
+      "entity_type": "rack_model",
+      "left_slug": "giant-wall-rack-2-0-3x",
+      "right_slug": "prx-profile-pro-v2-folding",
+      "title": "Giant Wall Rack 2.0 (3X) vs PRx Profile PRO V2",
+      "highlight_reason": "Wall-mount garage decision: 75×75mm / 25mm-hole / 50mm-pitch horizontal swing-in vs true 76.2×76.2mm / 5/8\"-hole vertical gas-assist fold-up.",
+      "priority": 31
+    },
+    {
+      "pair_slug": "mikolo-p5-vs-bos-manticore-4-post",
+      "entity_type": "rack_model",
+      "left_slug": "mikolo-p5",
+      "right_slug": "bos-manticore-4-post",
+      "title": "Mikolo P5 vs Bells of Steel Manticore",
+      "highlight_reason": "True 76.2×76.2mm / 1\" / 50.8mm-pitch geometry at different tiers: P5's 12-gauge budget frame without keyholes vs Manticore's keyhole ecosystem.",
+      "priority": 32
+    },
+    {
+      "pair_slug": "major-fitness-f22-vs-major-fitness-f22-pro",
+      "entity_type": "rack_model",
+      "left_slug": "major-fitness-f22",
+      "right_slug": "major-fitness-f22-pro",
+      "title": "Major Fitness F22 vs F22 Pro",
+      "highlight_reason": "Critical spec jump on the same 50.8×76.2mm footprint: Standard 14-ga F22 has 14 holes at 100mm spacing vs Pro 12-ga's 31 holes at 50.8mm spacing.",
+      "priority": 33
+    },
+    {
+      "pair_slug": "mikolo-k6-1-0-vs-mikolo-k6-2-0",
+      "entity_type": "rack_model",
+      "left_slug": "mikolo-k6-1-0",
+      "right_slug": "mikolo-k6-2-0",
+      "title": "Mikolo K6-1.0 (4\" Pitch) vs K6-2.0 (2\" Pitch)",
+      "highlight_reason": "Generational hole-spacing upgrade on 50.8×50.8mm / 1\" uprights: K6-2.0 halves pitch from 101.6mm (4\") to 50.8mm (2\") for far better bench/squat setups.",
+      "priority": 34
+    },
+    {
+      "pair_slug": "rogue-rm-3w-vs-prx-profile-pro-v1-folding",
+      "entity_type": "rack_model",
+      "left_slug": "rogue-rm-3w",
+      "right_slug": "prx-profile-pro-v1-folding",
+      "title": "Rogue RM-3W vs PRx Profile PRO V1 (1\")",
+      "highlight_reason": "1-inch folding wall racks on true 76.2×76.2mm / 50.8mm spacing: RM-3W adds side keyhole slots while PRx folds vertically for tighter wall depth.",
+      "priority": 35
+    },
+    {
+      "pair_slug": "rogue-monster-sandwich-j-cup-vs-rep-pr-5000-sandwich-j-cups-2-0",
+      "entity_type": "attachment",
+      "left_slug": "rogue-monster-sandwich-j-cup",
+      "right_slug": "rep-pr-5000-sandwich-j-cups-2-0",
+      "title": "Rogue Monster Sandwich J-Cup vs REP PR-5000 Sandwich 2.0",
+      "highlight_reason": "Single-pin 1\" J-cup duel: Rogue's 76.2mm bracket fits REP 75mm uprights with +1.2mm play (shim with UHMW), while REP's 75mm bracket binds on Rogue 76.2mm posts.",
+      "priority": 36
+    },
+    {
+      "pair_slug": "rogue-monster-spotter-arms-2-vs-rep-pr-5000-spotter-arms",
+      "entity_type": "attachment",
+      "left_slug": "rogue-monster-spotter-arms-2",
+      "right_slug": "rep-pr-5000-spotter-arms",
+      "title": "Rogue Monster Spotter Arms 2.0 vs REP PR-5000 Spotter Arms 2.0",
+      "highlight_reason": "2-pin center span drift test: Rogue uses 203.2mm (8\") pin spacing vs REP's 200.0mm spacing—a 3.2mm mismatch that prevents cross-locking both pins.",
+      "priority": 37
+    },
+    {
+      "pair_slug": "rogue-ml-spotter-arms-vs-titan-x-3-quickslide-spotter-arms",
+      "entity_type": "attachment",
+      "left_slug": "rogue-ml-spotter-arms",
+      "right_slug": "titan-x-3-quickslide-spotter-arms",
+      "title": "Rogue SAML-24 Spotter Arms vs Titan X-3 QuickSlide Spotter Arms",
+      "highlight_reason": "Shared 203.2mm (8\") 2-pin center span, but check bracket width (76.2mm vs 75mm) and safety pin fit inside Titan's 17.4625mm (11/16\") holes.",
+      "priority": 38
+    },
+    {
+      "pair_slug": "bos-manticore-sandwich-j-cups-vs-rogue-monster-sandwich-j-cup",
+      "entity_type": "attachment",
+      "left_slug": "bos-manticore-sandwich-j-cups",
+      "right_slug": "rogue-monster-sandwich-j-cup",
+      "title": "Bells of Steel Manticore J-Cups vs Rogue Monster Sandwich J-Cups",
+      "highlight_reason": "Both built for true 76.2×76.2mm uprights with 25.4mm (1\") single pins—one of the cleanest cross-brand L1 exact-fit swaps in North America.",
+      "priority": 39
+    },
+    {
+      "pair_slug": "atx-800-j-hooks-vs-eleiko-prestera-j-cups",
+      "entity_type": "attachment",
+      "left_slug": "atx-800-j-hooks",
+      "right_slug": "eleiko-prestera-j-cups",
+      "title": "ATX 800 J-Hooks Type V vs Eleiko Prestera J-Cups",
+      "highlight_reason": "European flagship J-cup comparison: ATX 20mm pin / 80mm bracket vs Eleiko 16mm pin / 70mm bracket—zero interchangeability without dedicated racks.",
+      "priority": 40
+    }
+  ],
+  "guides": [
+    {
+      "slug": "75mm-metric-vs-3x3-imperial-compatibility",
+      "title": "75×75mm Metric vs True 3\"×3\" (76.2mm) Power Rack Compatibility",
+      "summary": "Why a 1.2mm upright width gap and 0.8mm per-hole spacing drift create one-way cross-brand attachment compatibility.",
+      "target_intent": "cross-brand-compatibility",
+      "related_rack_slugs": [
+        "rogue-rm-4",
+        "bos-manticore-4-post",
+        "bos-hydra-4-post",
+        "rep-pr-5000-4-post",
+        "rep-pr-4000-4-post",
+        "giant-axis-power-rack"
+      ],
+      "related_attachment_slugs": [
+        "rogue-monster-sandwich-j-cup",
+        "rep-pr-5000-sandwich-j-cups-2-0",
+        "rogue-monster-spotter-arms-2",
+        "rep-pr-5000-spotter-arms"
+      ],
+      "sections": [
+        {
+          "heading": "Why 1.2 mm Is Strictly One-Way",
+          "body": "True North American 3\"×3\" uprights (Rogue Monster, Rogue Monster Lite, Bells of Steel Manticore, Bells of Steel Hydra, PRx Profile PRO) measure 76.2×76.2mm. Metric uprights often marketed as 3\"×3\" (REP PR-4000/PR-5000, Titan X-3/TITAN Series, Giant Lifting AXIS 3X, Strength Shop Riot MRR 75) actually measure 75.0×75.0mm. A 76.2mm bracket slides over a 75.0mm post with +1.20mm total play—easily tuned to a crisp slip fit with 0.45mm UHMW adhesive tape per inner cheek—whereas a tight 75.0mm bracket binds and strips powder coat on a 76.2mm upright."
+        },
+        {
+          "heading": "Multi-Pin Hole Spacing Drift (50.8 mm vs 50.0 mm)",
+          "body": "Single-pin accessories such as J-cups and landmines ignore vertical pitch completely. Multi-pin accessories do not. Over 4 hole spaces (203.2mm on Rogue Monster / BoS Manticore vs 200.0mm on REP PR-5000 / Giant AXIS 3X), the 0.8mm-per-hole difference accumulates to 3.2mm of drift. A 2-pin spotter arm or trolley lever arm will seat its primary pin and jam its secondary pin."
+        },
+        {
+          "heading": "Inside Width Stops Crossmembers and Pull-Up Bars",
+          "body": "Even when two brands share upright tubing and hole diameter, bolt-on crossmembers and pull-up bars stay brand-locked unless inside width matches: Rogue 3\"×3\" uses 1092.2mm (43\"), Titan and PRx use 1066.8mm (42\"), Giant AXIS uses 1066.8mm (42\"), Strength Shop Riot MRR 75 uses 1075mm, and REP PR-4000/PR-5000 uses 1041.4mm (41\")."
+        }
+      ]
+    },
+    {
+      "slug": "8ft-garage-ceiling-power-rack-guide",
+      "title": "8-Foot Garage Ceiling Power Rack & Standing OHP Clearance Guide",
+      "summary": "Account for horse stall mats, joist height, 93\" vs 80\" uprights, inverted pull-up bars, and 45lb bumper plate radius before ordering.",
+      "target_intent": "garage-space-planning",
+      "related_rack_slugs": [
+        "rep-pr-5000-4-post",
+        "rep-pr-4000-4-post",
+        "rogue-rm-4",
+        "rogue-rml-490",
+        "giant-axis-power-rack",
+        "atx-prx-810"
+      ],
+      "related_attachment_slugs": [
+        "rogue-monster-safety-straps",
+        "rep-pr-5000-strap-safeties-2-0"
+      ],
+      "sections": [
+        {
+          "heading": "93-Inch vs 80-Inch Uprights Under a 96-Inch Ceiling",
+          "body": "A standard 8-foot (96\" / 2438mm) garage ceiling rarely leaves 96\" usable height. Subtract 0.75\" (19mm) horse stall mats, garage door track drops, or concrete drainage slope, and a 93\" upright (2362mm) leaves under 2.5\" of static headroom. Unless you use an inverted multi-grip pull-up bar that drops grip height by roughly 6\", choose an 80\"–84\" (2032–2150mm) upright such as the 80\" REP PR-5000/PR-4000, 80\" Giant AXIS, or 2150mm ATX PRX-810."
+        },
+        {
+          "heading": "Standing Overhead Press (OHP) Plate Envelope",
+          "body": "Use the clearance formula: 1.20 × lifter height + 225mm (8.85\" radius of a standard 45lb/20kg bumper plate). For a 5'10\" (1780mm) lifter, standing lockout requires roughly 2361mm (92.9\"). Under an 8ft ceiling with mats, lifters over 5'8\" typically clip joists with full-size plates—switching to 25lb/10kg plates or seated pressing prevents impact."
+        },
+        {
+          "heading": "Assembly Margin & Cable Top-Pulley Height",
+          "body": "Check whether your rack tilts up during assembly or slides vertically under a ceiling beam. Add-on lat pulldown towers and functional trainer shrouds frequently add 2\"–4\" (50–100mm) above nominal upright height, pushing a 93\" frame past 96\"."
+        }
+      ]
+    },
+    {
+      "slug": "european-metric-power-racks-atx-eleiko-strength-shop",
+      "title": "European Metric Power Racks: ATX vs Eleiko vs Strength Shop Guide",
+      "summary": "Navigate Europe's three distinct metric standards—ATX 80×80/21mm, Eleiko 70×70/16mm, and Strength Shop 75×75/17mm—without costly cross-order mistakes.",
+      "target_intent": "regional-buying-guide",
+      "related_rack_slugs": [
+        "atx-prx-810",
+        "atx-prx-820",
+        "atx-prx-750",
+        "eleiko-prestera-power-rack",
+        "eleiko-prestera-stainless-power-rack",
+        "eleiko-xf-80-power-rack",
+        "strength-shop-riot-mrr-75-standard"
+      ],
+      "related_attachment_slugs": [
+        "atx-800-j-hooks",
+        "atx-800-spotter-arms",
+        "eleiko-prestera-j-cups",
+        "strength-shop-riot-mrr-sandwich-j-hooks"
+      ],
+      "sections": [
+        {
+          "heading": "Three Brands, Three Closed Pin Ecosystems",
+          "body": "European buyers often assume 'metric' means interchangeable. In reality, ATX 800 Series uses 80×80mm tubing with proprietary 21mm holes (20mm pins on 50mm pitch); Eleiko Prestera uses 70×70mm tubing with 16mm holes (50mm powder coat / 25mm stainless pitch); Eleiko XF 80 uses 80×80mm with 16mm holes; and Strength Shop Riot MRR 75 uses 75×75mm tubing with 17mm holes (16mm pins on 50/25mm pitch)."
+        },
+        {
+          "heading": "Why North American 3\"×3\" Parts Rarely Solve EU Needs",
+          "body": "Importing US 76.2mm / 1\" accessories adds freight and VAT while still missing hole diameter on ATX (21mm) and Eleiko (16mm). Strength Shop Riot MRR 75 is the closest bridge to 75×75mm metric racks such as REP PR-4000, though Riot's 17mm hole is 1.1mm larger than 5/8\" (15.875mm) hardware—meaning Riot 16mm pins fit tight or bind in 15.875mm uprights."
+        },
+        {
+          "heading": "Load Ratings & Basement Heights in Europe",
+          "body": "Many European brick cellars sit at 2100–2250mm clear height. Strength Shop Riot MRR 75 offers 1800mm, 2100mm, and 2300mm heights, and ATX PRX-810 starts at 2150mm with a 2000kg static rating, while Eleiko Prestera stands at 2353mm and targets full-height studios."
+        }
+      ]
+    },
+    {
+      "slug": "pin-hole-sizes-5-8-vs-11-16-vs-1-inch-adapter-guide",
+      "title": "Pin & Hole Sizes Explained: 5/8\", 11/16\", 1\" & 21mm Adapter Safety",
+      "summary": "Understand exact millimeter pin clearances across Rogue, REP, Titan, ATX, and Eleiko, and when adapter bushings are safe versus risky.",
+      "target_intent": "cross-brand-compatibility",
+      "related_rack_slugs": [
+        "rogue-rm-4",
+        "rogue-rml-490",
+        "titan-x-3-flat-foot",
+        "titan-t-3-power-rack",
+        "atx-prx-810",
+        "eleiko-prestera-power-rack"
+      ],
+      "related_attachment_slugs": [
+        "rogue-monster-matador",
+        "rogue-ml-matador",
+        "titan-x-3-j-hooks",
+        "atx-800-dip-bars"
+      ],
+      "sections": [
+        {
+          "heading": "The Five Hole Standards in Millimeters",
+          "body": "Exact hole sizes matter: 5/8\" = 15.875mm (Rogue Monster Lite, REP PR-4000, BoS Hydra, PRx V2), 16mm = 16.0mm (Eleiko Prestera & XF 80), 11/16\" = 17.4625mm (Titan T-3 & X-3, comparable to Strength Shop Riot MRR 75's 17.0mm), ATX proprietary = 21.0mm (ATX 600/700/800 using 20mm pins), and 1\" = 25.4mm (Rogue Monster, REP PR-5000, BoS Manticore, Titan Series, Giant 3X 25.0mm)."
+        },
+        {
+          "heading": "Using 5/8\" Accessories in 1\" Holes with Adapter Sleeves",
+          "body": "Stepping a 15.875mm pin up to a 25.4mm upright hole requires a 4.76mm-wall steel or Delrin/nylon adapter bushing—or utilizing 5/8\" keyhole side slots on racks like Rogue Monster and Bells of Steel Manticore. Unsleeved 5/8\" pins inside 1\" holes wobble sharply under load and notch powder coat."
+        },
+        {
+          "heading": "Safety-Critical Rule for Heavy Loads",
+          "body": "Adapter sleeves work cleanly for lightweight single-pin accessories like band pegs, landmines, and change-plate horns. For safety-critical load-bearing items—spotter arms, safety straps, J-cups, and jammer arms—always verify full shear engagement and manufacturer load rating before loading heavy squats or bench presses."
+        }
+      ]
+    },
+    {
+      "slug": "flat-foot-gusset-and-folding-wall-rack-clearance",
+      "title": "Flat-Foot Corner Gussets & Folding Wall-Rack Clearance Guide",
+      "summary": "Avoid blocked lower upright holes, bench-foot collisions, and PRx V1/V2 generation surprises when shopping no-bolt or wall-mounted racks.",
+      "target_intent": "garage-space-planning",
+      "related_rack_slugs": [
+        "rogue-rml-390f",
+        "titan-x-3-flat-foot",
+        "bos-hydra-flat-foot",
+        "prx-profile-pro-v1-folding",
+        "prx-profile-pro-v2-folding",
+        "rogue-rml-3w",
+        "strength-shop-riot-mrr-75-folding-wall"
+      ],
+      "related_attachment_slugs": [
+        "prx-v1-3x3-j-cups",
+        "prx-3x3-sandwich-j-cups-5-8",
+        "prx-v1-spotter-arms",
+        "prx-v2-spotter-arms"
+      ],
+      "sections": [
+        {
+          "heading": "Welded Gussets Block the Bottom 3 Holes",
+          "body": "No-bolt flat-foot racks such as the Rogue RML-390F and Titan X-3 Flat Foot weld triangular corner gussets across the rear foot junction, blocking roughly 3 bottom upright holes. This stops low roller attachments, deadlift band anchors, or safety pin insertions near floor level, and can kick the rear foot of an adjustable bench out of position during flat/incline presses. Bolt-down models and gusset-free designs like Bells of Steel Hydra Flat Foot keep full hole access."
+        },
+        {
+          "heading": "PRx Profile PRO V1 vs V2 Generation Split",
+          "body": "Before buying used PRx attachments or Profile PRO racks, confirm the manufacture date. V1 (pre-August 2023) uses 25.4mm (1\") holes on 50.8mm centers. V2 (2023+) switched to 15.875mm (5/8\") holes with a 25.4mm Westside bench zone. Both keep true 76.2×76.2mm uprights and 2057.4 / 2260.6 / 2413mm (81\"/89\"/95\") height tiers."
+        },
+        {
+          "heading": "Vertical Fold-Up vs Horizontal Fold-Back Walls",
+          "body": "Gas-assist vertical racks like PRx Profile PRO fold flat against the wall with minimal side swing but require extra ceiling height at the top hinge arc. Horizontal fold-back racks like Rogue RML-3W (546mm / 1054mm depth variants) and Strength Shop Riot MRR 75 Folding (483.5mm) need clear lateral wall space for their hinged arms to swing open."
+        }
+      ]
+    },
+    {
+      "slug": "rack-depth-24-vs-30-vs-41-inch-incline-bench-guide",
+      "title": "Rack Depth 24\" vs 30\" vs 41\": Incline Bench & Walkout Space Guide",
+      "summary": "Pick the right cage depth for squatting inside the rack, hitting 30°–45° incline presses without bar strikes, and storing plates on rear uprights.",
+      "target_intent": "rack-selection",
+      "related_rack_slugs": [
+        "rogue-rm-4",
+        "rogue-rml-490",
+        "rogue-rml-390f",
+        "rep-pr-5000-4-post",
+        "giant-axis-power-rack",
+        "atx-prx-810",
+        "atx-prx-820"
+      ],
+      "related_attachment_slugs": [
+        "rogue-monster-safety-straps",
+        "rep-pr-5000-strap-safeties-2-0",
+        "atx-800-safety-straps"
+      ],
+      "sections": [
+        {
+          "heading": "24-Inch (610mm) Shallow Cages: Incline Bench Collisions",
+          "body": "A 24\"-deep rack saves floor space but pulls the rear crossmember right behind your head. Setting an adjustable bench to 30°–45° inside a 24\" rack frequently causes the rear bench leg to hit the crossmember or forces the bar path into the front upright on press-out. For incline work, lifters typically move the bench outside the cage using front spotter arms."
+        },
+        {
+          "heading": "30-Inch (762mm) Sweet Spot for Most Home Gyms",
+          "body": "30\" (750–762mm, e.g., REP PR-5000/PR-4000 30\", Titan X-3 30\", Rogue RML-390F, ATX PRX-810 750mm) provides clean inside walkout space for squats and unobstructed flat and incline pressing while keeping total room footprint compact."
+        },
+        {
+          "heading": "41\"–47\" (1041–1200mm) Commercial Walkout Depth",
+          "body": "Deep cages like Rogue RM-4/RML-490 (1092.2mm / 43\"), Giant AXIS (1041.4mm / 41\"), Eleiko Prestera (1050mm), and ATX PRX-820 (1200mm) let lifters step back comfortably with heavy walkouts and mount plate storage without interfering with 45lb plates during bench presses inside the uprights."
+        }
+      ]
+    },
+    {
+      "slug": "single-car-garage-10ft-barbell-loading-clearance",
+      "title": "Single-Car Garage (10ft Wide) Barbell Loading & Wall Clearance Guide",
+      "summary": "Why an 86.6\" Olympic bar leaves just 16.7\" per side in a 120\" bay, and when a 72\" shorty bar saves your knuckles and drywall.",
+      "target_intent": "garage-space-planning",
+      "related_rack_slugs": [
+        "rep-pr-4100-folding",
+        "rogue-rml-3w",
+        "prx-profile-pro-v2-folding",
+        "strength-shop-riot-mrr-75-folding-wall",
+        "giant-wall-rack-2-0-3x"
+      ],
+      "related_attachment_slugs": [
+        "rogue-ml-spotter-arms",
+        "rep-pr-4000-spotter-arms"
+      ],
+      "sections": [
+        {
+          "heading": "The 84\" Myth vs Real 86.6\" (2200 mm) Olympic Bars",
+          "body": "Many garage layouts mistakenly assume a 7-foot barbell measures 84 inches. A standard men's Olympic barbell measures 86.6 inches (2200mm). Centered inside a 10-foot (120\" / 3048mm) single-car garage bay, only 16.7 inches (424mm) remain between each sleeve end and the finished wall."
+        },
+        {
+          "heading": "When You Drop Below 12 Inches of Loading Clearance",
+          "body": "If your rack sits even 5 inches off-center—or beside shelving, electrical panels, or a water heater—one side falls under 12 inches (305mm). At that spacing, maneuvering a 45lb bumper plate onto the sleeve requires tilting the plate diagonally and risks scraping knuckles or punching drywall."
+        },
+        {
+          "heading": "Shorty Bar (72\" / 1830 mm) Fix & Women's Bar Sleeve Math",
+          "body": "Rackable shorty bars (typically ~72\" / 1830mm total length with a standard 51.5\"–52\" inside shaft) restore 7.3 inches of loading room per side while still racking cleanly on 47\"–49\" outer-width uprights. Before buying, double-check that the bar's inner collar span clears your rack's outer J-cup width with at least 15–25mm per side to avoid pinching your hands."
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "term_id": "upright-size",
+      "term": "Upright Size (Tube Cross-Section)",
+      "short_definition": "Outer width and depth of the four vertical steel posts.",
+      "engineering_detail": "North American true imperial 3×3 inch tubing measures 76.2×76.2mm (Rogue Monster/ML, Bells of Steel Manticore/Hydra, PRx PRO), whereas metric 3×3 tubing measures 75.0×75.0mm (REP PR-4000/5000, Titan X-3, Giant AXIS 3X, Strength Shop Riot MRR 75). ATX 800 uses 80×80mm and Eleiko Prestera uses 70×70mm.",
+      "example_metric": "76.2 × 76.2 mm vs 75.0 × 75.0 mm vs 80.0 × 80.0 mm",
+      "example_imperial": "3\" × 3\" vs 2.95\" × 2.95\" vs 3.15\" × 3.15\""
+    },
+    {
+      "term_id": "steel-gauge",
+      "term": "Steel Gauge",
+      "short_definition": "US sheet steel wall thickness standard where lower numbers mean thicker steel.",
+      "engineering_detail": "Heavy-duty home and commercial racks standardize on 11-gauge steel (3.04mm wall thickness). Mid-tier and budget cages often use 12-gauge (2.66mm) or 14-gauge (1.90mm). Always pair gauge with upright dimensions and weld quality when evaluating load rating.",
+      "example_metric": "3.04 mm (11-gauge)",
+      "example_imperial": "0.120 in (11-gauge)"
+    },
+    {
+      "term_id": "hole-spacing",
+      "term": "Hole Spacing (Center-to-Center Pitch)",
+      "short_definition": "Vertical distance between centers of adjacent attachment holes.",
+      "engineering_detail": "Imperial racks use 2-inch (50.8mm) spacing and metric racks use 50.0mm. Westside spacing halves the pitch through the bench zone (25.4mm or 25.0mm) for fine J-cup height adjustments. Eleiko Prestera Stainless maintains 25.0mm full height.",
+      "example_metric": "50.8 mm vs 50.0 mm",
+      "example_imperial": "2\" standard / 1\" Westside"
+    },
+    {
+      "term_id": "uhmw-shim",
+      "term": "UHMW Liner & Shim Tape",
+      "short_definition": "Ultra-high-molecular-weight polyethylene plastic used to protect upright powder coat and remove play.",
+      "engineering_detail": "When mounting a 76.2mm bracket on a 75.0mm upright (+1.20mm total play), applying 0.45mm adhesive UHMW tape to each inner cheek leaves a smooth 0.30mm slip fit.",
+      "example_metric": "0.45 mm per inner side",
+      "example_imperial": "0.018 in per inner side"
+    },
+    {
+      "term_id": "adapter-sleeve",
+      "term": "Pin Adapter Sleeve",
+      "short_definition": "Thick nylon or steel bushing that steps a smaller attachment pin up to a larger upright hole.",
+      "engineering_detail": "Commonly used to run 5/8-inch (15.875mm) single-pin accessories inside 1-inch (25.4mm) upright holes. Always verify load rating before using adapters on safety-critical attachments.",
+      "example_metric": "15.875 mm to 25.4 mm bushing",
+      "example_imperial": "5/8\" to 1\" sleeve"
+    },
+    {
+      "term_id": "ohp-clearance",
+      "term": "Standing Overhead Press (OHP) Clearance",
+      "short_definition": "Minimum ceiling height required to press a loaded Olympic barbell overhead while standing.",
+      "engineering_detail": "Calculated as 1.20 × lifter height plus plate radius (225mm / 8.85in for a standard 45lb/20kg bumper plate), compared against effective ceiling height after mat thickness and overhead beams.",
+      "example_metric": "1.20 × 1780 mm + 225 mm = 2361 mm",
+      "example_imperial": "1.20 × 70\" + 8.85\" = 92.85\""
+    },
+    {
+      "term_id": "hole-spacing-drift",
+      "term": "Multi-Hole Spacing Drift",
+      "short_definition": "Cumulative center-to-center mismatch when mixing imperial 2\" (50.8mm) and metric 50.0mm multi-pin attachments.",
+      "engineering_detail": "Each hole interval adds 0.8mm of offset. A single-pin J-cup ignores drift, but a 2-pin spotter arm or lever arm spanning 4 intervals accumulates 4 × 0.8mm = 3.2mm (203.2mm vs 200.0mm), jamming the secondary pin.",
+      "example_metric": "203.2 mm vs 200.0 mm (Δ 3.2 mm)",
+      "example_imperial": "8.00\" vs 7.87\" (Δ 0.13\")"
+    },
+    {
+      "term_id": "keyhole-slots",
+      "term": "Side Keyhole Slots",
+      "short_definition": "Tear-drop or keyhole cutouts on the side faces of 1\" upright series designed for quick-mount pins.",
+      "engineering_detail": "Featured on Rogue Monster 2.0, Bells of Steel Manticore, and Titan TITAN Series uprights. Side keyholes accept dedicated 5/8\"-to-keyhole attachments, band pegs, and quick-change accessories without full 1\" wrap hardware.",
+      "example_metric": "15.875 mm slot paired with 25.4 mm front hole",
+      "example_imperial": "5/8\" keyhole slot on 1\" rack"
+    },
+    {
+      "term_id": "flat-foot-gusset",
+      "term": "Flat-Foot Triangle Gusset",
+      "short_definition": "Welded steel reinforcement triangle tying the vertical upright to the horizontal base foot on no-bolt racks.",
+      "engineering_detail": "Racks like Rogue RML-390F and Titan X-3 Flat Foot eliminate floor anchors using bottom gussets that block roughly the lowest 3 upright holes—restricting low band anchors, rollers, and deep rear bench-leg positioning.",
+      "example_metric": "Blocks ~3 bottom holes (150–200 mm zone)",
+      "example_imperial": "Blocks ~3 bottom holes (6\"–8\" zone)"
+    },
+    {
+      "term_id": "olympic-barbell-length",
+      "term": "86.6\" Standard Men's Olympic Barbell",
+      "short_definition": "Actual total length of a standard 7-foot men's Olympic barbell including both loading sleeves.",
+      "engineering_detail": "Often miscalculated as 84\", an IPF/IWF standard bar measures 2200mm (86.61\"). In a 10ft (3048mm) single-car garage bay, centering the bar leaves only 424mm (16.7\") per side for loading plates and wall clearance.",
+      "example_metric": "2200 mm total / 424 mm per side in 3048 mm bay",
+      "example_imperial": "86.6\" total / 16.7\" per side in 120\" bay"
+    },
+    {
+      "term_id": "sleeve-clearance",
+      "term": "Inner Collar Hand Clearance (Sleeve Clearance)",
+      "short_definition": "Gap between the barbell's inner sleeve collar and the outer face of the J-cups when racked.",
+      "engineering_detail": "A standard bar provides ~1310mm (51.57\") between collars. Subtracting a rack's outer width (e.g., 1244.6mm / 49\" on Rogue 3×3) leaves ~32.7mm per side. Narrower clearance increases the risk of pinching fingers during re-racking.",
+      "example_metric": "(1310 mm − 1244.6 mm) / 2 = 32.7 mm per side",
+      "example_imperial": "(51.6\" − 49.0\") / 2 = 1.3\" per side"
+    },
+    {
+      "term_id": "inverted-pullup-bar",
+      "term": "Inverted Multi-Grip Pull-Up Bar",
+      "short_definition": "Flipping a stepped or arched pull-up crossmember upside down to regain overhead headroom.",
+      "engineering_detail": "Under tight 8-foot (2438mm) ceilings, inverting a high-mount bar lowers the grip axis by roughly 150mm (6\"), often converting a collision warning into safe head clearance during chin-ups without swapping shorter uprights.",
+      "example_metric": "Saves ~150 mm static headroom",
+      "example_imperial": "Saves ~6\" static headroom"
+    },
+    {
+      "term_id": "inside-width-span",
+      "term": "Inside Width Span (Crossmember Length)",
+      "short_definition": "Clear horizontal distance between the inner faces of the left and right uprights.",
+      "engineering_detail": "Unlike J-cups, crossmembers, pull-up bars, and front-to-back safety straps depend on exact span: Rogue 3×3 uses 1092.2mm (43\"), ATX 800 uses 1070mm, Eleiko Prestera uses 1072mm, Strength Shop Riot 75 uses 1075mm, Titan/PRx/Giant use 1066.8mm (42\"), and REP PR-4000/5000 uses 1041.4mm (41\").",
+      "example_metric": "1041.4 mm (REP) vs 1092.2 mm (Rogue)",
+      "example_imperial": "41\" (REP) vs 43\" (Rogue)"
+    },
+    {
+      "term_id": "safety-critical-attachment",
+      "term": "Safety-Critical Load-Bearing Attachment",
+      "short_definition": "Rack component directly responsible for arresting dropped barbells or supporting total body plus load weight.",
+      "engineering_detail": "Covers J-cups, safety spotter arms, safety straps/pin-pipes, and jammer/lever arms. Always prioritize manufacturer-rated fits over shimmed or sleeved adapters when lifting near maximal loads.",
+      "example_metric": "Verify rated capacity (e.g., 450–1000+ kg pair)",
+      "example_imperial": "Verify rated capacity (e.g., 1,000–2,200+ lb pair)"
+    }
+  ]
+}

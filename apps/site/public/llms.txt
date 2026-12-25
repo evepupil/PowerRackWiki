@@ -1,0 +1,90 @@
+# PowerRackWiki
+
+> Independent power rack specification encyclopedia, millimeter-level cross-brand attachment compatibility matrix, and 2D garage space simulator.
+
+## Core Engineering Facts & Millimeter Tolerance Reference
+
+- **True Imperial 3x3 vs Metric 3x3**: True US imperial uprights (Rogue Monster / Monster Lite, BoS Manticore / Hydra) measure **76.2 x 76.2 mm**; metric uprights marketed as 3x3 (REP PR-4000/PR-5000, Titan X-3/Titan Series, Strength Shop Riot, Giant 3X) measure **75.0 x 75.0 mm**. This 1.2 mm gap makes wrap-around bracket compatibility one-way.
+- **Hole Diameter Standards**: `1"` = **25.4 mm**, `5/8"` = **15.875 mm**, `11/16"` = **17.4625 mm** (Titan X-3 / T-3), German ATX = **21.0 mm**, Swedish Eleiko Prestera = **16.0 mm** (on 70 x 70 mm tubing).
+- **Multi-Pin Hole Spacing Drift**: Imperial `2"` centers = **50.8 mm** vs metric **50.0 mm** (0.8 mm drift per hole). Across a 4-hole span (200 mm vs 203.2 mm), cumulative drift reaches **3.2 mm**, causing 2-pin spotter arms to bind.
+- **Compatibility Levels**: `L1_exact_fit` (exact match), `L2_minor_play` (usable with optional UHMW shim, formula `round((delta_w - 0.3) / 2, 2)` mm per side), `L3_adapter_required` (pin bushing sleeve or keyhole slot required), `L4_incompatible` (physical interference or binding).
+- **Garage Space Thresholds**: Standard Olympic barbell = **2200 mm (86.6")**; plate loading clearance `< 12"` danger / `12-18"` tight / `>= 18"` clear; standing OHP envelope = `1.20 x lifter height + bumper plate radius (225 mm / 8.85")`.
+
+## Interactive Engineering Tools (Ad-Free)
+
+- [Cross-Brand Attachment Compatibility Matrix](https://powerrackwiki.com/compatibility/): Evaluate one-way millimeter clearance, multi-pin drift, UHMW shim thickness, and safety-critical warnings across 39 rack series and 163 attachments.
+- [2D Garage & Basement Space Simulator](https://powerrackwiki.com/space-simulator/): Check 86.6-inch barbell loading clearance, ceiling height, pull-up headroom, and standing OHP collisions with printable 2D blueprint output.
+- [Side-by-Side Spec Compare](https://powerrackwiki.com/compare/): Compare power rack upright geometry, inner width, hole spacing, and pricing.
+
+## Specification Directory
+
+- [Power Racks (90 models across 39 series)](https://powerrackwiki.com/racks/)
+- [Rack Attachments (163 verified items across 8 categories)](https://powerrackwiki.com/attachments/)
+- [Brands (16 brands)](https://powerrackwiki.com/brands/)
+- [Manufacturing & Regional Hubs (AU, CA, DE, SE, US)](https://powerrackwiki.com/countries/)
+- [Engineering Glossary (14 terms)](https://powerrackwiki.com/glossary/)
+- [Open Data & Citations Portal](https://powerrackwiki.com/data/)
+
+## Head-to-Head Comparisons
+
+- [Rogue RM-4 Monster vs REP PR-5000](https://powerrackwiki.com/vs/rogue-rm-4-vs-rep-pr-5000-4-post/): Flagship 1-inch ecosystem showdown: true 76.2×76.2mm imperial uprights with 50.8mm spacing and keyhole slots vs metric 75×75mm uprights with 50mm spacing.
+- [Rogue RML-490 vs REP PR-4000](https://powerrackwiki.com/vs/rogue-rml-490-vs-rep-pr-4000-4-post/): 5/8-inch (15.875mm) Westside bench-zone clash: true 76.2×76.2mm frame with 1092.2mm inside width vs metric 75×75mm frame with 1041.4mm inside width.
+- [Bells of Steel Manticore vs Rogue RM-4 Monster](https://powerrackwiki.com/vs/bos-manticore-4-post-vs-rogue-rm-4/): Both share true 76.2×76.2mm tubing, 25.4mm (1") holes, 50.8mm spacing, keyhole side slots, and 1092.2mm (43") inside width for high cross-brand compatibility.
+- [Bells of Steel Hydra vs REP PR-4000](https://powerrackwiki.com/vs/bos-hydra-4-post-vs-rep-pr-4000-4-post/): True 76.2×76.2mm (3"×3") imperial Hydra vs metric 75×75mm PR-4000: both use 5/8" (15.875mm) holes, creating a classic one-way 1.2mm bracket fit rule.
+- [Rogue RML-490 vs Titan X-3 Flat Foot](https://powerrackwiki.com/vs/rogue-rml-490-vs-titan-x-3-flat-foot/): True 76.2mm/5/8" bolt-down Monster Lite vs metric 75mm/11/16" (17.4625mm) flat-foot X-3 with 3 bottom holes blocked by welded gussets.
+- [REP PR-5000 vs Bells of Steel Manticore](https://powerrackwiki.com/vs/rep-pr-5000-4-post-vs-bos-manticore-4-post/): Metric 75×75mm / 50mm spacing (no keyhole) vs true 76.2×76.2mm / 50.8mm spacing (keyhole side slots): watch 0.8mm/hole drift on 2-pin attachments.
+- [Giant Lifting AXIS 3X vs REP PR-5000](https://powerrackwiki.com/vs/giant-axis-power-rack-vs-rep-pr-5000-4-post/): Two metric 75×75mm / 50mm-pitch ecosystems: Giant uses 25mm holes and 1066.8mm inside width vs REP's 25.4mm (1") holes and 1041.4mm inside width.
+- [ATX PRX-820 vs Eleiko Prestera](https://powerrackwiki.com/vs/atx-prx-820-vs-eleiko-prestera-power-rack/): European flagship showdown: German 80×80mm / 21mm-hole (2000kg rated) architecture vs Swedish 70×70mm / 16mm-hole competition system.
+- [ATX PRX-810 vs Strength Shop Riot MRR 75](https://powerrackwiki.com/vs/atx-prx-810-vs-strength-shop-riot-mrr-75-standard/): Two EU heavyweights that do not share attachments: ATX 800 uses 80×80mm with proprietary 21mm holes vs Riot MRR 75 using 75×75mm with 17mm holes.
+- [Strength Shop Riot MRR 75 vs REP PR-4000](https://powerrackwiki.com/vs/strength-shop-riot-mrr-75-standard-vs-rep-pr-4000-4-post/): Both share 75×75mm tubing and 50/25mm spacing, but Riot uses 17mm holes (16mm pins) vs PR-4000's 15.875mm (5/8") holes—one-way pin tolerance alert.
+- [PRx Profile PRO V2 vs Rogue RML-3W](https://powerrackwiki.com/vs/prx-profile-pro-v2-folding-vs-rogue-rml-3w/): Garage folding wall-rack battle: vertical gas-shock fold-up vs horizontal fold-back wings, both true 76.2×76.2mm with 5/8" (15.875mm) Westside holes.
+- [PRx Profile PRO V1 (1") vs V2 (5/8")](https://powerrackwiki.com/vs/prx-profile-pro-v1-folding-vs-prx-profile-pro-v2-folding/): Critical generation split (pre- vs post-Aug 2023): V1 uses 25.4mm (1") holes on 50.8mm pitch, while V2 switches to 15.875mm (5/8") with 25.4mm bench zone.
+- [Rogue RM-4 Monster vs Rogue RML-490 Monster Lite](https://powerrackwiki.com/vs/rogue-rm-4-vs-rogue-rml-490/): 1-inch (25.4mm) hardware with keyhole side slots vs 5/8-inch (15.875mm) hardware with Westside 1-inch bench-zone spacing on identical 76.2mm uprights.
+- [REP PR-5000 vs REP PR-4000](https://powerrackwiki.com/vs/rep-pr-5000-4-post-vs-rep-pr-4000-4-post/): Same 75×75mm uprights and 1041.4mm (41") inside width: choose 25.4mm (1") uniform 50mm pitch for modularity or 5/8" Westside bench spacing for fine J-cup steps.
+- [REP PR-5000 vs Titan TITAN Series](https://powerrackwiki.com/vs/rep-pr-5000-4-post-vs-titan-series-power-rack/): Metric 75×75mm / 1-inch showdown with subtle drift: REP uses 50mm hole centers vs Titan's imperial 50.8mm (2") centers, causing 3.2mm drift across 4 holes.
+- [Titan X-3 Flat Foot vs REP PR-4000](https://powerrackwiki.com/vs/titan-x-3-flat-foot-vs-rep-pr-4000-4-post/): Both use 75×75mm tubing, but Titan's 11/16" (17.4625mm) holes on 50.8mm centers vs REP's 5/8" (15.875mm) holes on 50mm centers affect 2-pin fit and gusset clearance.
+- [Titan X-3 Flat Foot vs Rogue RML-390F](https://powerrackwiki.com/vs/titan-x-3-flat-foot-vs-rogue-rml-390f/): Head-to-head flat-foot cages: both have welded bottom gussets blocking 3 lower holes, comparing metric 75mm/11/16" vs true 76.2mm/5/8" hardware.
+- [Force USA MyRack vs Titan T-3](https://powerrackwiki.com/vs/force-usa-myrack-modular-vs-titan-t-3-power-rack/): Value garage-rack face-off: 60×60mm / 5/8" modular MyRack vs 50.8×76.2mm (2"×3") / 11/16" Titan T-3 with heavy-duty upright depth.
+- [Mikolo K6-2.0 vs Major Fitness F22 Pro](https://powerrackwiki.com/vs/mikolo-k6-2-0-vs-major-fitness-f22-pro/): Budget all-in-one cable racks with 1" holes and 50.8mm pitch: 50.8×50.8mm (2"×2") K6-2.0 vs 50.8×76.2mm (2"×3") 12-gauge F22 Pro.
+- [Force USA G6 vs Mikolo M4-2.0](https://powerrackwiki.com/vs/force-usa-g6-vs-mikolo-m4-2-0/): All-in-one Smith functional trainers on 2"×2" tubing: G6 uses 5/8" holes with Westside bench zone vs M4-2.0's 1" holes on 2" centers.
+- [REP PR-5000 vs ATX PRX-810](https://powerrackwiki.com/vs/rep-pr-5000-4-post-vs-atx-prx-810/): Metric pitch parity (50mm) does not mean cross-fit: REP PR-5000 is 75×75mm / 25.4mm holes vs ATX PRX-810 true 80×80mm / 21mm German heavy-duty uprights.
+- [ATX PRX-810 vs Eleiko XF 80](https://powerrackwiki.com/vs/atx-prx-810-vs-eleiko-xf-80-power-rack/): Rare 80×80mm / 50mm-pitch European duel: ATX uses 21mm holes (20mm pins) and 2000kg rating vs Eleiko XF 80's 16mm holes and 2400mm height.
+- [ATX PRX-750 vs Eleiko Prestera](https://powerrackwiki.com/vs/atx-prx-750-vs-eleiko-prestera-power-rack/): Both share 70×70mm uprights and 50mm hole spacing, yet ATX's 21mm holes and Eleiko's 16mm holes keep their J-cups and spotters incompatible.
+- [ATX PRX-720 (70mm) vs ATX PRX-810 (80mm)](https://powerrackwiki.com/vs/atx-prx-720-vs-atx-prx-810/): Shared 21mm ATX pins do not swap across series: PRX-720 uses 70×70mm tubing (800kg rated) vs PRX-810 80×80mm tubing (2000kg rated).
+- [Eleiko Prestera Powder Coat vs Stainless](https://powerrackwiki.com/vs/eleiko-prestera-power-rack-vs-eleiko-prestera-stainless-power-rack/): Identical 70×70mm / 16mm Prestera geometry, except powder coat uses 50mm spacing while stainless upgrades to 25mm micro-spacing throughout.
+- [Strength Shop Riot MRR 75 vs Titan X-3 Flat Foot](https://powerrackwiki.com/vs/strength-shop-riot-mrr-75-standard-vs-titan-x-3-flat-foot/): EU vs US 75×75mm cousins: 17mm holes on 50/25mm metric pitch (1800–2300mm heights) vs 17.4625mm (11/16") holes on 50.8/25.4mm imperial pitch.
+- [Strength Shop Riot MRR 75 Folding vs REP PR-4100](https://powerrackwiki.com/vs/strength-shop-riot-mrr-75-folding-wall-vs-rep-pr-4100-folding/): Space-saving 75×75mm wall-mounted folding racks: EU 17mm hole / 483.5mm shallow depth vs US 15.875mm (5/8") / 546.1–1041.4mm options.
+- [Bells of Steel Hydra Flat Foot vs Rogue RML-390F](https://powerrackwiki.com/vs/bos-hydra-flat-foot-vs-rogue-rml-390f/): True 76.2×76.2mm / 5/8" flat-foot rivalry: Hydra omits welded corner gussets for full bottom-hole access vs RML-390F's gusset blocking 3 holes.
+- [Rogue R-3 Infinity vs Titan T-3](https://powerrackwiki.com/vs/rogue-r-3-vs-titan-t-3-power-rack/): Classic 2"×3" (50.8×76.2mm) Westside comparison: Rogue's 5/8" (15.875mm) holes vs Titan's 11/16" (17.4625mm) holes.
+- [Giant Lifting AXIS 3X vs Titan TITAN Series](https://powerrackwiki.com/vs/giant-axis-power-rack-vs-titan-series-power-rack/): Value 75×75mm heavy racks: Giant uses 25mm holes and 50mm centers (80"/92" options) vs Titan's 25.4mm (1") holes, keyhole slots, and 50.8mm centers.
+- [Giant Wall Rack 2.0 (3X) vs PRx Profile PRO V2](https://powerrackwiki.com/vs/giant-wall-rack-2-0-3x-vs-prx-profile-pro-v2-folding/): Wall-mount garage decision: 75×75mm / 25mm-hole / 50mm-pitch horizontal swing-in vs true 76.2×76.2mm / 5/8"-hole vertical gas-assist fold-up.
+- [Mikolo P5 vs Bells of Steel Manticore](https://powerrackwiki.com/vs/mikolo-p5-vs-bos-manticore-4-post/): True 76.2×76.2mm / 1" / 50.8mm-pitch geometry at different tiers: P5's 12-gauge budget frame without keyholes vs Manticore's keyhole ecosystem.
+- [Major Fitness F22 vs F22 Pro](https://powerrackwiki.com/vs/major-fitness-f22-vs-major-fitness-f22-pro/): Critical spec jump on the same 50.8×76.2mm footprint: Standard 14-ga F22 has 14 holes at 100mm spacing vs Pro 12-ga's 31 holes at 50.8mm spacing.
+- [Mikolo K6-1.0 (4" Pitch) vs K6-2.0 (2" Pitch)](https://powerrackwiki.com/vs/mikolo-k6-1-0-vs-mikolo-k6-2-0/): Generational hole-spacing upgrade on 50.8×50.8mm / 1" uprights: K6-2.0 halves pitch from 101.6mm (4") to 50.8mm (2") for far better bench/squat setups.
+- [Rogue RM-3W vs PRx Profile PRO V1 (1")](https://powerrackwiki.com/vs/rogue-rm-3w-vs-prx-profile-pro-v1-folding/): 1-inch folding wall racks on true 76.2×76.2mm / 50.8mm spacing: RM-3W adds side keyhole slots while PRx folds vertically for tighter wall depth.
+- [Rogue Monster Sandwich J-Cup vs REP PR-5000 Sandwich 2.0](https://powerrackwiki.com/vs/rogue-monster-sandwich-j-cup-vs-rep-pr-5000-sandwich-j-cups-2-0/): Single-pin 1" J-cup duel: Rogue's 76.2mm bracket fits REP 75mm uprights with +1.2mm play (shim with UHMW), while REP's 75mm bracket binds on Rogue 76.2mm posts.
+- [Rogue Monster Spotter Arms 2.0 vs REP PR-5000 Spotter Arms 2.0](https://powerrackwiki.com/vs/rogue-monster-spotter-arms-2-vs-rep-pr-5000-spotter-arms/): 2-pin center span drift test: Rogue uses 203.2mm (8") pin spacing vs REP's 200.0mm spacing—a 3.2mm mismatch that prevents cross-locking both pins.
+- [Rogue SAML-24 Spotter Arms vs Titan X-3 QuickSlide Spotter Arms](https://powerrackwiki.com/vs/rogue-ml-spotter-arms-vs-titan-x-3-quickslide-spotter-arms/): Shared 203.2mm (8") 2-pin center span, but check bracket width (76.2mm vs 75mm) and safety pin fit inside Titan's 17.4625mm (11/16") holes.
+- [Bells of Steel Manticore J-Cups vs Rogue Monster Sandwich J-Cups](https://powerrackwiki.com/vs/bos-manticore-sandwich-j-cups-vs-rogue-monster-sandwich-j-cup/): Both built for true 76.2×76.2mm uprights with 25.4mm (1") single pins—one of the cleanest cross-brand L1 exact-fit swaps in North America.
+- [ATX 800 J-Hooks Type V vs Eleiko Prestera J-Cups](https://powerrackwiki.com/vs/atx-800-j-hooks-vs-eleiko-prestera-j-cups/): European flagship J-cup comparison: ATX 20mm pin / 80mm bracket vs Eleiko 16mm pin / 70mm bracket—zero interchangeability without dedicated racks.
+
+## Technical Guides
+
+- [75×75mm Metric vs True 3"×3" (76.2mm) Power Rack Compatibility](https://powerrackwiki.com/guides/75mm-metric-vs-3x3-imperial-compatibility/): Why a 1.2mm upright width gap and 0.8mm per-hole spacing drift create one-way cross-brand attachment compatibility.
+- [8-Foot Garage Ceiling Power Rack & Standing OHP Clearance Guide](https://powerrackwiki.com/guides/8ft-garage-ceiling-power-rack-guide/): Account for horse stall mats, joist height, 93" vs 80" uprights, inverted pull-up bars, and 45lb bumper plate radius before ordering.
+- [European Metric Power Racks: ATX vs Eleiko vs Strength Shop Guide](https://powerrackwiki.com/guides/european-metric-power-racks-atx-eleiko-strength-shop/): Navigate Europe's three distinct metric standards—ATX 80×80/21mm, Eleiko 70×70/16mm, and Strength Shop 75×75/17mm—without costly cross-order mistakes.
+- [Pin & Hole Sizes Explained: 5/8", 11/16", 1" & 21mm Adapter Safety](https://powerrackwiki.com/guides/pin-hole-sizes-5-8-vs-11-16-vs-1-inch-adapter-guide/): Understand exact millimeter pin clearances across Rogue, REP, Titan, ATX, and Eleiko, and when adapter bushings are safe versus risky.
+- [Flat-Foot Corner Gussets & Folding Wall-Rack Clearance Guide](https://powerrackwiki.com/guides/flat-foot-gusset-and-folding-wall-rack-clearance/): Avoid blocked lower upright holes, bench-foot collisions, and PRx V1/V2 generation surprises when shopping no-bolt or wall-mounted racks.
+- [Rack Depth 24" vs 30" vs 41": Incline Bench & Walkout Space Guide](https://powerrackwiki.com/guides/rack-depth-24-vs-30-vs-41-inch-incline-bench-guide/): Pick the right cage depth for squatting inside the rack, hitting 30°–45° incline presses without bar strikes, and storing plates on rear uprights.
+- [Single-Car Garage (10ft Wide) Barbell Loading & Wall Clearance Guide](https://powerrackwiki.com/guides/single-car-garage-10ft-barbell-loading-clearance/): Why an 86.6" Olympic bar leaves just 16.7" per side in a 120" bay, and when a 72" shorty bar saves your knuckles and drywall.
+
+## Machine-Readable Open Datasets (CC BY 4.0)
+
+- [Complete Plain-Text Catalog & Compatibility Reference](https://powerrackwiki.com/llms-full.txt)
+- [Full Normalized JSON Dataset](https://powerrackwiki.com/data/power-rack-specs.json)
+- [JSON Schema Definition](https://powerrackwiki.com/data/schema.json)
+- [Power Racks CSV](https://powerrackwiki.com/data/racks.csv)
+- [Attachments CSV](https://powerrackwiki.com/data/attachments.csv)
+- [Verified Compatibility Overrides CSV](https://powerrackwiki.com/data/compatibility-overrides.csv)
+- [Official Citations & Sources CSV](https://powerrackwiki.com/data/sources.csv)
+- Per-Model Markdown Spec Cards: `https://powerrackwiki.com/md/racks/<slug>.md` and `https://powerrackwiki.com/md/attachments/<slug>.md`

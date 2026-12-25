@@ -1,0 +1,374 @@
+{
+  "schema_version": 1,
+  "locale": "fr",
+  "generated_at": "2026-12-25T17:07:00.535Z",
+  "guides": [
+    {
+      "slug": "75mm-metric-vs-3x3-imperial-compatibility",
+      "title": "Racks métriques 75×75 mm vs vrai 3\"×3\" (76,2 mm) : guide de compatibilité",
+      "summary": "Pourquoi un écart de 1,2 mm sur les montants et une dérive de 0,8 mm par trou créent une compatibilité strictement unidirectionnelle.",
+      "target_intent": "cross-brand-compatibility",
+      "related_rack_slugs": [
+        "rogue-rm-4",
+        "bos-manticore-4-post",
+        "bos-hydra-4-post",
+        "rep-pr-5000-4-post",
+        "rep-pr-4000-4-post",
+        "giant-axis-power-rack"
+      ],
+      "related_attachment_slugs": [
+        "rogue-monster-sandwich-j-cup",
+        "rep-pr-5000-sandwich-j-cups-2-0",
+        "rogue-monster-spotter-arms-2",
+        "rep-pr-5000-spotter-arms"
+      ],
+      "sections": [
+        {
+          "heading": "Pourquoi 1,2 mm est strictement unidirectionnel",
+          "body": "Les vrais montants 3\"×3\" nord-américains (Rogue Monster, Rogue Monster Lite, Bells of Steel Manticore, Bells of Steel Hydra, PRx Profile PRO) mesurent 76,2×76,2 mm. Les montants métriques souvent vendus comme 3\"×3\" (REP PR-4000/PR-5000, Titan X-3/TITAN Series, Giant Lifting AXIS 3X, Strength Shop Riot MRR 75) mesurent en réalité 75,0×75,0 mm. Une bride de 76,2 mm glisse sur un montant de 75,0 mm avec +1,20 mm de jeu total — facile à caler avec 0,45 mm de ruban UHMW par joue interne — tandis qu'une bride serrée de 75,0 mm coince et raye la peinture sur du 76,2 mm."
+        },
+        {
+          "heading": "Dérive verticale des accessoires multi-axes (50,8 mm vs 50,0 mm)",
+          "body": "Les accessoires mono-axe comme les J-cups ou landmines ignorent le pas vertical. Les pièces multi-axes le subissent : sur 4 intervalles (203,2 mm chez Rogue Monster / BoS Manticore contre 200,0 mm chez REP PR-5000 / Giant AXIS 3X), la différence de 0,8 mm par trou atteint 3,2 mm de dérive. Le premier axe entre, le second se bloque."
+        },
+        {
+          "heading": "La largeur intérieure verrouille traverses et barres de traction",
+          "body": "Même avec section et diamètre de trou identiques, les traverses boulonnées restent propres à chaque marque si la largeur interne diverge : Rogue 3\"×3\" utilise 1092,2 mm (43\"), Titan, PRx et Giant AXIS 1066,8 mm (42\"), Strength Shop Riot MRR 75 1075 mm et REP PR-4000/PR-5000 1041,4 mm (41\")."
+        }
+      ]
+    },
+    {
+      "slug": "8ft-garage-ceiling-power-rack-guide",
+      "title": "Plafond de garage 2,44 m (8 ft) : choix du rack et dégagement OHP",
+      "summary": "Intégrez tapis caoutchouc, solives, montants 93\" vs 80\", barre de traction inversée et rayon d'un disque de 20 kg avant de commander.",
+      "target_intent": "garage-space-planning",
+      "related_rack_slugs": [
+        "rep-pr-5000-4-post",
+        "rep-pr-4000-4-post",
+        "rogue-rm-4",
+        "rogue-rml-490",
+        "giant-axis-power-rack",
+        "atx-prx-810"
+      ],
+      "related_attachment_slugs": [
+        "rogue-monster-safety-straps",
+        "rep-pr-5000-strap-safeties-2-0"
+      ],
+      "sections": [
+        {
+          "heading": "Montants 93\" vs 80\" sous un plafond de 2438 mm",
+          "body": "Un plafond de garage standard de 8 pieds (96\" / 2438 mm) laisse rarement toute sa hauteur utile. En retirant 19 mm de tapis caoutchouc, rails de porte ou pente d'écoulement, un montant de 93\" (2362 mm) laisse moins de 65 mm de garde. Sans barre de traction inversée (−150 mm), privilégiez un rack de 2032 à 2150 mm comme le REP PR-5000/PR-4000 (80\"), Giant AXIS (80\") ou ATX PRX-810 (2150 mm)."
+        },
+        {
+          "heading": "Développé militaire debout (OHP) avec bumper plates",
+          "body": "Formule recommandée : 1,20 × taille du pratiquant + 225 mm (rayon d'un disque 20 kg/45 lb). Pour 178 cm, le verrouillage debout réclame environ 2361 mm. Sous 2,44 m avec tapis, au-dessus de 173 cm les grands disques effleurent le plafond : passer en disques de 10 kg ou presser assis évite tout choc."
+        },
+        {
+          "heading": "Marge de montage et poulies hautes",
+          "body": "Vérifiez si le rack s'assemble à la verticale ou doit basculer depuis le sol. Les tours de tirage haut ajoutent souvent 50 à 100 mm au-dessus des montants, faisant dépasser un cadre 93\" des 2438 mm."
+        }
+      ]
+    },
+    {
+      "slug": "european-metric-power-racks-atx-eleiko-strength-shop",
+      "title": "Racks métriques européens : ATX vs Eleiko vs Strength Shop",
+      "summary": "Décryptez les trois standards européens — ATX 80×80/21 mm, Eleiko 70×70/16 mm et Strength Shop 75×75/17 mm — sans erreur de commande.",
+      "target_intent": "regional-buying-guide",
+      "related_rack_slugs": [
+        "atx-prx-810",
+        "atx-prx-820",
+        "atx-prx-750",
+        "eleiko-prestera-power-rack",
+        "eleiko-prestera-stainless-power-rack",
+        "eleiko-xf-80-power-rack",
+        "strength-shop-riot-mrr-75-standard"
+      ],
+      "related_attachment_slugs": [
+        "atx-800-j-hooks",
+        "atx-800-spotter-arms",
+        "eleiko-prestera-j-cups",
+        "strength-shop-riot-mrr-sandwich-j-hooks"
+      ],
+      "sections": [
+        {
+          "heading": "Trois marques, trois écosystèmes d'axes fermés",
+          "body": "« Métrique » ne signifie pas interchangeable : ATX 800 emploie du 80×80 mm avec trous propriétaires de 21 mm (axes 20 mm, pas 50 mm) ; Eleiko Prestera du 70×70 mm avec trous 16 mm (pas 50 mm thermolaqué / 25 mm inox) ; Eleiko XF 80 du 80×80 mm en 16 mm ; Strength Shop Riot MRR 75 du 75×75 mm avec trous 17 mm (axes 16 mm, pas 50/25 mm)."
+        },
+        {
+          "heading": "Pourquoi l'import US 3\"×3\" résout rarement le besoin européen",
+          "body": "Importer des pièces américaines 76,2 mm / 1\" ajoute fret et TVA sans correspondre aux perçages ATX (21 mm) ni Eleiko (16 mm). Strength Shop Riot MRR 75 se rapproche du REP PR-4000, mais son trou de 17 mm dépasse de 1,1 mm le 5/8\" (15,875 mm) et ses axes de 16 mm bloquent dans un montant 5/8\"."
+        },
+        {
+          "heading": "Hauteurs de cave et capacités en Europe",
+          "body": "De nombreuses caves européennes mesurent 2100–2250 mm de haut. Strength Shop Riot MRR 75 existe en 1800, 2100 et 2300 mm ; ATX PRX-810 démarre à 2150 mm (2000 kg de charge statique), tandis qu'Eleiko Prestera atteint 2353 mm."
+        }
+      ]
+    },
+    {
+      "slug": "pin-hole-sizes-5-8-vs-11-16-vs-1-inch-adapter-guide",
+      "title": "Diamètres d'axes et de trous : guide sécurité 5/8\", 11/16\", 1\" & 21 mm",
+      "summary": "Comprenez les jeux exacts en millimètres entre Rogue, REP, Titan, ATX et Eleiko, et quand utiliser une douille adaptatrice.",
+      "target_intent": "cross-brand-compatibility",
+      "related_rack_slugs": [
+        "rogue-rm-4",
+        "rogue-rml-490",
+        "titan-x-3-flat-foot",
+        "titan-t-3-power-rack",
+        "atx-prx-810",
+        "eleiko-prestera-power-rack"
+      ],
+      "related_attachment_slugs": [
+        "rogue-monster-matador",
+        "rogue-ml-matador",
+        "titan-x-3-j-hooks",
+        "atx-800-dip-bars"
+      ],
+      "sections": [
+        {
+          "heading": "Les cinq standards de perçage en millimètres",
+          "body": "Les cotes exactes comptent : 5/8\" = 15,875 mm (Rogue Monster Lite, REP PR-4000, BoS Hydra, PRx V2), 16 mm = 16,0 mm (Eleiko Prestera et XF 80), 11/16\" = 17,4625 mm (Titan T-3 et X-3, proche de Strength Shop 17,0 mm), ATX = 21,0 mm (axes 20 mm) et 1\" = 25,4 mm (Rogue Monster, REP PR-5000, BoS Manticore, Titan Series, Giant 3X à 25,0 mm)."
+        },
+        {
+          "heading": "Monter du 5/8\" dans du 1\" avec douille adaptatrice",
+          "body": "Passer un axe de 15,875 mm dans un trou de 25,4 mm exige une bague acier ou nylon de 4,76 mm d'épaisseur — ou l'usage des trous serrure latéraux 5/8\" sur Rogue Monster et BoS Manticore. Sans douille, l'axe flotte et marque la peinture."
+        },
+        {
+          "heading": "Règle de sécurité sur charges lourdes",
+          "body": "Les douilles conviennent aux accessoires légers mono-axe (pegs élastiques, landmines, épis change plates). Pour les pièces de sécurité — bras spotter, sangles, J-cups et bras de levier — vérifiez toujours la section de cisaillement et la charge fabricant."
+        }
+      ]
+    },
+    {
+      "slug": "flat-foot-gusset-and-folding-wall-rack-clearance",
+      "title": "Goussets Flat-Foot et dégagements des racks muraux repliables",
+      "summary": "Évitez les trous bas obstrués, les heurts de pied de banc et les surprises entre PRx V1 et V2.",
+      "target_intent": "garage-space-planning",
+      "related_rack_slugs": [
+        "rogue-rml-390f",
+        "titan-x-3-flat-foot",
+        "bos-hydra-flat-foot",
+        "prx-profile-pro-v1-folding",
+        "prx-profile-pro-v2-folding",
+        "rogue-rml-3w",
+        "strength-shop-riot-mrr-75-folding-wall"
+      ],
+      "related_attachment_slugs": [
+        "prx-v1-3x3-j-cups",
+        "prx-3x3-sandwich-j-cups-5-8",
+        "prx-v1-spotter-arms",
+        "prx-v2-spotter-arms"
+      ],
+      "sections": [
+        {
+          "heading": "Les goussets soudés bloquent les 3 trous inférieurs",
+          "body": "Les racks autoportants sans perçage sol comme Rogue RML-390F ou Titan X-3 Flat Foot utilisent des triangles soudés qui masquent environ 3 trous bas. Cela limite les rouleaux bas, ancrages d'élastiques et peut gêner le pied arrière d'un banc. Les modèles ancrés ou sans gousset comme BoS Hydra Flat Foot gardent tous les perçages libres."
+        },
+        {
+          "heading": "Scission de génération PRx Profile PRO V1 vs V2",
+          "body": "Avant tout achat d'occasion PRx, vérifiez la date de fabrication. V1 (avant août 2023) utilise des trous 25,4 mm (1\") au pas de 50,8 mm. V2 (2023+) est passé en 15,875 mm (5/8\") avec pas Westside 25,4 mm en zone couché. Les montants 76,2×76,2 mm et hauteurs 2057 / 2261 / 2413 mm restent identiques."
+        },
+        {
+          "heading": "Repli vertical vs repli latéral au mur",
+          "body": "Les racks à vérins verticaux comme PRx Profile PRO se replient à plat avec un débattement latéral minimal mais demandent de la hauteur pour l'arc supérieur. Les modèles latéraux comme Rogue RML-3W (546 / 1054 mm) ou Strength Shop Riot MRR 75 Folding (483,5 mm) exigent un mur dégagé sur les côtés."
+        }
+      ]
+    },
+    {
+      "slug": "rack-depth-24-vs-30-vs-41-inch-incline-bench-guide",
+      "title": "Profondeur de rack 24\" vs 30\" vs 41\" : banc incliné et recul",
+      "summary": "Choisissez la profondeur idéale pour sortir la barre au squat, incliner le banc à 30°–45° sans heurt et ranger vos disques.",
+      "target_intent": "rack-selection",
+      "related_rack_slugs": [
+        "rogue-rm-4",
+        "rogue-rml-490",
+        "rogue-rml-390f",
+        "rep-pr-5000-4-post",
+        "giant-axis-power-rack",
+        "atx-prx-810",
+        "atx-prx-820"
+      ],
+      "related_attachment_slugs": [
+        "rogue-monster-safety-straps",
+        "rep-pr-5000-strap-safeties-2-0",
+        "atx-800-safety-straps"
+      ],
+      "sections": [
+        {
+          "heading": "24 pouces (610 mm) : cage compacte mais banc incliné serré",
+          "body": "Un rack de 24\" économise de la surface mais place la traverse arrière très près de la tête. À 30°–45°, le pied du banc heurte souvent la traverse ou la barre frôle le montant avant ; beaucoup s'entraînent alors devant le rack sur des bras spotter."
+        },
+        {
+          "heading": "30 pouces (762 mm) : le compromis idéal en home gym",
+          "body": "30\" (750–762 mm, ex. REP PR-5000/PR-4000 30\", Titan X-3 30\", Rogue RML-390F, ATX PRX-810 750 mm) offre un bon recul pour le squat et un développé couché/incliné fluide dans un encombrement maîtrisé."
+        },
+        {
+          "heading": "41\"–47\" (1041–1200 mm) : profondeur de studio",
+          "body": "Les cages profondes comme Rogue RM-4/RML-490 (1092,2 mm), Giant AXIS (1041,4 mm), Eleiko Prestera (1050 mm) et ATX PRX-820 (1200 mm) permettent des walkouts confortables et le stockage de disques de 20 kg à l'arrière sans collision."
+        }
+      ]
+    },
+    {
+      "slug": "single-car-garage-10ft-barbell-loading-clearance",
+      "title": "Garage simple (3 m de large) : espace de chargement et barre courte",
+      "summary": "Pourquoi une barre de 2200 mm ne laisse que 424 mm par côté dans 3048 mm de large, et quand choisir une barre courte de 1830 mm.",
+      "target_intent": "garage-space-planning",
+      "related_rack_slugs": [
+        "rep-pr-4100-folding",
+        "rogue-rml-3w",
+        "prx-profile-pro-v2-folding",
+        "strength-shop-riot-mrr-75-folding-wall",
+        "giant-wall-rack-2-0-3x"
+      ],
+      "related_attachment_slugs": [
+        "rogue-ml-spotter-arms",
+        "rep-pr-4000-spotter-arms"
+      ],
+      "sections": [
+        {
+          "heading": "Mythe des 84\" vs vraie barre olympique 2200 mm (86,6\")",
+          "body": "Beaucoup de plans comptent à tort 84 pouces. Une barre olympique masculine IPF/IWF mesure 2200 mm (86,61\"). Centrée dans un garage simple de 3048 mm (10 ft), il ne reste que 424 mm (16,7\") entre chaque manchon et le mur."
+        },
+        {
+          "heading": "Sous 305 mm (12\") de marge latérale",
+          "body": "Si des étagères ou un chauffe-eau décalent le rack de 13 cm, un côté tombe sous 305 mm. Enfiler des disques de 20 kg demande alors de les incliner au risque de râper les phalanges ou d'abîmer le mur."
+        },
+        {
+          "heading": "Barre courte 1830 mm (72\") et jeu main / collier",
+          "body": "Une barre courte compatible rack (~1830 mm au total, prise interne standard ~1310 mm) redonne environ 185 mm (7,3\") de chargement par côté. Vérifiez avant achat qu'il reste au moins 15–25 mm entre la bague intérieure et la face externe des J-cups."
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "term_id": "upright-size",
+      "term": "Section de montant (tube acier)",
+      "short_definition": "Largeur et profondeur extérieures des quatre montants verticaux en acier.",
+      "engineering_detail": "Le vrai 3×3\" impérial nord-américain mesure 76,2×76,2 mm (Rogue Monster/ML, Bells of Steel Manticore/Hydra, PRx PRO), tandis que le 3×3\" métrique mesure 75,0×75,0 mm (REP PR-4000/5000, Titan X-3, Giant AXIS 3X, Strength Shop Riot MRR 75). ATX 800 utilise 80×80 mm et Eleiko Prestera 70×70 mm.",
+      "example_metric": "76,2 × 76,2 mm vs 75,0 × 75,0 mm vs 80,0 × 80,0 mm",
+      "example_imperial": "3\" × 3\" vs 2,95\" × 2,95\" vs 3,15\" × 3,15\""
+    },
+    {
+      "term_id": "steel-gauge",
+      "term": "Épaisseur d'acier / Gauge",
+      "short_definition": "Norme américaine d'épaisseur de tôle où un chiffre plus bas indique un acier plus épais.",
+      "engineering_detail": "Les racks semi-pro et pros utilisent du 11-gauge (3,04 mm). Les gammes accessibles recourent au 12-gauge (2,66 mm) ou 14-gauge (1,90 mm). La solidité dépend conjointement de la section, de l'épaisseur et des soudures.",
+      "example_metric": "3,04 mm (11-gauge)",
+      "example_imperial": "0,120 in (11-gauge)"
+    },
+    {
+      "term_id": "hole-spacing",
+      "term": "Entraxe des trous (pas vertical)",
+      "short_definition": "Distance verticale centre à centre entre deux perçages voisins.",
+      "engineering_detail": "Les racks impériaux adoptent 2\" (50,8 mm) et les métriques 50,0 mm. L'espacement Westside divise le pas par deux en zone développé couché (25,4 ou 25,0 mm). Eleiko Prestera Inox conserve 25,0 mm sur toute la hauteur.",
+      "example_metric": "50,8 mm vs 50,0 mm",
+      "example_imperial": "2\" standard / 1\" Westside"
+    },
+    {
+      "term_id": "uhmw-shim",
+      "term": "Patins et ruban de calage UHMW",
+      "short_definition": "Polyéthylène à très haut poids moléculaire protégeant la peinture et supprimant le jeu.",
+      "engineering_detail": "Pour monter une bride de 76,2 mm sur un montant de 75,0 mm (+1,20 mm de jeu total), coller 0,45 mm de ruban UHMW sur chaque joue interne laisse un coulissement précis de 0,30 mm.",
+      "example_metric": "0,45 mm par joue interne",
+      "example_imperial": "0,018 in par joue interne"
+    },
+    {
+      "term_id": "adapter-sleeve",
+      "term": "Douille adaptatrice de goupille",
+      "short_definition": "Bague en nylon ou acier permettant d'installer un axe plus fin dans un trou plus grand.",
+      "engineering_detail": "Souvent utilisée pour passer un accessoire mono-axe 5/8\" (15,875 mm) sur un montant 1\" (25,4 mm). Vérifiez toujours la charge nominale avant toute utilisation sur une pièce de sécurité.",
+      "example_metric": "Bague 15,875 mm vers 25,4 mm",
+      "example_imperial": "Douille 5/8\" vers 1\""
+    },
+    {
+      "term_id": "ohp-clearance",
+      "term": "Hauteur libre pour développé militaire debout (OHP)",
+      "short_definition": "Hauteur sous plafond minimale pour verrouiller une barre olympique chargée au-dessus de la tête.",
+      "engineering_detail": "Calculée par 1,20 × taille du pratiquant + rayon du disque (225 mm / 8,85\" pour un bumper 20 kg/45 lb), comparée à la hauteur utile après tapis et poutres.",
+      "example_metric": "1,20 × 1780 mm + 225 mm = 2361 mm",
+      "example_imperial": "1,20 × 70\" + 8,85\" = 92,85\""
+    },
+    {
+      "term_id": "hole-spacing-drift",
+      "term": "Dérive cumulée multi-axes",
+      "short_definition": "Décalage progressif lorsqu'on mélange des accessoires multi-axes 2\" (50,8 mm) et 50,0 mm.",
+      "engineering_detail": "Chaque intervalle ajoute 0,8 mm d'écart. Un J-cup mono-axe l'ignore, mais un bras de sécurité à 2 axes sur 4 intervalles cumule 3,2 mm (203,2 vs 200,0 mm) et bloque la seconde goupille.",
+      "example_metric": "203,2 mm vs 200,0 mm (Δ 3,2 mm)",
+      "example_imperial": "8,00\" vs 7,87\" (Δ 0,13\")"
+    },
+    {
+      "term_id": "keyhole-slots",
+      "term": "Trous serrure latéraux",
+      "short_definition": "Découpes en goutte d'eau sur les faces latérales des montants 1\" pour accessoires rapides 5/8\".",
+      "engineering_detail": "Présents sur Rogue Monster 2.0, Bells of Steel Manticore et Titan TITAN Series. Permettent de fixer des crochets élastiques ou accessoires 5/8\" dédiés sans bride 1\" complète.",
+      "example_metric": "Fente 15,875 mm associée au trou 25,4 mm",
+      "example_imperial": "Trou serrure 5/8\" sur rack 1\""
+    },
+    {
+      "term_id": "flat-foot-gusset",
+      "term": "Gousset triangulaire de pied plat",
+      "short_definition": "Renfort triangulaire soudé entre le montant vertical et le pied horizontal sur les racks sans ancrage.",
+      "engineering_detail": "Les modèles comme Rogue RML-390F ou Titan X-3 Flat Foot suppriment la fixation au sol mais obstruent environ 3 trous inférieurs et peuvent gêner le pied arrière d'un banc.",
+      "example_metric": "Obstrue ~3 trous bas (150–200 mm)",
+      "example_imperial": "Obstrue ~3 trous bas (6\"–8\")"
+    },
+    {
+      "term_id": "olympic-barbell-length",
+      "term": "Barre olympique homme 2200 mm (86,6\")",
+      "short_definition": "Longueur totale réelle d'une barre olympique masculine standard, manchons compris.",
+      "engineering_detail": "Souvent estimée à tort à 84\", une barre IPF/IWF mesure 2200 mm (86,61\"). Centrée dans un garage de 3048 mm (10 ft), elle ne laisse que 424 mm (16,7\") par côté.",
+      "example_metric": "2200 mm total / 424 mm par côté dans 3048 mm",
+      "example_imperial": "86,6\" total / 16,7\" par côté dans 120\""
+    },
+    {
+      "term_id": "sleeve-clearance",
+      "term": "Jeu main / bague intérieure",
+      "short_definition": "Espace entre la bague intérieure du manchon et la face externe des J-cups barre reposée.",
+      "engineering_detail": "Une barre standard offre ~1310 mm entre colliers. En soustrayant la largeur externe du rack (ex. 1244,6 mm sur Rogue 3×3), il reste ~32,7 mm par côté. En dessous, le risque de pincement augmente.",
+      "example_metric": "(1310 mm − 1244,6 mm) / 2 = 32,7 mm par côté",
+      "example_imperial": "(51,6\" − 49,0\") / 2 = 1,3\" par côté"
+    },
+    {
+      "term_id": "inverted-pullup-bar",
+      "term": "Barre de traction inversée",
+      "short_definition": "Montage tête en bas d'une barre de traction courbe pour regagner de la garde sous plafond.",
+      "engineering_detail": "Sous 2438 mm (8 ft) de plafond, inverser une barre haute abaisse l'axe de prise d'environ 150 mm (6\"), éliminant souvent le risque de cognement sans changer de montants.",
+      "example_metric": "Libère ~150 mm de garde statique",
+      "example_imperial": "Libère ~6\" de garde statique"
+    },
+    {
+      "term_id": "inside-width-span",
+      "term": "Largeur intérieure (longueur de traverse)",
+      "short_definition": "Distance horizontale libre entre les faces internes des montants gauche et droit.",
+      "engineering_detail": "Indispensable pour les traverses, barres de traction et sangles : Rogue 3×3 = 1092,2 mm (43\"), ATX 800 = 1070 mm, Eleiko Prestera = 1072 mm, Strength Shop Riot 75 = 1075 mm, Titan/PRx/Giant = 1066,8 mm (42\"), REP PR-4000/5000 = 1041,4 mm (41\").",
+      "example_metric": "1041,4 mm (REP) vs 1092,2 mm (Rogue)",
+      "example_imperial": "41\" (REP) vs 43\" (Rogue)"
+    },
+    {
+      "term_id": "safety-critical-attachment",
+      "term": "Accessoire porteur critique de sécurité",
+      "short_definition": "Composant chargé de retenir une barre lâchée ou de supporter le poids total corps + charge.",
+      "engineering_detail": "Inclut les J-cups, bras de sécurité, sangles/tubes de sécurité et bras de levier. Privilégiez toujours les fixations d'origine homologuées pour les charges maximales.",
+      "example_metric": "Vérifier la charge nominale (ex. 450–1000+ kg la paire)",
+      "example_imperial": "Vérifier la charge nominale (ex. 1 000–2 200+ lb la paire)"
+    }
+  ],
+  "brand_summaries": {
+    "atx-fitness": "Fabricant allemand certifié EN 20957 Classe S utilisant des montants métriques 60/70/80 mm à perçage laser de 21 mm.",
+    "bells-of-steel": "Marque nord-américaine rapport qualité-prix proposant les séries Manticore (76,2 mm, 1\" + trous serrure) et Hydra (5/8\") ainsi que des racks 60 mm.",
+    "eleiko": "Fabricant suédois de compétition IPF/IWF : système Prestera en 70×70 mm / trous 16 mm et gamme XF 80 en 80×80 mm.",
+    "force-usa": "Marque d'origine australienne réputée pour ses appareils tout-en-un série G (châssis propriétaire) et le système modulaire 60×60 mm MyRack.",
+    "giant-lifting": "Marque américaine directe proposant les racks métriques 75×75 mm AXIS / 3X (trous 1\" / 25 mm, pas 50 mm) et la gamme d'entrée 2X (2×2\").",
+    "major-fitness": "Fabricant de racks intégrés avec machine Smith sur montants propriétaires 2×3\" (proches de 50×70 mm) et perçages 1\".",
+    "mikolo": "Marque home gym accessible couvrant des cages 2×2\" à poulies, des K3 2×3\" et les séries P5/Anubis 3×3\" à trous 1\".",
+    "prx-performance": "Pionnier américain des racks muraux repliables à vérins hydrauliques. La gamme Profile PRO est passée de 1\" (V1) à 5/8\" Westside (V2) en août 2023.",
+    "rep-fitness": "Marque du Colorado utilisant des montants métriques 75×75 mm au pas de 50 mm sur PR-4000 (5/8\") et PR-5000 (1\").",
+    "rogue-fitness": "Fabricant historique de Columbus (Ohio) produisant les racks véritables 3×3\" (76,2 mm) Monster et Monster Lite ainsi que la série Infinity 2×3\".",
+    "strength-shop": "Acteur européen clé du métrique avec Riot MRR 75 (75×75 mm, trous 17 mm, pas 25 mm) et Original MRR 60 (60×60 mm).",
+    "titan-fitness": "Marque américaine compétitive couvrant T-2 (2×2\"), T-3 (2×3\", 11/16\"), X-3 (75 mm, 11/16\") et TITAN Series (75 mm, 1\" trou serrure).",
+    "griffin-fitness": "Fabricant américain de racks 3×3\" 11-gauge GR3 et d'accessoires universels (J-cups sandwich, bras de sécurité, sangles, dips, landmine).",
+    "darko-lifting": "Atelier américain d'accessoires ingénieux pour rack : Barbell Anchor compatible 5/8\" et 1\", Double Decker et supports de disques HornHub.",
+    "gymreapers": "Marque d'équipement de force (ceinture de lest pour dips, sangles de tirage) destinée au training autour du rack, sans pièces acier à goupille.",
+    "abmat": "Fabricant américain de coussins d'entraînement (Split Squat Pad, poignée landmine, Pivot Pad) montables sans perçage sur barre olympique."
+  }
+}

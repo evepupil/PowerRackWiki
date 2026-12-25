@@ -1,0 +1,374 @@
+{
+  "schema_version": 1,
+  "locale": "ja",
+  "generated_at": "2026-12-25T17:07:00.535Z",
+  "guides": [
+    {
+      "slug": "75mm-metric-vs-3x3-imperial-compatibility",
+      "title": "ミリ規格 75×75 mm と真インチ 3\"×3\"（76.2 mm）ラック互換性ガイド",
+      "summary": "支柱幅 1.2 mm 差と 1穴ごと 0.8 mm のピッチズレが生む、厳格な片方向互換のメカニズムを解説します。",
+      "target_intent": "cross-brand-compatibility",
+      "related_rack_slugs": [
+        "rogue-rm-4",
+        "bos-manticore-4-post",
+        "bos-hydra-4-post",
+        "rep-pr-5000-4-post",
+        "rep-pr-4000-4-post",
+        "giant-axis-power-rack"
+      ],
+      "related_attachment_slugs": [
+        "rogue-monster-sandwich-j-cup",
+        "rep-pr-5000-sandwich-j-cups-2-0",
+        "rogue-monster-spotter-arms-2",
+        "rep-pr-5000-spotter-arms"
+      ],
+      "sections": [
+        {
+          "heading": "なぜ 1.2 mm の差は片方向にしか許されないか",
+          "body": "北米の真インチ 3\"×3\" 支柱（Rogue Monster、Rogue Monster Lite、Bells of Steel Manticore、Hydra、PRx Profile PRO）は 76.2×76.2 mm です。一方、3\"×3\" と表記されることが多いミリ規格支柱（REP PR-4000/PR-5000、Titan X-3/TITAN Series、Giant Lifting AXIS 3X、Strength Shop Riot MRR 75）は実寸 75.0×75.0 mm です。76.2 mm 用ブラケットは 75.0 mm 支柱に +1.20 mm の遊びで装着でき、内側片面に 0.45 mm の UHMW テープを貼れば滑らかに収まりますが、逆にタイトな 75.0 mm ブラケットを 76.2 mm 支柱に押し込むと固着し塗装を剥がします。"
+        },
+        {
+          "heading": "複数ピン部品のピッチ累積ズレ（50.8 mm vs 50.0 mm）",
+          "body": "単ピンの Jカップやランドマインは垂直ピッチの影響を受けません。しかし 2ピン以上の部品では誤差が累積します。4ピッチ跨ぐ場合（Rogue Monster / BoS Manticore が 203.2 mm、REP PR-5000 / Giant AXIS 3X が 200.0 mm）、3.2 mm のズレが発生して 2本目のピンが噛み込みます。"
+        },
+        {
+          "heading": "クロスメンバーと懸垂バーを制限する内幅スパン",
+          "body": "支柱断面と穴径が同じでも、ボルト固定の横梁は内幅が一致しないと共用できません。Rogue 3\"×3\" は 1092.2 mm（43\"）、Titan / PRx / Giant AXIS は 1066.8 mm（42\"）、Strength Shop Riot MRR 75 は 1075 mm、REP PR-4000/PR-5000 は 1041.4 mm（41\"）です。"
+        }
+      ]
+    },
+    {
+      "slug": "8ft-garage-ceiling-power-rack-guide",
+      "title": "天井高 2.44 m（8 ft）ガレージのラック選定と OHP クリアランス",
+      "summary": "ゴムマット厚、梁の高さ、93\" と 80\" 支柱の差、逆付け懸垂バー、20 kg プレート半径を購入前に計算しましょう。",
+      "target_intent": "garage-space-planning",
+      "related_rack_slugs": [
+        "rep-pr-5000-4-post",
+        "rep-pr-4000-4-post",
+        "rogue-rm-4",
+        "rogue-rml-490",
+        "giant-axis-power-rack",
+        "atx-prx-810"
+      ],
+      "related_attachment_slugs": [
+        "rogue-monster-safety-straps",
+        "rep-pr-5000-strap-safeties-2-0"
+      ],
+      "sections": [
+        {
+          "heading": "2438 mm 天井下では 93\" か 80\" か",
+          "body": "標準 8フィート（96\" / 2438 mm）のガレージでも、19 mm のゴムマットやシャッターレールを引くと有効高は目減りします。93\" 支柱（2362 mm）では上部余裕が 65 mm 未満になります。懸垂バーを逆向きに装着しない限り、REP PR-5000/PR-4000（80\"）、Giant AXIS（80\"）、ATX PRX-810（2150 mm）のような 2032–2150 mm モデルが安心です。"
+        },
+        {
+          "heading": "立位オーバーヘッドプレス（OHP）のプレート高さ",
+          "body": "計算式：1.20 × 身長 + 225 mm（20 kg / 45 lb バンパー半径）。身長 178 cm の場合、約 2361 mm が必要です。マットを敷いた 2.44 m 天井では 173 cm 超の方は大径プレートが接触しやすく、10 kg プレートやシーテッドプレスへの切り替えが有効です。"
+        },
+        {
+          "heading": "組立スペースと上部プーリー高",
+          "body": "垂直に立てられるか床で組んで起こすかを確認してください。ラットプルダウン等の後付けタワーは公称支柱高よりさらに 50–100 mm 高くなるため注意が必要です。"
+        }
+      ]
+    },
+    {
+      "slug": "european-metric-power-racks-atx-eleiko-strength-shop",
+      "title": "欧州ミリ規格ラック比較：ATX vs Eleiko vs Strength Shop",
+      "summary": "欧州の3大ミリ規格（ATX 80×80/21 mm、Eleiko 70×70/16 mm、Strength Shop 75×75/17 mm）の違いを整理。",
+      "target_intent": "regional-buying-guide",
+      "related_rack_slugs": [
+        "atx-prx-810",
+        "atx-prx-820",
+        "atx-prx-750",
+        "eleiko-prestera-power-rack",
+        "eleiko-prestera-stainless-power-rack",
+        "eleiko-xf-80-power-rack",
+        "strength-shop-riot-mrr-75-standard"
+      ],
+      "related_attachment_slugs": [
+        "atx-800-j-hooks",
+        "atx-800-spotter-arms",
+        "eleiko-prestera-j-cups",
+        "strength-shop-riot-mrr-sandwich-j-hooks"
+      ],
+      "sections": [
+        {
+          "heading": "3ブランド、3つの独立したピン規格",
+          "body": "同じ「ミリ規格」でも互換とは限りません。ATX 800 は 80×80 mm 支柱に独自 21 mm 穴（20 mm ピン、50 mm ピッチ）。Eleiko Prestera は 70×70 mm に 16 mm 穴（塗装 50 mm / ステンレス 25 mm）。Eleiko XF 80 は 80×80 mm に 16 mm 穴。Strength Shop Riot MRR 75 は 75×75 mm に 17 mm 穴（16 mm ピン、50/25 mm）です。"
+        },
+        {
+          "heading": "北米 3\"×3\" 部品の輸入が解決策になりにくい理由",
+          "body": "米国製 76.2 mm / 1\" 部品は送料・関税が嵩むうえ、ATX（21 mm）や Eleiko（16 mm）の穴径に合いません。最も近い Strength Shop Riot MRR 75 でも 17 mm 穴は 5/8\"（15.875 mm）より 1.1 mm 大きく、Riot の 16 mm ピンは 5/8\" 支柱に引っ掛かります。"
+        },
+        {
+          "heading": "欧州の地下室高と耐荷重",
+          "body": "欧州の地下室は 2100–2250 mm が一般的です。Strength Shop Riot MRR 75 は 1800/2100/2300 mm を揃え、ATX PRX-810 は 2150 mm から（耐荷重 2000 kg）、Eleiko Prestera は 2353 mm で高天井ジム向けです。"
+        }
+      ]
+    },
+    {
+      "slug": "pin-hole-sizes-5-8-vs-11-16-vs-1-inch-adapter-guide",
+      "title": "ピン・穴径ガイド：5/8\"、11/16\"、1\"、21 mm 変換ブッシュの安全性",
+      "summary": "Rogue、REP、Titan、ATX、Eleiko の正確なミリ差と、変換スリーブの安全な使いどころを解説。",
+      "target_intent": "cross-brand-compatibility",
+      "related_rack_slugs": [
+        "rogue-rm-4",
+        "rogue-rml-490",
+        "titan-x-3-flat-foot",
+        "titan-t-3-power-rack",
+        "atx-prx-810",
+        "eleiko-prestera-power-rack"
+      ],
+      "related_attachment_slugs": [
+        "rogue-monster-matador",
+        "rogue-ml-matador",
+        "titan-x-3-j-hooks",
+        "atx-800-dip-bars"
+      ],
+      "sections": [
+        {
+          "heading": "5大穴径規格のミリメートル実寸",
+          "body": "正確な穴径は 5/8\" = 15.875 mm（Rogue Monster Lite、REP PR-4000、BoS Hydra、PRx V2）、16 mm = 16.0 mm（Eleiko Prestera / XF 80）、11/16\" = 17.4625 mm（Titan T-3 / X-3、Strength Shop 17.0 mm 近似）、ATX = 21.0 mm（20 mm ピン）、1\" = 25.4 mm（Rogue Monster、REP PR-5000、BoS Manticore、Titan Series、Giant 3X 25.0 mm）です。"
+        },
+        {
+          "heading": "変換スリーブで 5/8\" 部品を 1\" 穴に装着する",
+          "body": "15.875 mm ピンを 25.4 mm 穴に挿すには、肉厚 4.76 mm の鋼製／ナイロンブッシュ、または Rogue Monster や BoS Manticore の側面 5/8\" キーホールを活用します。スリーブなしの裸挿しはガタつきが大きく塗装を傷めます。"
+        },
+        {
+          "heading": "高重量部品の安全原則",
+          "body": "変換スリーブはバンドペグやランドマインなど軽量単ピン部品向きです。スポッターアーム、ストラップ、Jカップ、ジャマーアーム等の安全重要部品では、メーカー公称のせん断強度と耐荷重を必ず確認してください。"
+        }
+      ]
+    },
+    {
+      "slug": "flat-foot-gusset-and-folding-wall-rack-clearance",
+      "title": "フラットフット補強板＆折りたたみ壁掛ラックの干渉対策",
+      "summary": "最下段の穴塞ぎ、ベンチ脚の衝突、PRx V1/V2 の世代差による誤注文を防ぎます。",
+      "target_intent": "garage-space-planning",
+      "related_rack_slugs": [
+        "rogue-rml-390f",
+        "titan-x-3-flat-foot",
+        "bos-hydra-flat-foot",
+        "prx-profile-pro-v1-folding",
+        "prx-profile-pro-v2-folding",
+        "rogue-rml-3w",
+        "strength-shop-riot-mrr-75-folding-wall"
+      ],
+      "related_attachment_slugs": [
+        "prx-v1-3x3-j-cups",
+        "prx-3x3-sandwich-j-cups-5-8",
+        "prx-v1-spotter-arms",
+        "prx-v2-spotter-arms"
+      ],
+      "sections": [
+        {
+          "heading": "溶接三角ガセットが下3穴を塞ぐ問題",
+          "body": "床アンカー不要の Rogue RML-390F や Titan X-3 Flat Foot は下部三角補強板により下から約3穴が塞がれます。低いローラーやバンドアンカーが使えず、ベンチ後脚が当たる場合もあります。アンカー固定モデルやガセットのない BoS Hydra Flat Foot なら全穴を活用できます。"
+        },
+        {
+          "heading": "PRx Profile PRO の V1 / V2 世代違い",
+          "body": "中古 PRx 部品を買う前に製造時期を確認してください。V1（2023年8月以前）は 25.4 mm（1\"）穴・50.8 mm ピッチ。V2（2023年以降）は 15.875 mm（5/8\"）穴と 25.4 mm Westside バンド帯へ移行。支柱断面 76.2×76.2 mm と高さ 2057 / 2261 / 2413 mm は共通です。"
+        },
+        {
+          "heading": "縦跳ね上げ式 vs 横折りたたみ式",
+          "body": "PRx Profile PRO のガスダンパー縦折式は横幅を取らず壁際へ収まりますが、天井側に回転弧の余裕が必要です。Rogue RML-3W（546 / 1054 mm）や Strength Shop Riot MRR 75 Folding（483.5 mm）は左右開閉のための壁面幅が必要です。"
+        }
+      ]
+    },
+    {
+      "slug": "rack-depth-24-vs-30-vs-41-inch-incline-bench-guide",
+      "title": "ラック奥行 24\" vs 30\" vs 41\"：インクラインベンチとウォークアウト",
+      "summary": "スクワットの後退距離、30°–45° インクラインのバー干渉、プレート収納性を踏まえた最適な奥行選び。",
+      "target_intent": "rack-selection",
+      "related_rack_slugs": [
+        "rogue-rm-4",
+        "rogue-rml-490",
+        "rogue-rml-390f",
+        "rep-pr-5000-4-post",
+        "giant-axis-power-rack",
+        "atx-prx-810",
+        "atx-prx-820"
+      ],
+      "related_attachment_slugs": [
+        "rogue-monster-safety-straps",
+        "rep-pr-5000-strap-safeties-2-0",
+        "atx-800-safety-straps"
+      ],
+      "sections": [
+        {
+          "heading": "24インチ（610 mm）：省スペースだがインクラインは窮屈",
+          "body": "24\" ラックは床面積を抑えられますが後梁が頭近くにきます。30°–45° に起こしたベンチでは後脚が後梁に当たりやすく、バー軌道が前支柱にかするためラック外でスポッターアームを使うケースが増えます。"
+        },
+        {
+          "heading": "30インチ（762 mm）：ホームジムの王道バランス",
+          "body": "30\"（750–762 mm：REP PR-5000/PR-4000 30\"、Titan X-3 30\"、Rogue RML-390F、ATX PRX-810 750 mm）はコンパクトさと快適なスクワット・フラット/インクライン動線を両立します。"
+        },
+        {
+          "heading": "41\"–47\"（1041–1200 mm）：業務用級の余裕",
+          "body": "Rogue RM-4/RML-490（1092.2 mm）、Giant AXIS（1041.4 mm）、Eleiko Prestera（1050 mm）、ATX PRX-820（1200 mm）なら高重量ウォークアウトも後支柱への 20 kg プレート収納も干渉なく行えます。"
+        }
+      ]
+    },
+    {
+      "slug": "single-car-garage-10ft-barbell-loading-clearance",
+      "title": "1台用ガレージ（幅 3 m）のプレート着脱スペースとショートバー対策",
+      "summary": "2200 mm 男子バーが 3048 mm 幅で片側 424 mm しか残らない理由と、1830 mm ショートバーによる解決策。",
+      "target_intent": "garage-space-planning",
+      "related_rack_slugs": [
+        "rep-pr-4100-folding",
+        "rogue-rml-3w",
+        "prx-profile-pro-v2-folding",
+        "strength-shop-riot-mrr-75-folding-wall",
+        "giant-wall-rack-2-0-3x"
+      ],
+      "related_attachment_slugs": [
+        "rogue-ml-spotter-arms",
+        "rep-pr-4000-spotter-arms"
+      ],
+      "sections": [
+        {
+          "heading": "84\" の誤解と実寸 2200 mm（86.6\"）バー",
+          "body": "7フィートバーを 84\" と見積もる例が少なくありませんが、IPF/IWF 標準男子バーは 2200 mm（86.61\"）。幅 3048 mm（10 ft）のガレージ中央に置くと各スリーブ端と壁の間は 424 mm（16.7\"）しか残りません。"
+        },
+        {
+          "heading": "片側 305 mm（12\"）を下回るリスク",
+          "body": "棚や給湯器の都合でラックが 13 cm ズレると片側が 305 mm を割り込み、20 kg バンパーを着脱するたびに斜めに傾ける必要が出て指の擦過や壁の破損につながります。"
+        },
+        {
+          "heading": "1830 mm ショートバー（72\"）と挟み込み確認",
+          "body": "ラック対応ショートバー（全長約 1830 mm、内側シャフト幅標準約 1310 mm）は片側あたり約 185 mm（7.3\"）の余裕を取り戻します。購入前に内側カラー間隙が片側 15–25 mm 以上確保できるか必ず確認してください。"
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "term_id": "upright-size",
+      "term": "支柱断面サイズ（Upright Size）",
+      "short_definition": "パワーラック4本の垂直スチール支柱の外寸幅と奥行き。",
+      "engineering_detail": "北米の真インチ3×3\"鋼管は実寸 76.2×76.2 mm（Rogue Monster/ML、BoS Manticore/Hydra、PRx PRO）。一方、ミリ規格の3×3\"は 75.0×75.0 mm（REP PR-4000/5000、Titan X-3、Giant AXIS 3X、Strength Shop Riot MRR 75）。ATX 800 は 80×80 mm、Eleiko Prestera は 70×70 mm。",
+      "example_metric": "76.2 × 76.2 mm vs 75.0 × 75.0 mm vs 80.0 × 80.0 mm",
+      "example_imperial": "3\" × 3\" vs 2.95\" × 2.95\" vs 3.15\" × 3.15\""
+    },
+    {
+      "term_id": "steel-gauge",
+      "term": "鋼材厚 / Gauge（ゲージ）",
+      "short_definition": "数値が小さいほど板厚が厚くなる米国鋼板規格。",
+      "engineering_detail": "本格ホームジム・業務用ラックは 11-gauge（板厚 3.04 mm）が標準。廉価モデルは 12-gauge（2.66 mm）や 14-gauge（1.90 mm）が多い。耐荷重は断面サイズや溶接品質とあわせて評価します。",
+      "example_metric": "3.04 mm（11-gauge）",
+      "example_imperial": "0.120 in（11-gauge）"
+    },
+    {
+      "term_id": "hole-spacing",
+      "term": "穴ピッチ（中心間距離）",
+      "short_definition": "隣接するアタッチメント穴の中心同士の垂直距離。",
+      "engineering_detail": "インチ規格は 2\"（50.8 mm）、ミリ規格は 50.0 mm。Westside ピッチはベンチ帯の間隔を半分（25.4 mm / 25.0 mm）に狭めてJカップを微調整可能。Eleiko Prestera ステンレスは全高 25.0 mm。",
+      "example_metric": "50.8 mm vs 50.0 mm",
+      "example_imperial": "標準 2\" / Westside 1\""
+    },
+    {
+      "term_id": "uhmw-shim",
+      "term": "UHMW 保護ライナー・シムテープ",
+      "short_definition": "塗装保護とガタつき解消に使う超高分子量ポリエチレン樹脂。",
+      "engineering_detail": "76.2 mm 幅ブラケットを 75.0 mm 支柱に挿す際（合計クリアランス +1.20 mm）、内側左右に各 0.45 mm の UHMW テープを貼ると滑らかな 0.30 mm フィットに調整できます。",
+      "example_metric": "内側片面あたり 0.45 mm",
+      "example_imperial": "内側片面あたり 0.018 in"
+    },
+    {
+      "term_id": "adapter-sleeve",
+      "term": "ピン変換スリーブ（ブッシュ）",
+      "short_definition": "細いアタッチメントピンを大径の支柱穴へ合わせるナイロン／鋼製カラー。",
+      "engineering_detail": "主に 5/8\"（15.875 mm）単ピン部品を 1\"（25.4 mm）穴で使う際に利用。安全重要部品では必ず耐荷重を確認してください。",
+      "example_metric": "15.875 mm → 25.4 mm 変換ブッシュ",
+      "example_imperial": "5/8\" → 1\" スリーブ"
+    },
+    {
+      "term_id": "ohp-clearance",
+      "term": "立位オーバーヘッドプレス（OHP）必要高",
+      "short_definition": "立った状態でオリンピックバーを頭上ロックアウトできる最低天井高。",
+      "engineering_detail": "1.20 × 身長 + プレート半径（標準 20 kg / 45 lb バンパーで 225 mm / 8.85\"）で算出し、マット厚や梁を差し引いた有効天井高と比較します。",
+      "example_metric": "1.20 × 1780 mm + 225 mm = 2361 mm",
+      "example_imperial": "1.20 × 70\" + 8.85\" = 92.85\""
+    },
+    {
+      "term_id": "hole-spacing-drift",
+      "term": "複数ピン累積ピッチズレ",
+      "short_definition": "インチ 2\"（50.8 mm）とミリ 50.0 mm の多ピン部品を混在させた際に累積する誤差。",
+      "engineering_detail": "1ピッチごとに 0.8 mm ズレが蓄積。単ピン Jカップは無関係ですが、4ピッチ跨ぐ2ピン部品では 3.2 mm のズレ（203.2 vs 200.0 mm）が生じ、2本目のピンが入りません。",
+      "example_metric": "203.2 mm vs 200.0 mm（Δ 3.2 mm）",
+      "example_imperial": "8.00\" vs 7.87\"（Δ 0.13\"）"
+    },
+    {
+      "term_id": "keyhole-slots",
+      "term": "側面キーホールスロット",
+      "short_definition": "1\"穴支柱の側面に設けられた鍵穴型スロット。5/8\" クイック部品に対応。",
+      "engineering_detail": "Rogue Monster 2.0、BoS Manticore、Titan TITAN Series に採用。大型の1\"ブラケットを使わず、専用の5/8\"バンドペグやアクセサリを素早く着脱できます。",
+      "example_metric": "25.4 mm 正面穴＋15.875 mm 側面キーホール",
+      "example_imperial": "1\" ラックの 5/8\" キーホール"
+    },
+    {
+      "term_id": "flat-foot-gusset",
+      "term": "フラットフット下部ガセット",
+      "short_definition": "床アンカー不要ラックの支柱とベース脚を繋ぐ三角形の補強溶接板。",
+      "engineering_detail": "Rogue RML-390F や Titan X-3 Flat Foot はアンカー不要な反面、最下段の約3穴を塞ぎ、ベンチ後脚と干渉する場合があります。",
+      "example_metric": "最下段約3穴（150–200 mm）を遮蔽",
+      "example_imperial": "最下段約3穴（6\"–8\"）を遮蔽"
+    },
+    {
+      "term_id": "olympic-barbell-length",
+      "term": "2200 mm 標準男子オリンピックバー（86.6\"）",
+      "short_definition": "両側スリーブを含む標準 7フィート男子バーの正確な全長。",
+      "engineering_detail": "84\" と誤算されがちですが、IPF/IWF 標準は 2200 mm（86.61\"）。幅 3048 mm（10 ft）の車庫に中央配置すると片側の余裕は 424 mm（16.7\"）のみです。",
+      "example_metric": "全長 2200 mm / 3048 mm 幅で片側 424 mm",
+      "example_imperial": "全長 86.6\" / 120\" 幅で片側 16.7\""
+    },
+    {
+      "term_id": "sleeve-clearance",
+      "term": "内側カラー間隙（挟み込みクリアランス）",
+      "short_definition": "バーを戻した際、内側カラーと Jカップ外面の間に確保される手の逃げ幅。",
+      "engineering_detail": "標準バーの内幅は約 1310 mm。ラック外幅（例：Rogue 3×3 で 1244.6 mm）を引くと片側約 32.7 mm。これより狭いとラックオン時に指を挟む危険が高まります。",
+      "example_metric": "(1310 mm − 1244.6 mm) ÷ 2 = 片側 32.7 mm",
+      "example_imperial": "(51.6\" − 49.0\") ÷ 2 = 片側 1.3\""
+    },
+    {
+      "term_id": "inverted-pullup-bar",
+      "term": "懸垂バーの逆向き装着",
+      "short_definition": "アーチ型や段付き懸垂バーを上下反転させて天井クリアランスを確保する方法。",
+      "engineering_detail": "天井高 2438 mm（8 ft）環境では、バーを逆付けすると握り軸が約 150 mm（6\"）下がり、支柱を変えずに頭打ちを防げるケースが多くあります。",
+      "example_metric": "静的クリアランスを約 150 mm 確保",
+      "example_imperial": "静的クリアランスを約 6\" 確保"
+    },
+    {
+      "term_id": "inside-width-span",
+      "term": "内幅スパン（クロスメンバー長）",
+      "short_definition": "左右の支柱内面同士の正確な水平距離。",
+      "engineering_detail": "横梁・懸垂バー・安全ストラップは厳密な内幅一致が必須：Rogue 3×3 = 1092.2 mm（43\"）、ATX 800 = 1070 mm、Eleiko Prestera = 1072 mm、Strength Shop Riot 75 = 1075 mm、Titan/PRx/Giant = 1066.8 mm（42\"）、REP PR-4000/5000 = 1041.4 mm（41\"）。",
+      "example_metric": "1041.4 mm（REP） vs 1092.2 mm（Rogue）",
+      "example_imperial": "41\"（REP） vs 43\"（Rogue）"
+    },
+    {
+      "term_id": "safety-critical-attachment",
+      "term": "耐荷重安全重要アタッチメント",
+      "short_definition": "落下バーベルを受け止め、または体重＋高重量を直接支える重要部品。",
+      "engineering_detail": "Jカップ、スポッターアーム、セーフティストラップ、ジャマーアームが該当。限界重量付近ではシムや変換スリーブよりも純正適合品を優先してください。",
+      "example_metric": "公称耐荷重を確認（例：ペア 450–1000+ kg）",
+      "example_imperial": "公称耐荷重を確認（例：ペア 1,000–2,200+ lb）"
+    }
+  ],
+  "brand_summaries": {
+    "atx-fitness": "ドイツ EN 20957 Class S 準拠の業務用ストレングスメーカー。60/70/80 mm のミリ規格支柱と独自の 21 mm レーザーカット穴を採用。",
+    "bells-of-steel": "北米の高コスパ准商用ブランド。真 3×3\"（76.2 mm）の Manticore（1\"穴＋側面キーホール）や Hydra（5/8\"穴）、60 mm 系列を展開。",
+    "eleiko": "スウェーデンの IPF/IWF 公認メーカー。Prestera は 70×70 mm 支柱・16 mm 穴、XF 80 は 80×80 mm 支柱を採用。",
+    "force-usa": "豪州発のストレングスブランド。専用一体フレームの G シリーズとモジュール式 60×60 mm MyRack で知られる。",
+    "giant-lifting": "シアトル拠点の直販ブランド。75×75 mm ミリ規格の AXIS/3X（1\" / 25 mm 穴・50 mm ピッチ）と 2×2\" 入門 2X を展開。",
+    "major-fitness": "スミスマシン統合型ラックメーカー。独自の 2×3\"（約 50×70 mm）支柱と 1\" 穴構造を採用。",
+    "mikolo": "価格重視の北米ホームジムブランド。2×2\" プーリー一体型、2×3\" K3、3×3\"（1\"穴）の P5/Anubis を展開。",
+    "prx-performance": "油圧式折りたたみ壁掛ラックで有名な米国メーカー。Profile PRO は 2023年8月に 1\"穴（V1）から 5/8\" Westside 穴（V2）へ移行。",
+    "rep-fitness": "コロラド発のブランド。PR-4000（5/8\"穴）と PR-5000（1\"穴）ともに 75×75 mm ミリ規格支柱・50 mm ピッチを採用。",
+    "rogue-fitness": "オハイオ州コロンバスの老舗メーカー。真 3×3\"（76.2 mm）の Monster / Monster Lite および 2×3\" Infinity を製造。",
+    "strength-shop": "欧州の主要ミリ規格ブランド。Riot MRR 75（75×75 mm、17 mm 穴、25 mm バンドピッチ）と Original MRR 60 を展開。",
+    "titan-fitness": "北米の高コスパブランド。T-2（2×2\"）、T-3（2×3\"、11/16\"穴）、X-3（75 mm、11/16\"穴）、TITAN Series（75 mm、1\"キーホール）を網羅。",
+    "griffin-fitness": "3×3\" 11-gauge の GR3 エコシステムを展開する米国メーカー。サンドイッチ Jカップ、スポッターアーム、ストラップ、ディップス等を製造。",
+    "darko-lifting": "5/8\" と 1\" 両対応の Barbell Anchor など省スペース・高機能なラック用アクセサリを手がける米国工房ブランド。",
+    "gymreapers": "加重ディップスベルトやリフティングストラップなど、ラック周辺のトレーニングを支える人気ギアブランド（鋼製ピン留め部品なし）。",
+    "abmat": "オリンピックバーベルに工具なしで装着できるスプリットスクワットパッド、ランドマイングリップ、Pivot Pad の米国メーカー。"
+  }
+}

@@ -1,0 +1,374 @@
+{
+  "schema_version": 1,
+  "locale": "es",
+  "generated_at": "2026-12-25T17:07:00.535Z",
+  "guides": [
+    {
+      "slug": "75mm-metric-vs-3x3-imperial-compatibility",
+      "title": "Racks métricos 75×75 mm vs 3\"×3\" real (76,2 mm): guía de compatibilidad",
+      "summary": "Por qué 1,2 mm de diferencia en los postes y 0,8 mm de desfase por agujero generan compatibilidad estrictamente unidireccional.",
+      "target_intent": "cross-brand-compatibility",
+      "related_rack_slugs": [
+        "rogue-rm-4",
+        "bos-manticore-4-post",
+        "bos-hydra-4-post",
+        "rep-pr-5000-4-post",
+        "rep-pr-4000-4-post",
+        "giant-axis-power-rack"
+      ],
+      "related_attachment_slugs": [
+        "rogue-monster-sandwich-j-cup",
+        "rep-pr-5000-sandwich-j-cups-2-0",
+        "rogue-monster-spotter-arms-2",
+        "rep-pr-5000-spotter-arms"
+      ],
+      "sections": [
+        {
+          "heading": "Por qué 1,2 mm solo funciona en un sentido",
+          "body": "Los postes 3\"×3\" norteamericanos reales (Rogue Monster, Rogue Monster Lite, Bells of Steel Manticore, Bells of Steel Hydra, PRx Profile PRO) miden 76,2×76,2 mm. Los postes métricos comercializados como 3\"×3\" (REP PR-4000/PR-5000, Titan X-3/TITAN Series, Giant Lifting AXIS 3X, Strength Shop Riot MRR 75) miden en realidad 75,0×75,0 mm. Un soporte de 76,2 mm entra en un poste de 75,0 mm con +1,20 mm de juego total — fácil de ajustar con cinta UHMW de 0,45 mm por cara interna — mientras que un soporte de 75,0 mm se atasca y daña la pintura sobre 76,2 mm."
+        },
+        {
+          "heading": "Desfase vertical multipasador (50,8 mm vs 50,0 mm)",
+          "body": "Los accesorios de un solo pasador como J-cups o landmines no sufren este desfase. En accesorios multipasador se acumula: sobre 4 intervalos (203,2 mm en Rogue Monster / BoS Manticore frente a 200,0 mm en REP PR-5000 / Giant AXIS 3X), la diferencia de 0,8 mm por paso suma 3,2 mm y bloquea el segundo pasador."
+        },
+        {
+          "heading": "El ancho interior limita travesaños y barras de dominadas",
+          "body": "Incluso compartiendo tubo y diámetro de agujero, los travesaños atornillados dependen del ancho interior exacto: Rogue 3\"×3\" usa 1092,2 mm (43\"), Titan, PRx y Giant AXIS 1066,8 mm (42\"), Strength Shop Riot MRR 75 1075 mm y REP PR-4000/PR-5000 1041,4 mm (41\")."
+        }
+      ]
+    },
+    {
+      "slug": "8ft-garage-ceiling-power-rack-guide",
+      "title": "Techo de garaje de 2,44 m (8 ft): guía de jaula y press militar",
+      "summary": "Calcule suelo de caucho, vigas, postes de 93\" frente a 80\", barra de dominadas invertida y radio del disco de 20 kg antes de comprar.",
+      "target_intent": "garage-space-planning",
+      "related_rack_slugs": [
+        "rep-pr-5000-4-post",
+        "rep-pr-4000-4-post",
+        "rogue-rm-4",
+        "rogue-rml-490",
+        "giant-axis-power-rack",
+        "atx-prx-810"
+      ],
+      "related_attachment_slugs": [
+        "rogue-monster-safety-straps",
+        "rep-pr-5000-strap-safeties-2-0"
+      ],
+      "sections": [
+        {
+          "heading": "Postes de 93\" frente a 80\" bajo techo de 2438 mm",
+          "body": "Un techo de garaje estándar de 8 pies (2438 mm) rara vez ofrece toda esa altura útil. Al restar 19 mm de suelo de caucho, guías de puerta o pendiente, un poste de 93\" (2362 mm) deja menos de 65 mm de margen. Salvo que invierta la barra de dominadas (−150 mm), conviene elegir 2032–2150 mm como REP PR-5000/PR-4000 (80\"), Giant AXIS (80\") o ATX PRX-810 (2150 mm)."
+        },
+        {
+          "heading": "Press militar de pie (OHP) con discos olímpicos",
+          "body": "Aplique la fórmula: 1,20 × estatura + 225 mm (radio de un disco de 20 kg/45 lb). Para 178 cm se requieren unos 2361 mm. Bajo 2,44 m con caucho, quienes superen 173 cm suelen rozar el techo con discos grandes; usar discos de 10 kg o entrenar sentado evita impactos."
+        },
+        {
+          "heading": "Margen de montaje y poleas superiores",
+          "body": "Compruebe si la jaula se arma verticalmente o si debe bascularse desde el suelo. Las torres de polea alta suelen añadir 50–100 mm sobre los postes, superando los 2438 mm en modelos de 93\"."
+        }
+      ]
+    },
+    {
+      "slug": "european-metric-power-racks-atx-eleiko-strength-shop",
+      "title": "Jaulas métricas europeas: ATX vs Eleiko vs Strength Shop",
+      "summary": "Entienda los tres estándares europeos — ATX 80×80/21 mm, Eleiko 70×70/16 mm y Strength Shop 75×75/17 mm — para no equivocarse al comprar.",
+      "target_intent": "regional-buying-guide",
+      "related_rack_slugs": [
+        "atx-prx-810",
+        "atx-prx-820",
+        "atx-prx-750",
+        "eleiko-prestera-power-rack",
+        "eleiko-prestera-stainless-power-rack",
+        "eleiko-xf-80-power-rack",
+        "strength-shop-riot-mrr-75-standard"
+      ],
+      "related_attachment_slugs": [
+        "atx-800-j-hooks",
+        "atx-800-spotter-arms",
+        "eleiko-prestera-j-cups",
+        "strength-shop-riot-mrr-sandwich-j-hooks"
+      ],
+      "sections": [
+        {
+          "heading": "Tres marcas, tres ecosistemas cerrados",
+          "body": "Que sean «métricos» no garantiza compatibilidad: ATX 800 emplea 80×80 mm con agujeros propios de 21 mm (pasador 20 mm, paso 50 mm); Eleiko Prestera usa 70×70 mm con 16 mm (50 mm pintado / 25 mm inox); Eleiko XF 80 usa 80×80 mm con 16 mm; Strength Shop Riot MRR 75 usa 75×75 mm con 17 mm (pasador 16 mm, paso 50/25 mm)."
+        },
+        {
+          "heading": "Por qué importar piezas de EE. UU. rara vez compensa",
+          "body": "Importar accesorios de 76,2 mm / 1\" añade flete e IVA sin encajar en ATX (21 mm) ni Eleiko (16 mm). Strength Shop Riot MRR 75 se acerca a REP PR-4000, aunque su agujero de 17 mm supera en 1,1 mm al estándar 5/8\" (15,875 mm) y sus pasadores de 16 mm se traban en postes de 5/8\"."
+        },
+        {
+          "heading": "Alturas de sótano y capacidades en Europa",
+          "body": "Muchos sótanos europeos tienen 2100–2250 mm de altura. Strength Shop Riot MRR 75 se ofrece en 1800, 2100 y 2300 mm; ATX PRX-810 parte de 2150 mm (2000 kg de carga estática) y Eleiko Prestera mide 2353 mm."
+        }
+      ]
+    },
+    {
+      "slug": "pin-hole-sizes-5-8-vs-11-16-vs-1-inch-adapter-guide",
+      "title": "Diámetros de pasador y agujero: guía 5/8\", 11/16\", 1\" y 21 mm",
+      "summary": "Domine las diferencias exactas en milímetros entre Rogue, REP, Titan, ATX y Eleiko y los límites seguros de los adaptadores.",
+      "target_intent": "cross-brand-compatibility",
+      "related_rack_slugs": [
+        "rogue-rm-4",
+        "rogue-rml-490",
+        "titan-x-3-flat-foot",
+        "titan-t-3-power-rack",
+        "atx-prx-810",
+        "eleiko-prestera-power-rack"
+      ],
+      "related_attachment_slugs": [
+        "rogue-monster-matador",
+        "rogue-ml-matador",
+        "titan-x-3-j-hooks",
+        "atx-800-dip-bars"
+      ],
+      "sections": [
+        {
+          "heading": "Los cinco estándares en milímetros exactos",
+          "body": "Cada décima cuenta: 5/8\" = 15,875 mm (Rogue Monster Lite, REP PR-4000, BoS Hydra, PRx V2), 16 mm = 16,0 mm (Eleiko Prestera y XF 80), 11/16\" = 17,4625 mm (Titan T-3 y X-3, próximo a Strength Shop 17,0 mm), ATX = 21,0 mm (pasador 20 mm) y 1\" = 25,4 mm (Rogue Monster, REP PR-5000, BoS Manticore, Titan Series, Giant 3X con 25,0 mm)."
+        },
+        {
+          "heading": "Accesorios de 5/8\" en agujeros de 1\" con casquillo",
+          "body": "Para usar un pasador de 15,875 mm en un agujero de 25,4 mm se necesita un buje de acero o nailon de 4,76 mm de pared, o aprovechar las ranuras laterales de 5/8\" en Rogue Monster y BoS Manticore. Sin casquillo, el pasador baila y marca el recubrimiento."
+        },
+        {
+          "heading": "Regla de seguridad para cargas pesadas",
+          "body": "Los casquillos funcionan bien en piezas ligeras como topes de banda o landmines. En accesorios de seguridad — brazos spotter, correas, J-cups y brazos de palanca — verifique siempre la capacidad nominal del fabricante."
+        }
+      ]
+    },
+    {
+      "slug": "flat-foot-gusset-and-folding-wall-rack-clearance",
+      "title": "Cartelas Flat-Foot y márgenes en racks plegables de pared",
+      "summary": "Evite agujeros bajos bloqueados, choques del banco y sorpresas entre PRx V1 y V2 al elegir racks sin anclar o plegables.",
+      "target_intent": "garage-space-planning",
+      "related_rack_slugs": [
+        "rogue-rml-390f",
+        "titan-x-3-flat-foot",
+        "bos-hydra-flat-foot",
+        "prx-profile-pro-v1-folding",
+        "prx-profile-pro-v2-folding",
+        "rogue-rml-3w",
+        "strength-shop-riot-mrr-75-folding-wall"
+      ],
+      "related_attachment_slugs": [
+        "prx-v1-3x3-j-cups",
+        "prx-3x3-sandwich-j-cups-5-8",
+        "prx-v1-spotter-arms",
+        "prx-v2-spotter-arms"
+      ],
+      "sections": [
+        {
+          "heading": "Las cartelas soldadas bloquean los 3 agujeros inferiores",
+          "body": "Racks sin atornillar como Rogue RML-390F o Titan X-3 Flat Foot eliminan pernos al suelo mediante triángulos soldados que tapan unos 3 agujeros bajos. Esto limita rodillos bajos y puede chocar con la pata trasera de un banco. Los modelos anclados o sin cartela como BoS Hydra Flat Foot conservan todos los agujeros."
+        },
+        {
+          "heading": "Cambio de generación PRx Profile PRO V1 vs V2",
+          "body": "Antes de comprar accesorios PRx usados, confirme la fecha de fabricación. V1 (antes de agosto de 2023) lleva agujeros de 25,4 mm (1\") cada 50,8 mm. V2 (2023+) pasó a 15,875 mm (5/8\") con zona Westside de 25,4 mm. Postes de 76,2×76,2 mm y alturas 2057 / 2261 / 2413 mm se mantienen."
+        },
+        {
+          "heading": "Plegado vertical vs plegado lateral a la pared",
+          "body": "Los racks de pistón vertical como PRx Profile PRO ocupan mínimo ancho lateral pero requieren altura extra para el arco superior. Los plegables laterales como Rogue RML-3W (546 / 1054 mm) o Strength Shop Riot MRR 75 Folding (483,5 mm) necesitan pared despejada a los lados."
+        }
+      ]
+    },
+    {
+      "slug": "rack-depth-24-vs-30-vs-41-inch-incline-bench-guide",
+      "title": "Profundidad de rack 24\" vs 30\" vs 41\": banca inclinada y espacio",
+      "summary": "Elija la profundidad ideal para retroceder al hacer sentadilla, presionar inclinado a 30°–45° sin choques y almacenar discos.",
+      "target_intent": "rack-selection",
+      "related_rack_slugs": [
+        "rogue-rm-4",
+        "rogue-rml-490",
+        "rogue-rml-390f",
+        "rep-pr-5000-4-post",
+        "giant-axis-power-rack",
+        "atx-prx-810",
+        "atx-prx-820"
+      ],
+      "related_attachment_slugs": [
+        "rogue-monster-safety-straps",
+        "rep-pr-5000-strap-safeties-2-0",
+        "atx-800-safety-straps"
+      ],
+      "sections": [
+        {
+          "heading": "24 pulgadas (610 mm): compacta pero ajustada en inclinado",
+          "body": "Una jaula de 24\" ahorra suelo pero acerca demasiado el travesaño trasero. Con el banco a 30°–45° la pata trasera suele chocar o la barra roza el poste frontal, obligando a entrenar por fuera con brazos spotter."
+        },
+        {
+          "heading": "30 pulgadas (762 mm): el punto dulce para home gym",
+          "body": "30\" (750–762 mm, ej. REP PR-5000/PR-4000 30\", Titan X-3 30\", Rogue RML-390F, ATX PRX-810 750 mm) equilibra huella compacta y espacio cómodo para sentadilla y press plano o inclinado."
+        },
+        {
+          "heading": "41\"–47\" (1041–1200 mm): profundidad comercial de walkout",
+          "body": "Jaulas profundas como Rogue RM-4/RML-490 (1092,2 mm), Giant AXIS (1041,4 mm), Eleiko Prestera (1050 mm) y ATX PRX-820 (1200 mm) permiten salir con comodidad y guardar discos de 20 kg detrás sin interferir."
+        }
+      ]
+    },
+    {
+      "slug": "single-car-garage-10ft-barbell-loading-clearance",
+      "title": "Garaje de un coche (3 m de ancho): carga de discos y barra corta",
+      "summary": "Por qué una barra de 2200 mm deja solo 424 mm por lado en 3048 mm y cuándo una barra corta de 1830 mm salva tus nudillos y la pared.",
+      "target_intent": "garage-space-planning",
+      "related_rack_slugs": [
+        "rep-pr-4100-folding",
+        "rogue-rml-3w",
+        "prx-profile-pro-v2-folding",
+        "strength-shop-riot-mrr-75-folding-wall",
+        "giant-wall-rack-2-0-3x"
+      ],
+      "related_attachment_slugs": [
+        "rogue-ml-spotter-arms",
+        "rep-pr-4000-spotter-arms"
+      ],
+      "sections": [
+        {
+          "heading": "El mito de las 84\" frente a 2200 mm reales (86,6\")",
+          "body": "Muchos planos calculan erróneamente 84 pulgadas. Una barra olímpica masculina IPF/IWF mide 2200 mm (86,61\"). Centrada en un garaje de 3048 mm (10 ft), solo quedan 424 mm (16,7\") entre cada manga y la pared."
+        },
+        {
+          "heading": "Por debajo de 305 mm (12\") de espacio lateral",
+          "body": "Si estanterías o un cuadro eléctrico desplazan la jaula 13 cm, un lado baja de 305 mm. Cargar discos de 20 kg obliga entonces a inclinarlos y arriesga rozar los nudillos o golpear la pared."
+        },
+        {
+          "heading": "Barra corta de 1830 mm (72\") y margen de agarre",
+          "body": "Una barra corta apta para rack (~1830 mm totales, agarre interno estándar ~1310 mm) recupera unos 185 mm (7,3\") por lado. Compruebe antes que queden al menos 15–25 mm entre el anillo interior y la cara exterior de los J-cups."
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "term_id": "upright-size",
+      "term": "Medida del poste (sección de tubo)",
+      "short_definition": "Ancho y fondo exterior de los cuatro postes verticales de acero.",
+      "engineering_detail": "El verdadero tubo imperial 3×3\" mide 76,2×76,2 mm (Rogue Monster/ML, Bells of Steel Manticore/Hydra, PRx PRO), mientras que el métrico 3×3\" mide 75,0×75,0 mm (REP PR-4000/5000, Titan X-3, Giant AXIS 3X, Strength Shop Riot MRR 75). ATX 800 usa 80×80 mm y Eleiko Prestera 70×70 mm.",
+      "example_metric": "76,2 × 76,2 mm vs 75,0 × 75,0 mm vs 80,0 × 80,0 mm",
+      "example_imperial": "3\" × 3\" vs 2,95\" × 2,95\" vs 3,15\" × 3,15\""
+    },
+    {
+      "term_id": "steel-gauge",
+      "term": "Espesor del acero / Gauge",
+      "short_definition": "Estándar estadounidense de espesor de chapa donde menor número significa acero más grueso.",
+      "engineering_detail": "Los racks robustos emplean acero 11-gauge (3,04 mm). Los modelos económicos suelen usar 12-gauge (2,66 mm) o 14-gauge (1,90 mm). La resistencia depende de la combinación entre sección, espesor y soldadura.",
+      "example_metric": "3,04 mm (11-gauge)",
+      "example_imperial": "0,120 in (11-gauge)"
+    },
+    {
+      "term_id": "hole-spacing",
+      "term": "Separación de agujeros (paso vertical)",
+      "short_definition": "Distancia vertical entre los centros de dos perforaciones contiguas.",
+      "engineering_detail": "Los racks imperiales usan paso de 2\" (50,8 mm) y los métricos 50,0 mm. El patrón Westside divide el paso a la mitad en la zona de banca (25,4 o 25,0 mm). Eleiko Prestera inoxidable mantiene 25,0 mm en toda la altura.",
+      "example_metric": "50,8 mm vs 50,0 mm",
+      "example_imperial": "2\" estándar / 1\" Westside"
+    },
+    {
+      "term_id": "uhmw-shim",
+      "term": "Protector y cinta de ajuste UHMW",
+      "short_definition": "Polietileno de ultra alto peso molecular que protege la pintura y elimina holgura.",
+      "engineering_detail": "Al montar un soporte de 76,2 mm sobre un poste de 75,0 mm (+1,20 mm de holgura total), aplicar cinta UHMW de 0,45 mm en cada cara interna deja un deslizamiento preciso de 0,30 mm.",
+      "example_metric": "0,45 mm por cara interna",
+      "example_imperial": "0,018 in por cara interna"
+    },
+    {
+      "term_id": "adapter-sleeve",
+      "term": "Casquillo adaptador de pasador",
+      "short_definition": "Buje de nailon o acero que adapta un pasador más fino a un agujero más grande.",
+      "engineering_detail": "Habitual para usar accesorios de un pasador de 5/8\" (15,875 mm) en agujeros de 1\" (25,4 mm). Compruebe siempre la capacidad de carga antes de emplearlo en piezas de seguridad.",
+      "example_metric": "Casquillo 15,875 mm a 25,4 mm",
+      "example_imperial": "Adaptador 5/8\" a 1\""
+    },
+    {
+      "term_id": "ohp-clearance",
+      "term": "Altura libre para press militar de pie (OHP)",
+      "short_definition": "Altura mínima de techo necesaria para bloquear una barra olímpica cargada por encima de la cabeza.",
+      "engineering_detail": "Se calcula como 1,20 × estatura + radio del disco (225 mm / 8,85\" para un bumper estándar de 20 kg/45 lb), comparado con la altura útil tras restar suelo de caucho y vigas.",
+      "example_metric": "1,20 × 1780 mm + 225 mm = 2361 mm",
+      "example_imperial": "1,20 × 70\" + 8,85\" = 92,85\""
+    },
+    {
+      "term_id": "hole-spacing-drift",
+      "term": "Desfase acumulado multipasador",
+      "short_definition": "Diferencia acumulada al mezclar accesorios multipasador imperiales de 2\" (50,8 mm) y métricos de 50,0 mm.",
+      "engineering_detail": "Cada intervalo añade 0,8 mm de desfase. Un J-cup de un pasador no lo nota, pero un brazo de seguridad de 2 pasadores sobre 4 intervalos acumula 3,2 mm (203,2 vs 200,0 mm) y traba el segundo pasador.",
+      "example_metric": "203,2 mm vs 200,0 mm (Δ 3,2 mm)",
+      "example_imperial": "8,00\" vs 7,87\" (Δ 0,13\")"
+    },
+    {
+      "term_id": "keyhole-slots",
+      "term": "Ranuras laterales tipo cerradura",
+      "short_definition": "Aberturas en forma de cerradura en las caras laterales de postes de 1\" para anclaje rápido de 5/8\".",
+      "engineering_detail": "Presentes en Rogue Monster 2.0, Bells of Steel Manticore y Titan TITAN Series. Permiten instalar accesorios específicos de 5/8\" y topes de banda sin abrazaderas completas de 1\".",
+      "example_metric": "Ranura de 15,875 mm junto a agujero de 25,4 mm",
+      "example_imperial": "Ranura 5/8\" en rack de 1\""
+    },
+    {
+      "term_id": "flat-foot-gusset",
+      "term": "Cartela triangular de base plana",
+      "short_definition": "Refuerzo triangular soldado entre poste y pie horizontal en jaulas sin atornillar al suelo.",
+      "engineering_detail": "Modelos como Rogue RML-390F o Titan X-3 Flat Foot evitan el anclaje al suelo pero bloquean aproximadamente los 3 agujeros inferiores y pueden interferir con la pata trasera del banco.",
+      "example_metric": "Bloquea ~3 agujeros inferiores (150–200 mm)",
+      "example_imperial": "Bloquea ~3 agujeros inferiores (6\"–8\")"
+    },
+    {
+      "term_id": "olympic-barbell-length",
+      "term": "Barra olímpica masculina 2200 mm (86,6\")",
+      "short_definition": "Longitud total real de una barra olímpica estándar incluyendo ambas mangas.",
+      "engineering_detail": "A menudo se calcula erróneamente como 84\", pero una barra IPF/IWF mide 2200 mm (86,61\"). Centrada en un garaje de 3048 mm (10 ft), solo deja 424 mm (16,7\") por lado.",
+      "example_metric": "2200 mm total / 424 mm por lado en 3048 mm",
+      "example_imperial": "86,6\" total / 16,7\" por lado en 120\""
+    },
+    {
+      "term_id": "sleeve-clearance",
+      "term": "Espacio mano / anillo interior",
+      "short_definition": "Separación entre el anillo interior de la manga y la cara exterior de los J-cups al apoyar la barra.",
+      "engineering_detail": "Una barra estándar tiene ~1310 mm entre topes. Restando el ancho exterior del rack (ej. 1244,6 mm en Rogue 3×3) quedan ~32,7 mm por lado; menos espacio aumenta el riesgo de pellizcarse los dedos.",
+      "example_metric": "(1310 mm − 1244,6 mm) / 2 = 32,7 mm por lado",
+      "example_imperial": "(51,6\" − 49,0\") / 2 = 1,3\" por lado"
+    },
+    {
+      "term_id": "inverted-pullup-bar",
+      "term": "Barra de dominadas invertida",
+      "short_definition": "Montaje invertido de una barra curva o escalonada para recuperar margen bajo el techo.",
+      "engineering_detail": "Bajo techos de 2438 mm (8 ft), invertir una barra alta reduce el eje de agarre unos 150 mm (6\"), evitando golpes en la cabeza sin cambiar a postes más bajos.",
+      "example_metric": "Ahorra ~150 mm de altura estática",
+      "example_imperial": "Ahorra ~6\" de altura estática"
+    },
+    {
+      "term_id": "inside-width-span",
+      "term": "Ancho interior (longitud del travesaño)",
+      "short_definition": "Distancia horizontal libre entre las caras internas de los postes izquierdo y derecho.",
+      "engineering_detail": "Crítico para travesaños, barras de dominadas y correas: Rogue 3×3 = 1092,2 mm (43\"), ATX 800 = 1070 mm, Eleiko Prestera = 1072 mm, Strength Shop Riot 75 = 1075 mm, Titan/PRx/Giant = 1066,8 mm (42\") y REP PR-4000/5000 = 1041,4 mm (41\").",
+      "example_metric": "1041,4 mm (REP) vs 1092,2 mm (Rogue)",
+      "example_imperial": "41\" (REP) vs 43\" (Rogue)"
+    },
+    {
+      "term_id": "safety-critical-attachment",
+      "term": "Accesorio estructural crítico de seguridad",
+      "short_definition": "Componente encargado de detener una barra en caída o soportar la carga total del cuerpo más el peso.",
+      "engineering_detail": "Incluye J-cups, brazos de seguridad, correas/tubos de seguridad y brazos de palanca. Priorice siempre ajustes homologados por el fabricante para levantamientos pesados.",
+      "example_metric": "Verificar carga nominal (ej. 450–1000+ kg el par)",
+      "example_imperial": "Verificar carga nominal (ej. 1.000–2.200+ lb el par)"
+    }
+  ],
+  "brand_summaries": {
+    "atx-fitness": "Fabricante alemán certificado EN 20957 Clase S con postes métricos de 60/70/80 mm y característicos agujeros láser de 21 mm.",
+    "bells-of-steel": "Marca norteamericana de gran relación calidad-precio con las líneas Manticore (76,2 mm, 1\" + ojo de cerradura) e Hydra (5/8\"), además de racks de 60 mm.",
+    "eleiko": "Fabricante sueco de competición IPF/IWF: sistema Prestera en 70×70 mm con agujeros de 16 mm y serie XF 80 en 80×80 mm.",
+    "force-usa": "Marca fundada en Australia, conocida por sus entrenadores todo en uno serie G (bastidor propietario) y el sistema modular MyRack de 60×60 mm.",
+    "giant-lifting": "Marca estadounidense directa al consumidor con racks métricos 75×75 mm AXIS / 3X (1\" / 25 mm, paso 50 mm) y serie inicial 2X (2×2\").",
+    "major-fitness": "Fabricante de jaulas todo en uno con máquina Smith sobre postes propietarios 2×3\" (cercanos a 50×70 mm) y agujeros de 1\".",
+    "mikolo": "Marca económica para gimnasio en casa con estructuras 2×2\" con poleas, modelos K3 2×3\" y series P5/Anubis 3×3\" con agujeros de 1\".",
+    "prx-performance": "Pionero estadounidense en racks plegables de pared con pistones hidráulicos. Profile PRO pasó de 1\" (V1) a 5/8\" Westside (V2) en agosto de 2023.",
+    "rep-fitness": "Marca de Colorado con postes métricos de 75×75 mm y paso de 50 mm en las series PR-4000 (5/8\") y PR-5000 (1\").",
+    "rogue-fitness": "Fabricante de Columbus (Ohio) de auténticos racks 3×3\" (76,2 mm) Monster y Monster Lite, además de la serie Infinity 2×3\".",
+    "strength-shop": "Marca métrica europea clave con Riot MRR 75 (75×75 mm, agujeros de 17 mm, paso 25 mm) y Original MRR 60 (60×60 mm).",
+    "titan-fitness": "Marca estadounidense competitiva que abarca T-2 (2×2\"), T-3 (2×3\", 11/16\"), X-3 (75 mm, 11/16\") y TITAN Series (75 mm, 1\" cerradura).",
+    "griffin-fitness": "Fabricante estadounidense de racks GR3 de 3×3\" y accesorios compatibles (J-cups sándwich, brazos de seguridad, correas, fondos y landmine).",
+    "darko-lifting": "Especialista estadounidense en accesorios ingeniosos para rack: Barbell Anchor compatible con 5/8\" y 1\", Double Decker y organizador HornHub.",
+    "gymreapers": "Marca de accesorios de fuerza (cinturón de lastre para fondos y correas de agarre) complementarios al rack, sin piezas metálicas con pasador.",
+    "abmat": "Fabricante estadounidense de almohadillas de entrenamiento (Split Squat Pad, agarre landmine y Pivot Pad) para barra olímpica sin montaje en postes."
+  }
+}

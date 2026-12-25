@@ -1,0 +1,44 @@
+name: Deploy PowerRackWiki to Cloudflare Workers
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-cloudflare-workers
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build & Deploy Static Site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build static export
+        env:
+          WIKI_RELEASE: "1"
+        run: |
+          pnpm --filter @powerrack/site run build
+          node scripts/fix-export-segments.mjs apps/site/out
+
+      - name: Deploy to Cloudflare Workers (powerrackwiki.com)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+        run: pnpm --filter @powerrack/cli exec wrangler deploy --config "${{ github.workspace }}/wrangler.jsonc"

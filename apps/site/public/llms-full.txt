@@ -1,0 +1,2048 @@
+# PowerRackWiki — Full Millimeter Specification & Compatibility Reference
+
+Generated At: 2026-12-25T17:07:00.535Z
+Canonical Origin: https://powerrackwiki.com
+Brands: 16 | Rack Series: 39 | Rack Models: 90 | Variants: 143 | Attachments: 163 | Verified Overrides: 41
+
+## Rack Series Millimeter Architecture
+
+| Series ID | Brand | Generation | Tube (mm) | Nominal | Hole Dia (mm) | Hole Pitch (mm) | Bench Zone (mm) | Faces | Keyhole | Confidence | Verified |
+| :--- | :--- | :--- | :--- | :--- | ---: | ---: | :--- | ---: | :--- | :--- | :--- |
+| `atx-600-series` | ATX Fitness | Current | 60 x 60 | 60×60mm | 21 (21mm) | 50 | 25 mm | 4 | No | official_spec | 2026-12-25 |
+| `atx-700-series` | ATX Fitness | Current | 70 x 70 | 70×70mm | 21 (21mm) | 50 | Uniform | 4 | No | official_spec | 2026-12-25 |
+| `atx-800-series` | ATX Fitness | Current | 80 x 80 | 80×80mm | 21 (21mm) | 50 | Uniform | 4 | No | official_spec | 2026-12-25 |
+| `bos-60mm` | Bells of Steel | Current | 60 x 60 | 2.3"×2.3" (60mm) | 15.875 (5/8") | 50 | 25 mm | 4 | No | official_spec | 2026-12-24 |
+| `bos-hydra` | Bells of Steel | Current | 76.2 x 76.2 | 3"×3" (76.2mm) | 15.875 (5/8") | 50.8 | 25.4 mm | 4 | No | official_spec | 2026-12-24 |
+| `bos-manticore` | Bells of Steel | Current | 76.2 x 76.2 | 3"×3" (76.2mm) | 25.4 (1") | 50.8 | Uniform | 4 | Yes (15.875 mm) | official_spec | 2026-12-24 |
+| `eleiko-prestera-powder` | Eleiko | Gen 1 Powder | 70 x 70 | 70×70mm | 16 (16mm) | 50 | Uniform | 4 | No | official_spec | 2026-12-25 |
+| `eleiko-prestera-stainless` | Eleiko | Gen 1 Stainless | 70 x 70 | 70×70mm | 16 (16mm) | 25 | Uniform | 4 | No | official_spec | 2026-12-25 |
+| `eleiko-xf-80` | Eleiko | Current | 80 x 80 | 80×80mm | 16 (16mm) | 50 | Uniform | 4 | No | official_spec | 2026-12-25 |
+| `force-usa-cornerstone-3x3` | Force USA | Current | 76.2 x 76.2 | 3"×3" | 25.4 (1") | 50.8 | Uniform | 4 | No | official_spec | 2026-12-24 |
+| `force-usa-g-series` | Force USA | Current | 50.8 x 50.8 | 2"×2" | 15.875 (5/8") | 50.8 | 25.4 mm | 4 | No | community_verified | 2026-12-24 |
+| `force-usa-myrack` | Force USA | Current | 60 x 60 | 2.4"×2.4" (60mm) | 15.875 (5/8") | 50.8 | 25.4 mm | 4 | No | official_spec | 2026-12-24 |
+| `giant-2x-series` | Giant Lifting | Current | 50.8 x 50.8 | 2"×2" | 25.4 (1") | 50 | Uniform | 2 | No | official_spec | 2026-12-24 |
+| `giant-3x-axis` | Giant Lifting | Current | 75 x 75 | 3"×3" (75mm) | 25 (1" (25mm)) | 50 | Uniform | 4 | No | official_spec | 2026-12-24 |
+| `major-fitness-2x3-pro` | Major Fitness | Pro | 50.8 x 76.2 | 2"×3" (approx. 50×70mm) | 25.4 (1") | 50.8 | Uniform | 2 | No | official_spec | 2026-12-24 |
+| `major-fitness-2x3-std` | Major Fitness | Standard | 50.8 x 76.2 | 2"×3" (approx. 50×70mm) | 25.4 (1") | 100 | Uniform | 2 | No | official_spec | 2026-12-24 |
+| `mikolo-k3-2x3` | Mikolo | 1.0 | 50.8 x 76.2 | 2"×3" | 25.4 (1") | 50.8 | Uniform | 2 | No | official_spec | 2026-12-24 |
+| `mikolo-k6-2x2` | Mikolo | 1.0 | 50.8 x 50.8 | 2"×2" | 25.4 (1") | 101.6 | Uniform | 2 | No | official_spec | 2026-12-24 |
+| `mikolo-k6-2x2-v2` | Mikolo | 2.0 | 50.8 x 50.8 | 2"×2" | 25.4 (1") | 50.8 | Uniform | 2 | No | official_spec | 2026-12-24 |
+| `mikolo-p5-3x3` | Mikolo | Current | 76.2 x 76.2 | 3"×3" | 25.4 (1") | 50.8 | Uniform | 4 | No | official_spec | 2026-12-24 |
+| `prx-build-limitless` | PRx Performance | Current | 76.2 x 76.2 | 3"×3" | 15.875 (5/8") | 50.8 | 25.4 mm | 4 | No | official_spec | 2026-12-24 |
+| `prx-profile-one` | PRx Performance | Current | 50.8 x 76.2 | 2"×3" | 15.875 (5/8") | 50.8 | Uniform | 4 | No | official_spec | 2026-12-24 |
+| `prx-profile-pro-v1` | PRx Performance | V1 (pre-Aug 2023) | 76.2 x 76.2 | 3"×3" | 25.4 (1") | 50.8 | Uniform | 4 | No | official_spec | 2026-12-25 |
+| `prx-profile-pro-v2` | PRx Performance | V2 (2023+) | 76.2 x 76.2 | 3"×3" | 15.875 (5/8") | 50.8 | 25.4 mm | 4 | No | official_spec | 2026-12-25 |
+| `rep-altitude` | REP Fitness | Current | 50.8 x 50.8 | 2"×2" | 25.4 (1") | 50.8 | Uniform | 2 | No | official_spec | 2026-12-24 |
+| `rep-pr-1100` | REP Fitness | Current | 50.8 x 50.8 | 2"×2" | 25.4 (1") | 76.2 | Uniform | 2 | No | official_spec | 2026-12-24 |
+| `rep-pr-4000` | REP Fitness | Current | 75 x 75 | 3"×3" (75mm) | 15.875 (5/8") | 50 | 25 mm | 4 | No | caliper_measured | 2026-12-24 |
+| `rep-pr-4100` | REP Fitness | Current | 75 x 75 | 3"×3" (75mm) | 15.875 (5/8") | 50 | 25 mm | 4 | No | official_spec | 2026-12-24 |
+| `rep-pr-5000` | REP Fitness | V2 | 75 x 75 | 3"×3" (75mm) | 25.4 (1") | 50 | Uniform | 4 | No | caliper_measured | 2026-12-24 |
+| `rogue-infinity` | Rogue Fitness | Current | 50.8 x 76.2 | 2"×3" | 15.875 (5/8") | 50.8 | 25.4 mm | 2 | No | official_spec | 2026-12-24 |
+| `rogue-monster` | Rogue Fitness | 2.0 | 76.2 x 76.2 | 3"×3" | 25.4 (1") | 50.8 | Uniform | 4 | Yes (15.875 mm) | official_spec | 2026-12-24 |
+| `rogue-monster-lite` | Rogue Fitness | Current | 76.2 x 76.2 | 3"×3" | 15.875 (5/8") | 50.8 | 25.4 mm | 4 | No | official_spec | 2026-12-24 |
+| `strength-shop-original-mrr-60` | Strength Shop | Current (17mm MRR) | 60 x 60 | 60×60mm | 17 (17mm) | 50 | Uniform | 4 | No | official_spec | 2026-12-24 |
+| `strength-shop-riot-legacy-75` | Strength Shop | Legacy (Pre-MRR) | 75 x 75 | 75×75mm | 26 (26mm (25mm pin)) | 50 | Uniform | 2 | No | official_spec | 2026-12-24 |
+| `strength-shop-riot-mrr-75` | Strength Shop | Current (17mm MRR) | 75 x 75 | 75×75mm | 17 (17mm) | 50 | 25 mm | 4 | No | official_spec | 2026-12-24 |
+| `titan-series` | Titan Fitness | Current | 75 x 75 | 3"×3" (75mm) | 25.4 (1") | 50.8 | Uniform | 4 | Yes (15.875 mm) | official_spec | 2026-12-24 |
+| `titan-t-2` | Titan Fitness | Current | 50.8 x 50.8 | 2"×2" | 25.4 (1") | 50.8 | Uniform | 2 | No | official_spec | 2026-12-24 |
+| `titan-t-3` | Titan Fitness | Current | 50.8 x 76.2 | 2"×3" | 17.4625 (11/16") | 50.8 | 25.4 mm | 4 | No | official_spec | 2026-12-24 |
+| `titan-x-3` | Titan Fitness | Current | 75 x 75 | 3"×3" (75mm) | 17.4625 (11/16") | 50.8 | 25.4 mm | 4 | No | official_spec | 2026-12-24 |
+
+## Power Rack Models
+
+### ATX Fitness HRX-750 Half Rack (`atx-hrx-750`)
+- Canonical URL: https://powerrackwiki.com/racks/atx-hrx-750/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/atx-hrx-750.md
+- Series: `atx-700-series` (70x70 mm, 21 mm holes, 50 mm pitch)
+- Structure: half_rack | Inside Width: 1090 mm (42.91") | Outside Width: 1230 mm (48.43") | Capacity: 600 kg (1323 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (1): 224 cm Height × 145 cm Footprint (EUR 769.00)
+- Source: https://klubfitness.pl/de/halbschranke-atx-hrx-750-lto-750-pl-atxR-platte-last-freier-lasthub (official_spec, verified 2026-12-25)
+
+### ATX Fitness HRX-820 Half Rack (`atx-hrx-820`)
+- Canonical URL: https://powerrackwiki.com/racks/atx-hrx-820/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/atx-hrx-820.md
+- Series: `atx-800-series` (80x80 mm, 21 mm holes, 50 mm pitch)
+- Structure: half_rack | Inside Width: 1070 mm (42.13") | Outside Width: 1230 mm (48.43") | Capacity: 1000 kg (2205 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (1): 237 cm Height × 165 cm Footprint (EUR 1049.00)
+- Source: https://klubfitness.pl/en/atx-hrx-810-half-rack-training-gate-height-246cm (official_spec, verified 2026-12-25)
+
+### ATX Fitness PRX-655 SD Power Rack (`atx-prx-655`)
+- Canonical URL: https://powerrackwiki.com/racks/atx-prx-655/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/atx-prx-655.md
+- Series: `atx-600-series` (60x60 mm, 21 mm holes, 50 mm pitch)
+- Structure: four_post | Inside Width: 1090 mm (42.91") | Outside Width: 1210 mm (47.64") | Capacity: 1000 kg (2205 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (1): 215 cm Height × 80 cm Depth (SD) (EUR 729.00)
+- Source: https://klubfitness.pl/en/atxprx-655-sd-set-600-power-training-cage-rope-lift-height-215cm (official_spec, verified 2026-12-25)
+
+### ATX Fitness PRX-720 Power Rack (`atx-prx-720`)
+- Canonical URL: https://powerrackwiki.com/racks/atx-prx-720/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/atx-prx-720.md
+- Series: `atx-700-series` (70x70 mm, 21 mm holes, 50 mm pitch)
+- Structure: four_post | Inside Width: 1090 mm (42.91") | Outside Width: 1230 mm (48.43") | Capacity: 800 kg (1764 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (1): 215 cm Height × 75 cm Depth (EUR 699.00)
+- Source: https://klubfitness.pl/en/atx-training-cage-prx-720-cfg-modular-power-rack-system (official_spec, verified 2026-12-25)
+
+### ATX Fitness PRX-750 Power Rack (`atx-prx-750`)
+- Canonical URL: https://powerrackwiki.com/racks/atx-prx-750/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/atx-prx-750.md
+- Series: `atx-700-series` (70x70 mm, 21 mm holes, 50 mm pitch)
+- Structure: four_post | Inside Width: 1090 mm (42.91") | Outside Width: 1230 mm (48.43") | Capacity: 1500 kg (3307 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (1): 224.5 cm Height × 95 cm Depth (EUR 899.00)
+- Source: https://klubfitness.pl/en/atx-training-cage-prx-750-ext-set-250-power-rack-free-load-rope-hoist (official_spec, verified 2026-12-25)
+
+### ATX Fitness PRX-810 Power Rack (`atx-prx-810`)
+- Canonical URL: https://powerrackwiki.com/racks/atx-prx-810/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/atx-prx-810.md
+- Series: `atx-800-series` (80x80 mm, 21 mm holes, 50 mm pitch)
+- Structure: four_post | Inside Width: 1070 mm (42.13") | Outside Width: 1230 mm (48.43") | Capacity: 2000 kg (4409 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (2): 215 cm Height × 75 cm Depth (EUR 1199.00); 237 cm Height × 105 cm Depth (EUR 1299.00)
+- Source: https://klubfitness.pl/en/atx-prx-810-power-rack-training-cage (official_spec, verified 2026-12-25)
+
+### ATX Fitness PRX-820 Power Rack (`atx-prx-820`)
+- Canonical URL: https://powerrackwiki.com/racks/atx-prx-820/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/atx-prx-820.md
+- Series: `atx-800-series` (80x80 mm, 21 mm holes, 50 mm pitch)
+- Structure: four_post | Inside Width: 1070 mm (42.13") | Outside Width: 1230 mm (48.43") | Capacity: 2000 kg (4409 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (1): 237 cm Height × Deep Base (EUR 1399.00)
+- Source: https://www.fitnesspro.gr/wp-content/uploads/2023/02/vergleichsliste_atx_power_racks_800.pdf (official_spec, verified 2026-12-25)
+
+### Bells of Steel Hydra Four Post Power Rack (`bos-hydra-4-post`)
+- Canonical URL: https://powerrackwiki.com/racks/bos-hydra-4-post/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/bos-hydra-4-post.md
+- Series: `bos-hydra` (76.2x76.2 mm, 15.875 mm holes, 50.8 mm pitch)
+- Structure: four_post | Inside Width: 1092.2 mm (43") | Outside Width: 1244.6 mm (49") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (1): 90" Height × 43" Depth (Prebuilt) (USD 1280.89)
+- Source: https://bellsofsteel.us/products/hydra-four-post-power-rack-prebuilt (official_spec, verified 2026-12-24)
+
+### Bells of Steel Hydra Six Post Power Rack (`bos-hydra-6-post`)
+- Canonical URL: https://powerrackwiki.com/racks/bos-hydra-6-post/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/bos-hydra-6-post.md
+- Series: `bos-hydra` (76.2x76.2 mm, 15.875 mm holes, 50.8 mm pitch)
+- Structure: six_post | Inside Width: 1092.2 mm (43") | Outside Width: 1244.6 mm (49") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (1): 90" Height × 43"+30" Depth (Prebuilt) (USD 2082.82)
+- Source: https://bellsofsteel.us/products/hydra-six-post-power-rack-prebuilt (official_spec, verified 2026-12-24)
+
+### Bells of Steel Hydra Flat Foot Power Rack (`bos-hydra-flat-foot`)
+- Canonical URL: https://powerrackwiki.com/racks/bos-hydra-flat-foot/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/bos-hydra-flat-foot.md
+- Series: `bos-hydra` (76.2x76.2 mm, 15.875 mm holes, 50.8 mm pitch)
+- Structure: flat_foot | Inside Width: 1092.2 mm (43") | Outside Width: 1244.6 mm (49") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (1): 90" Height × 30" Depth (Prebuilt) (USD 1295.89)
+- Source: https://bellsofsteel.us/products/hydra-3-x-3-inch-flat-foot-power-rack-prebuilt (official_spec, verified 2026-12-24)
+
+### Bells of Steel Light Commercial Power Rack (60mm) (`bos-light-commercial-rack`)
+- Canonical URL: https://powerrackwiki.com/racks/bos-light-commercial-rack/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/bos-light-commercial-rack.md
+- Series: `bos-60mm` (60x60 mm, 15.875 mm holes, 50 mm pitch)
+- Structure: flat_foot | Inside Width: 1090 mm (42.91") | Outside Width: 1210 mm (47.64") | Capacity: 399.16 kg (880 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (2): Short 72" Height × 40" Depth (USD 637.97); Standard 84.5" Height × 40" Depth (USD 799.99)
+- Source: https://bellsofsteel.us/products/light-commercial-rack (official_spec, verified 2026-12-24)
+
+### Bells of Steel Manticore Four Post Power Rack (`bos-manticore-4-post`)
+- Canonical URL: https://powerrackwiki.com/racks/bos-manticore-4-post/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/bos-manticore-4-post.md
+- Series: `bos-manticore` (76.2x76.2 mm, 25.4 mm holes, 50.8 mm pitch)
+- Structure: four_post | Inside Width: 1092.2 mm (43") | Outside Width: 1244.6 mm (49") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (1): 90" Height × 43" Depth (Prebuilt) (USD 1417.90)
+- Source: https://bellsofsteel.us/products/manticore-four-post-power-rack-prebuilt (official_spec, verified 2026-12-24)
+
+### Bells of Steel Manticore Six Post Power Rack (`bos-manticore-6-post`)
+- Canonical URL: https://powerrackwiki.com/racks/bos-manticore-6-post/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/bos-manticore-6-post.md
+- Series: `bos-manticore` (76.2x76.2 mm, 25.4 mm holes, 50.8 mm pitch)
+- Structure: six_post | Inside Width: 1092.2 mm (43") | Outside Width: 1244.6 mm (49") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (1): 90" Height × 43"+30" Depth (Prebuilt) (USD 2315.82)
+- Source: https://bellsofsteel.us/products/manticore-six-post-power-rack-prebuilt (official_spec, verified 2026-12-24)
+
+### Bells of Steel Manticore Flat Foot Power Rack (`bos-manticore-flat-foot`)
+- Canonical URL: https://powerrackwiki.com/racks/bos-manticore-flat-foot/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/bos-manticore-flat-foot.md
+- Series: `bos-manticore` (76.2x76.2 mm, 25.4 mm holes, 50.8 mm pitch)
+- Structure: flat_foot | Inside Width: 1092.2 mm (43") | Outside Width: 1244.6 mm (49") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (1): 90" Height × 30" Depth (Prebuilt) (USD 1546.89)
+- Source: https://bellsofsteel.us/products/manticore-flat-foot-power-rack-prebuilt (official_spec, verified 2026-12-24)
+
+### Bells of Steel Manticore Half Rack (`bos-manticore-half-rack`)
+- Canonical URL: https://powerrackwiki.com/racks/bos-manticore-half-rack/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/bos-manticore-half-rack.md
+- Series: `bos-manticore` (76.2x76.2 mm, 25.4 mm holes, 50.8 mm pitch)
+- Structure: half_rack | Inside Width: 1092.2 mm (43") | Outside Width: 1244.6 mm (49") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (1): 90" Height × 30" Depth (Prebuilt) (USD 1764.87)
+- Source: https://bellsofsteel.us/products/manticore-half-rack-prebuilt (official_spec, verified 2026-12-24)
+
+### Bells of Steel Residential Power Rack (60mm) (`bos-residential-power-rack`)
+- Canonical URL: https://powerrackwiki.com/racks/bos-residential-power-rack/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/bos-residential-power-rack.md
+- Series: `bos-60mm` (60x60 mm, 15.875 mm holes, 50 mm pitch)
+- Structure: four_post | Inside Width: Undisclosed | Outside Width: Undisclosed | Capacity: 317.51 kg (700 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (1): Short 72" Height × 29.5" Depth (USD 399.99)
+- Source: https://bellsofsteel.us/products/residential-power-rack (official_spec, verified 2026-12-24)
+
+### Eleiko Prestera Double Half Rack (`eleiko-prestera-double-half-rack`)
+- Canonical URL: https://powerrackwiki.com/racks/eleiko-prestera-double-half-rack/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/eleiko-prestera-double-half-rack.md
+- Series: `eleiko-prestera-powder` (70x70 mm, 16 mm holes, 50 mm pitch)
+- Structure: six_post | Inside Width: 1072 mm (42.2") | Outside Width: 1212 mm (47.72") | Capacity: 1000 kg (2205 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (1): 235 cm Height × 244 cm Dual Station (EUR 3890.00)
+- Source: https://eleiko.com/en/equipment/racksandrigs/racks/3085613-03-eleiko-prestera-double-half-rack-black (official_spec, verified 2026-12-25)
+
+### Eleiko Prestera Half Rack (`eleiko-prestera-half-rack`)
+- Canonical URL: https://powerrackwiki.com/racks/eleiko-prestera-half-rack/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/eleiko-prestera-half-rack.md
+- Series: `eleiko-prestera-powder` (70x70 mm, 16 mm holes, 50 mm pitch)
+- Structure: half_rack | Inside Width: 1072 mm (42.2") | Outside Width: 1212 mm (47.72") | Capacity: 500 kg (1102 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (1): 235 cm Height × 130 cm Footprint (EUR 1890.00)
+- Source: https://eleiko.com/en/equipment/racksandrigs/racks/3085609-03-eleiko-prestera-half-rack-black (official_spec, verified 2026-12-25)
+
+### Eleiko Prestera Power Rack (`eleiko-prestera-power-rack`)
+- Canonical URL: https://powerrackwiki.com/racks/eleiko-prestera-power-rack/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/eleiko-prestera-power-rack.md
+- Series: `eleiko-prestera-powder` (70x70 mm, 16 mm holes, 50 mm pitch)
+- Structure: four_post | Inside Width: 1072 mm (42.2") | Outside Width: 1212 mm (47.72") | Capacity: 600 kg (1323 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (1): 235 cm Height × 105 cm Depth (EUR 3190.00)
+- Source: https://eleiko.com/en/equipment/racksandrigs/racks/3085611-03-eleiko-prestera-power-rack-black (official_spec, verified 2026-12-25)
+
+### Eleiko Prestera Stainless Power Rack (`eleiko-prestera-stainless-power-rack`)
+- Canonical URL: https://powerrackwiki.com/racks/eleiko-prestera-stainless-power-rack/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/eleiko-prestera-stainless-power-rack.md
+- Series: `eleiko-prestera-stainless` (70x70 mm, 16 mm holes, 25 mm pitch)
+- Structure: four_post | Inside Width: 1072 mm (42.2") | Outside Width: 1212 mm (47.72") | Capacity: 600 kg (1323 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (1): 235 cm Height × 105 cm Depth (Stainless 25mm) (EUR 4290.00)
+- Source: https://eleiko.com/en/equipment/racksandrigs/racks/3085610-03-eleiko-prestera-power-rack-stainless (official_spec, verified 2026-12-25)
+
+### Eleiko XF 80 Power Rack (`eleiko-xf-80-power-rack`)
+- Canonical URL: https://powerrackwiki.com/racks/eleiko-xf-80-power-rack/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/eleiko-xf-80-power-rack.md
+- Series: `eleiko-xf-80` (80x80 mm, 16 mm holes, 50 mm pitch)
+- Structure: four_post | Inside Width: 1060 mm (41.73") | Outside Width: 1220 mm (48.03") | Capacity: 500 kg (1102 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (1): 240 cm Height × 199 cm Footprint (EUR 2890.00)
+- Source: https://media.eleiko.com/en/download-document.aspx?documentid=17&filename=user%20manual-eleiko-xf-80-power-rack-black.pdf (official_spec, verified 2026-12-25)
+
+### Force USA G12 All-In-One Trainer (`force-usa-g12`)
+- Canonical URL: https://powerrackwiki.com/racks/force-usa-g12/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/force-usa-g12.md
+- Series: `force-usa-g-series` (50.8x50.8 mm, 15.875 mm holes, 50.8 mm pitch)
+- Structure: six_post | Inside Width: 1219.2 mm (48") | Outside Width: Undisclosed | Capacity: 450 kg (992 lb)
+- Bottom Gusset: No | Proprietary Frame: Yes | Anchor Required: No
+- Variants (1): Standard All-In-One (Dual 200lb Stacks) (USD 3999.00)
+- Source: https://www.forceusa.com/products/g12 (official_spec, verified 2026-12-24)
+
+### Force USA G20 Pro All-In-One Trainer (`force-usa-g20`)
+- Canonical URL: https://powerrackwiki.com/racks/force-usa-g20/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/force-usa-g20.md
+- Series: `force-usa-g-series` (50.8x50.8 mm, 15.875 mm holes, 50.8 mm pitch)
+- Structure: six_post | Inside Width: 1130.3 mm (44.5") | Outside Width: Undisclosed | Capacity: 450 kg (992 lb)
+- Bottom Gusset: No | Proprietary Frame: Yes | Anchor Required: No
+- Variants (1): G20 Pro All-In-One (Dual 289lb Stacks) (USD 5999.00)
+- Source: https://www.forceusa.com/products/g20 (official_spec, verified 2026-12-24)
+
+### Force USA G3 All-In-One Trainer (`force-usa-g3`)
+- Canonical URL: https://powerrackwiki.com/racks/force-usa-g3/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/force-usa-g3.md
+- Series: `force-usa-g-series` (50.8x50.8 mm, 15.875 mm holes, 50.8 mm pitch)
+- Structure: six_post | Inside Width: 1117.6 mm (44") | Outside Width: Undisclosed | Capacity: 450 kg (992 lb)
+- Bottom Gusset: No | Proprietary Frame: Yes | Anchor Required: No
+- Variants (1): Standard All-In-One (Plate-Loaded) (USD 1999.00)
+- Source: https://www.forceusa.com/products/g3 (official_spec, verified 2026-12-24)
+
+### Force USA G6 All-In-One Trainer (`force-usa-g6`)
+- Canonical URL: https://powerrackwiki.com/racks/force-usa-g6/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/force-usa-g6.md
+- Series: `force-usa-g-series` (50.8x50.8 mm, 15.875 mm holes, 50.8 mm pitch)
+- Structure: six_post | Inside Width: 1041.4 mm (41") | Outside Width: Undisclosed | Capacity: 450 kg (992 lb)
+- Bottom Gusset: No | Proprietary Frame: Yes | Anchor Required: No
+- Variants (1): Standard All-In-One (Dual 220lb Stacks) (USD 3499.00)
+- Source: https://www.forceusa.com/products/g6 (official_spec, verified 2026-12-24)
+
+### Force USA MyRack Folding Power Rack (`force-usa-myrack-folding`)
+- Canonical URL: https://powerrackwiki.com/racks/force-usa-myrack-folding/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/force-usa-myrack-folding.md
+- Series: `force-usa-myrack` (60x60 mm, 15.875 mm holes, 50.8 mm pitch)
+- Structure: folding_wall | Inside Width: 1092.2 mm (43") | Outside Width: 1219.2 mm (48") | Capacity: 907.18 kg (2000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (1): 87" Height × 29" Depth (Folding Base) (USD 599.00)
+- Source: https://www.forceusa.com/products/myrack-folding-power-rack (official_spec, verified 2026-12-24)
+
+### Force USA MyRack Modular Power Rack (`force-usa-myrack-modular`)
+- Canonical URL: https://powerrackwiki.com/racks/force-usa-myrack-modular/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/force-usa-myrack-modular.md
+- Series: `force-usa-myrack` (60x60 mm, 15.875 mm holes, 50.8 mm pitch)
+- Structure: four_post | Inside Width: 1092.2 mm (43") | Outside Width: 1219.2 mm (48") | Capacity: 907.18 kg (2000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (1): 87" Height × 29" Depth (Base Frame) (USD 299.00)
+- Source: https://www.forceusa.com/products/myrack (official_spec, verified 2026-12-24)
+
+### Giant Lifting AXIS 6-Post Power Rack (`giant-axis-6-post`)
+- Canonical URL: https://powerrackwiki.com/racks/giant-axis-6-post/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/giant-axis-6-post.md
+- Series: `giant-3x-axis` (75x75 mm, 25 mm holes, 50 mm pitch)
+- Structure: six_post | Inside Width: 1066.8 mm (42") | Outside Width: 1219.2 mm (48") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (1): 92" Height × 41"+20" Depth (USD 1376.99)
+- Source: https://giantlifting.com/products/axis-6-post-power-rack (official_spec, verified 2026-12-24)
+
+### Giant Lifting AXIS Functional Trainer Half Rack (4-Post) (`giant-axis-ft-4-post`)
+- Canonical URL: https://powerrackwiki.com/racks/giant-axis-ft-4-post/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/giant-axis-ft-4-post.md
+- Series: `giant-3x-axis` (75x75 mm, 25 mm holes, 50 mm pitch)
+- Structure: half_rack | Inside Width: 1066.8 mm (42") | Outside Width: 1219.2 mm (48") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: Yes | Anchor Required: No
+- Variants (1): 94.5" Height × 30" Front / 20" FT (USD 1999.99)
+- Source: https://giantlifting.com/products/bd3x-axis-functional-trainer-half-rack (official_spec, verified 2026-12-24)
+
+### Giant Lifting AXIS Half Rack (`giant-axis-half-rack`)
+- Canonical URL: https://powerrackwiki.com/racks/giant-axis-half-rack/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/giant-axis-half-rack.md
+- Series: `giant-3x-axis` (75x75 mm, 25 mm holes, 50 mm pitch)
+- Structure: half_rack | Inside Width: 1066.8 mm (42") | Outside Width: 1219.2 mm (48") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (1): 80" Height × 20" Depth (USD 1147.49)
+- Source: https://giantlifting.com/products/axis-half-rack (official_spec, verified 2026-12-24)
+
+### Giant Lifting AXIS Power Rack (4-Post) (`giant-axis-power-rack`)
+- Canonical URL: https://powerrackwiki.com/racks/giant-axis-power-rack/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/giant-axis-power-rack.md
+- Series: `giant-3x-axis` (75x75 mm, 25 mm holes, 50 mm pitch)
+- Structure: four_post | Inside Width: 1066.8 mm (42") | Outside Width: 1219.2 mm (48") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (2): 80" Height × 41" Depth (USD 1025.99); 92" Height × 41" Depth (USD 1043.99)
+- Source: https://giantlifting.com/products/axis-power-rack (official_spec, verified 2026-12-24)
+
+### Giant Lifting Garage Gym Power Rack 2.0 (2X Series) (`giant-ggpr-2-0-2x`)
+- Canonical URL: https://powerrackwiki.com/racks/giant-ggpr-2-0-2x/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/giant-ggpr-2-0-2x.md
+- Series: `giant-2x-series` (50.8x50.8 mm, 25.4 mm holes, 50 mm pitch)
+- Structure: four_post | Inside Width: 1066.8 mm (42") | Outside Width: 1168.4 mm (46") | Capacity: 317.51 kg (700 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (1): Standard Height × 30" Depth (USD 424.98)
+- Source: https://giantlifting.com/products/giant-garage-gym-power-rack-2-0-2x-series (official_spec, verified 2026-12-24)
+
+### Giant Lifting Wall Rack 2.0 (3X Series) (`giant-wall-rack-2-0-3x`)
+- Canonical URL: https://powerrackwiki.com/racks/giant-wall-rack-2-0-3x/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/giant-wall-rack-2-0-3x.md
+- Series: `giant-3x-axis` (75x75 mm, 25 mm holes, 50 mm pitch)
+- Structure: folding_wall | Inside Width: 1066.8 mm (42") | Outside Width: 1219.2 mm (48") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (1): 90" Height × 21.5" Depth (USD 450.49)
+- Source: https://giantlifting.com/products/giant-wall-rack-2-0-3x-series (official_spec, verified 2026-12-24)
+
+### Major Fitness Heritage Series B17 Flying Fortress (`major-fitness-b17`)
+- Canonical URL: https://powerrackwiki.com/racks/major-fitness-b17/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/major-fitness-b17.md
+- Series: `major-fitness-2x3-pro` (50.8x76.2 mm, 25.4 mm holes, 50.8 mm pitch)
+- Structure: six_post | Inside Width: Undisclosed | Outside Width: Undisclosed | Capacity: Undisclosed
+- Bottom Gusset: No | Proprietary Frame: Yes | Anchor Required: No
+- Variants (1): Heritage B17 Dual Stack (1:1 / 2:1) (USD 3999.99)
+- Source: https://majorfitness.com/products/heritage-series-b17-all-in-one-functional-trainer-with-smith-machine (official_spec, verified 2026-12-24)
+
+### Major Fitness B52 All-In-One Smith Machine (`major-fitness-b52`)
+- Canonical URL: https://powerrackwiki.com/racks/major-fitness-b52/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/major-fitness-b52.md
+- Series: `major-fitness-2x3-std` (50.8x76.2 mm, 25.4 mm holes, 100 mm pitch)
+- Structure: six_post | Inside Width: 1092.2 mm (43") | Outside Width: 1193.8 mm (47") | Capacity: 544.31 kg (1200 lb)
+- Bottom Gusset: No | Proprietary Frame: Yes | Anchor Required: No
+- Variants (3): EVO 82.6" × 66.9" Flagship (USD 2999.99); Pro 82.6" × 66.9" Dual 170 lb Stacks (USD 2349.99); Standard 82.6" × 66.9" Plate-Loaded (USD 1499.99)
+- Source: https://majorfitness.com/products/all-in-one-home-gym-smith-machine-spirit-b52 (official_spec, verified 2026-12-24)
+
+### Major Fitness F22 All-In-One Power Rack (`major-fitness-f22`)
+- Canonical URL: https://powerrackwiki.com/racks/major-fitness-f22/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/major-fitness-f22.md
+- Series: `major-fitness-2x3-std` (50.8x76.2 mm, 25.4 mm holes, 100 mm pitch)
+- Structure: four_post | Inside Width: 1092.2 mm (43") | Outside Width: 1193.8 mm (47") | Capacity: 544.31 kg (1200 lb)
+- Bottom Gusset: No | Proprietary Frame: Yes | Anchor Required: No
+- Variants (1): Standard 82.5" × 58.2" Plate-Loaded (USD 929.99)
+- Source: https://majorfitness.com/products/raptor-f22-power-rack-home-gym (official_spec, verified 2026-12-24)
+
+### Major Fitness F22 Pro All-In-One Power Rack (`major-fitness-f22-pro`)
+- Canonical URL: https://powerrackwiki.com/racks/major-fitness-f22-pro/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/major-fitness-f22-pro.md
+- Series: `major-fitness-2x3-pro` (50.8x76.2 mm, 25.4 mm holes, 50.8 mm pitch)
+- Structure: four_post | Inside Width: 1092.2 mm (43") | Outside Width: 1193.8 mm (47") | Capacity: 680.39 kg (1500 lb)
+- Bottom Gusset: No | Proprietary Frame: Yes | Anchor Required: No
+- Variants (1): Pro 82.5" × 58.2" Dual 170 lb Stacks (USD 1849.99)
+- Source: https://majorfitness.com/products/raptor-f22-power-rack-home-gym (official_spec, verified 2026-12-24)
+
+### Major Fitness F35 Wall-Mount Folding Power Rack (`major-fitness-f35`)
+- Canonical URL: https://powerrackwiki.com/racks/major-fitness-f35/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/major-fitness-f35.md
+- Series: `major-fitness-2x3-pro` (50.8x76.2 mm, 25.4 mm holes, 50.8 mm pitch)
+- Structure: folding_wall | Inside Width: 1104.9 mm (43.5") | Outside Width: 1206.5 mm (47.5") | Capacity: 299.37 kg (660 lb)
+- Bottom Gusset: No | Proprietary Frame: Yes | Anchor Required: Yes
+- Variants (2): Pro 84.6" × 56.3" Dual 100 lb Stacks (USD 1649.99); Standard 84.6" × 56.3" Plate-Loaded (USD 759.99)
+- Source: https://majorfitness.com/products/major-fitness-f35-all-in-one-folding-power-rack (official_spec, verified 2026-12-24)
+
+### Mikolo ANUBIS-2.0 All-In-One Half Rack Trainer (`mikolo-anubis-2-0`)
+- Canonical URL: https://powerrackwiki.com/racks/mikolo-anubis-2-0/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/mikolo-anubis-2-0.md
+- Series: `mikolo-p5-3x3` (76.2x76.2 mm, 25.4 mm holes, 50.8 mm pitch)
+- Structure: half_rack | Inside Width: Undisclosed | Outside Width: Undisclosed | Capacity: 544.31 kg (1200 lb)
+- Bottom Gusset: No | Proprietary Frame: Yes | Anchor Required: No
+- Variants (3): Elite Home Gym Bundle (USD 2859.99); Elite 91.2" × 57.7" Dual Stack (USD 2399.99); Standard 91.2" × 57.7" Dual Stack (USD 1699.99)
+- Source: https://gym-mikolo.com/products/anubis%E2%84%A2-2-0-elite-half-rack-functional-trainer-with-dual-weight-stacks (official_spec, verified 2026-12-24)
+
+### Mikolo F4 / F4-Elite Power Rack with Lat Pulldown (`mikolo-f4`)
+- Canonical URL: https://powerrackwiki.com/racks/mikolo-f4/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/mikolo-f4.md
+- Series: `mikolo-k6-2x2-v2` (50.8x50.8 mm, 25.4 mm holes, 50.8 mm pitch)
+- Structure: four_post | Inside Width: Undisclosed | Outside Width: Undisclosed | Capacity: 362.87 kg (800 lb)
+- Bottom Gusset: No | Proprietary Frame: Yes | Anchor Required: No
+- Variants (2): F4-Elite Weight Stack Lat Pulldown (USD 649.99); F4 Plate-Loaded Lat Pulldown (USD 499.99)
+- Source: https://gym-mikolo.com/products/mikolo-f4-power-rack (official_spec, verified 2026-12-24)
+
+### Mikolo K3 All-In-One Power Rack Functional Trainer (`mikolo-k3`)
+- Canonical URL: https://powerrackwiki.com/racks/mikolo-k3/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/mikolo-k3.md
+- Series: `mikolo-k3-2x3` (50.8x76.2 mm, 25.4 mm holes, 50.8 mm pitch)
+- Structure: four_post | Inside Width: Undisclosed | Outside Width: Undisclosed | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: Yes | Anchor Required: No
+- Variants (1): 83.5" Height × 61.9" Depth (USD 899.99)
+- Source: https://gym-mikolo.com/products/mikolo-k3-power-rack-for-home-gym-fitness (official_spec, verified 2026-12-24)
+
+### Mikolo K6-1.0 All-in-One Power Rack Functional Trainer (`mikolo-k6-1-0`)
+- Canonical URL: https://powerrackwiki.com/racks/mikolo-k6-1-0/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/mikolo-k6-1-0.md
+- Series: `mikolo-k6-2x2` (50.8x50.8 mm, 25.4 mm holes, 101.6 mm pitch)
+- Structure: flat_foot | Inside Width: 1041.4 mm (41") | Outside Width: 1143 mm (45") | Capacity: 408.23 kg (900 lb)
+- Bottom Gusset: No | Proprietary Frame: Yes | Anchor Required: No
+- Variants (2): K6-1.0 Home Gym Package (USD 1599.99); K6-1.0 Rack + Dual Pulley (USD 579.99)
+- Source: https://gym-mikolo.com/products/mikolo-k6-power-rack (official_spec, verified 2026-12-24)
+
+### Mikolo K6-2.0 Ultra / Elite All-in-One Power Rack (`mikolo-k6-2-0`)
+- Canonical URL: https://powerrackwiki.com/racks/mikolo-k6-2-0/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/mikolo-k6-2-0.md
+- Series: `mikolo-k6-2x2-v2` (50.8x50.8 mm, 25.4 mm holes, 50.8 mm pitch)
+- Structure: flat_foot | Inside Width: 1041.4 mm (41") | Outside Width: 1143 mm (45") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: Yes | Anchor Required: No
+- Variants (3): K6-2.0 Ultra Home Gym Pack (USD 1799.99); K6-2.0 Elite Weight Stack (USD 1199.99); K6-2.0 Ultra Plate-Loaded (USD 749.99)
+- Source: https://gym-mikolo.com/products/k6-2-0-ultra-all-in-one-power-rack-functional-trainer-upgraded (official_spec, verified 2026-12-24)
+
+### Mikolo M4-2.0 All-In-One Smith Machine Functional Trainer (`mikolo-m4-2-0`)
+- Canonical URL: https://powerrackwiki.com/racks/mikolo-m4-2-0/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/mikolo-m4-2-0.md
+- Series: `mikolo-k6-2x2-v2` (50.8x50.8 mm, 25.4 mm holes, 50.8 mm pitch)
+- Structure: six_post | Inside Width: Undisclosed | Outside Width: Undisclosed | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: Yes | Anchor Required: No
+- Variants (4): M4-2.0 Elite Home Gym Package (USD 2599.99); M4-2.0 Elite Dual Weight Stacks (USD 1999.99); M4-2.0 Standard Smith + Cables (USD 899.99); M4-2.0 Ultra Smith + Aluminum Pulleys (USD 1199.99)
+- Source: https://gym-mikolo.com/products/m4-2-0-all-in-one-workout-smith-gym-machine (official_spec, verified 2026-12-24)
+
+### Mikolo P5 Four-Post Power Rack (`mikolo-p5`)
+- Canonical URL: https://powerrackwiki.com/racks/mikolo-p5/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/mikolo-p5.md
+- Series: `mikolo-p5-3x3` (76.2x76.2 mm, 25.4 mm holes, 50.8 mm pitch)
+- Structure: four_post | Inside Width: 1092.2 mm (43") | Outside Width: 1244.6 mm (49") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (2): 90.4" Height × 44.1" Depth (Rack PRO Bundle) (USD 799.99); 90.4" Height × 44.1" Depth (Rack Only) (USD 549.99)
+- Source: https://gym-mikolo.com/products/mikolo-p5-power-rack (official_spec, verified 2026-12-24)
+
+### PRx Performance Build Limitless 6-Post Rack (`prx-build-limitless-6-post`)
+- Canonical URL: https://powerrackwiki.com/racks/prx-build-limitless-6-post/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/prx-build-limitless-6-post.md
+- Series: `prx-build-limitless` (76.2x76.2 mm, 15.875 mm holes, 50.8 mm pitch)
+- Structure: six_post | Inside Width: 1066.8 mm (42") | Outside Width: 1219.2 mm (48") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (1): 95" Height × 42" Depth (USD 1599.99)
+- Source: https://prxperformance.com/products/build-limitless-6-post-power-rack (official_spec, verified 2026-12-24)
+
+### PRx Performance Build Limitless Full Cage (`prx-build-limitless-full-cage`)
+- Canonical URL: https://powerrackwiki.com/racks/prx-build-limitless-full-cage/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/prx-build-limitless-full-cage.md
+- Series: `prx-build-limitless` (76.2x76.2 mm, 15.875 mm holes, 50.8 mm pitch)
+- Structure: four_post | Inside Width: 1066.8 mm (42") | Outside Width: 1219.2 mm (48") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (2): 89" Height × 42" Depth (USD 1099.99); 95" Height × 42" Depth (USD 1099.99)
+- Source: https://prxperformance.com/products/build-limitless-full-cage (official_spec, verified 2026-12-24)
+
+### PRx Performance Build Limitless Half Rack (`prx-build-limitless-half-rack`)
+- Canonical URL: https://powerrackwiki.com/racks/prx-build-limitless-half-rack/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/prx-build-limitless-half-rack.md
+- Series: `prx-build-limitless` (76.2x76.2 mm, 15.875 mm holes, 50.8 mm pitch)
+- Structure: half_rack | Inside Width: 1066.8 mm (42") | Outside Width: 1219.2 mm (48") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (1): 89" Height × 24" Depth (USD 1099.99)
+- Source: https://prxperformance.com/products/build-limitless-half-rack (official_spec, verified 2026-12-24)
+
+### PRx Performance Build Limitless Wall-Mount Squat Rack (`prx-build-limitless-wall-mount`)
+- Canonical URL: https://powerrackwiki.com/racks/prx-build-limitless-wall-mount/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/prx-build-limitless-wall-mount.md
+- Series: `prx-build-limitless` (76.2x76.2 mm, 15.875 mm holes, 50.8 mm pitch)
+- Structure: wall_mount | Inside Width: 1066.8 mm (42") | Outside Width: 1219.2 mm (48") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (2): 89" Height × 18" Depth (USD 599.99); 95" Height × 42" Depth (USD 599.99)
+- Source: https://prxperformance.com/products/build-limitless-wall-mount-rack (official_spec, verified 2026-12-24)
+
+### PRx Performance Fold-In ONE Rack (`prx-fold-in-one`)
+- Canonical URL: https://powerrackwiki.com/racks/prx-fold-in-one/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/prx-fold-in-one.md
+- Series: `prx-profile-one` (50.8x76.2 mm, 15.875 mm holes, 50.8 mm pitch)
+- Structure: folding_wall | Inside Width: 1066.8 mm (42") | Outside Width: 1168.4 mm (46") | Capacity: 340.19 kg (750 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (1): 90" Height × 23.5" Depth (USD 499.99)
+- Source: https://prxperformance.com/products/fold-in-one (official_spec, verified 2026-12-24)
+
+### PRx Performance Profile PRO Fold-In Full Cage (`prx-profile-fold-in-full-cage`)
+- Canonical URL: https://powerrackwiki.com/racks/prx-profile-fold-in-full-cage/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/prx-profile-fold-in-full-cage.md
+- Series: `prx-profile-pro-v2` (76.2x76.2 mm, 15.875 mm holes, 50.8 mm pitch)
+- Structure: folding_wall | Inside Width: 1066.8 mm (42") | Outside Width: 1219.2 mm (48") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (3): 81" Height × 41" Depth (USD 1599.99); 89" Height × 41" Depth (USD 1599.99); 95" Height × 41" Depth (USD 1599.99)
+- Source: https://prxperformance.com/products/profile-folding-full-cage (official_spec, verified 2026-12-24)
+
+### PRx Performance Profile PRO Folding Squat Rack (V1, 1" Holes) (`prx-profile-pro-v1-folding`)
+- Canonical URL: https://powerrackwiki.com/racks/prx-profile-pro-v1-folding/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/prx-profile-pro-v1-folding.md
+- Series: `prx-profile-pro-v1` (76.2x76.2 mm, 25.4 mm holes, 50.8 mm pitch)
+- Structure: folding_wall | Inside Width: 1066.8 mm (42") | Outside Width: 1219.2 mm (48") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (3): 81" Height × 26.75" Depth (7 Colors) (USD 1049.99); 89" Height × 26.75" Depth (7 Colors) (USD 1049.99); 95" Height × 26.75" Depth (7 Colors) (USD 1049.99)
+- Source: https://prxperformance.com/products/profile-pro-bar (official_spec, verified 2026-12-25)
+
+### PRx Performance Profile PRO Folding Squat Rack (V2, 5/8" Holes) (`prx-profile-pro-v2-folding`)
+- Canonical URL: https://powerrackwiki.com/racks/prx-profile-pro-v2-folding/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/prx-profile-pro-v2-folding.md
+- Series: `prx-profile-pro-v2` (76.2x76.2 mm, 15.875 mm holes, 50.8 mm pitch)
+- Structure: folding_wall | Inside Width: 1066.8 mm (42") | Outside Width: 1219.2 mm (48") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (3): 81" Height × 26.75" Depth (Straight/Multi-Grip) (USD 1049.99); 89" Height × 26.75" Depth (Straight/Multi-Grip) (USD 1049.99); 95" Height × 26.75" Depth (Straight/Multi-Grip) (USD 1099.99)
+- Source: https://prxperformance.com/products/profile-pro-bar (official_spec, verified 2026-12-25)
+
+### REP Fitness Apollo Half Rack (`rep-apollo-half-rack`)
+- Canonical URL: https://powerrackwiki.com/racks/rep-apollo-half-rack/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/rep-apollo-half-rack.md
+- Series: `rep-pr-5000` (75x75 mm, 25.4 mm holes, 50 mm pitch)
+- Structure: half_rack | Inside Width: 1041.4 mm (41") | Outside Width: 1193.8 mm (47") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (1): 80" / 93" Apollo Half Rack Base (USD 919.96)
+- Source: https://repfitness.com/products/apollo-rack-builder (official_spec, verified 2026-12-24)
+
+### REP Fitness Omni Modular Flat-Foot Rack (`rep-omni-rack`)
+- Canonical URL: https://powerrackwiki.com/racks/rep-omni-rack/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/rep-omni-rack.md
+- Series: `rep-pr-5000` (75x75 mm, 25.4 mm holes, 50 mm pitch)
+- Structure: flat_foot | Inside Width: 1041.4 mm (41") | Outside Width: 1193.8 mm (47") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: Yes | Anchor Required: No
+- Variants (1): 80" / 93" Omni Rack Builder Base (USD 1069.96)
+- Source: https://repfitness.com/products/omni-rack-builder (official_spec, verified 2026-12-24)
+
+### REP Fitness PR-1100 Power Rack (`rep-pr-1100`)
+- Canonical URL: https://powerrackwiki.com/racks/rep-pr-1100/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/rep-pr-1100.md
+- Series: `rep-pr-1100` (50.8x50.8 mm, 25.4 mm holes, 76.2 mm pitch)
+- Structure: four_post | Inside Width: 1117.6 mm (44") | Outside Width: 1219.2 mm (48") | Capacity: 317.51 kg (700 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (1): 84" Height × 24" Depth (USD 379.99)
+- Source: https://repfitness.com/products/pr-1100-power-rack (official_spec, verified 2026-12-24)
+
+### REP Fitness PR-4000 Power Rack (4-Post) (`rep-pr-4000-4-post`)
+- Canonical URL: https://powerrackwiki.com/racks/rep-pr-4000-4-post/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/rep-pr-4000-4-post.md
+- Series: `rep-pr-4000` (75x75 mm, 15.875 mm holes, 50 mm pitch)
+- Structure: four_post | Inside Width: 1041.4 mm (41") | Outside Width: 1193.8 mm (47") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (1): 80" Height × 30" Depth (USD 799.94)
+- Source: https://repfitness.com/products/pr-4000-rack-builder (official_spec, verified 2026-12-24)
+
+### REP Fitness PR-4000 Power Rack (6-Post) (`rep-pr-4000-6-post`)
+- Canonical URL: https://powerrackwiki.com/racks/rep-pr-4000-6-post/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/rep-pr-4000-6-post.md
+- Series: `rep-pr-4000` (75x75 mm, 15.875 mm holes, 50 mm pitch)
+- Structure: six_post | Inside Width: 1041.4 mm (41") | Outside Width: 1193.8 mm (47") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (1): 93" Height × 41"+16" Depth (USD 1249.99)
+- Source: https://repfitness.com/products/pr-4000-rack-builder (official_spec, verified 2026-12-24)
+
+### REP Fitness PR-4100 Folding Wall-Mount Squat Rack (`rep-pr-4100-folding`)
+- Canonical URL: https://powerrackwiki.com/racks/rep-pr-4100-folding/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/rep-pr-4100-folding.md
+- Series: `rep-pr-4100` (75x75 mm, 15.875 mm holes, 50 mm pitch)
+- Structure: folding_wall | Inside Width: 1041.4 mm (41") | Outside Width: 1193.8 mm (47") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (2): 90" Height × 21.5" Depth (USD 499.99); 90" Height × 41" Depth (USD 579.99)
+- Source: https://repfitness.com/products/pr-4100-folding-wall-mount-squat-power-rack (official_spec, verified 2026-12-24)
+
+### REP Fitness PR-5000 Power Rack (4-Post) (`rep-pr-5000-4-post`)
+- Canonical URL: https://powerrackwiki.com/racks/rep-pr-5000-4-post/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/rep-pr-5000-4-post.md
+- Series: `rep-pr-5000` (75x75 mm, 25.4 mm holes, 50 mm pitch)
+- Structure: four_post | Inside Width: 1041.4 mm (41") | Outside Width: 1193.8 mm (47") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (2): 80" Height × 30" Depth (USD 899.99); 93" Height × 30" Depth (USD 949.99)
+- Source: https://repfitness.com/products/pr-5000-rack-builder (official_spec, verified 2026-12-24)
+
+### REP Fitness PR-5000 Power Rack (6-Post) (`rep-pr-5000-6-post`)
+- Canonical URL: https://powerrackwiki.com/racks/rep-pr-5000-6-post/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/rep-pr-5000-6-post.md
+- Series: `rep-pr-5000` (75x75 mm, 25.4 mm holes, 50 mm pitch)
+- Structure: six_post | Inside Width: 1041.4 mm (41") | Outside Width: 1193.8 mm (47") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (1): 93" Height × 41"+16" Depth (USD 1399.99)
+- Source: https://repfitness.com/products/pr-5000-rack-builder (official_spec, verified 2026-12-24)
+
+### REP Fitness Summit All-In-One Trainer with Ares 2.0 (`rep-summit-ares-2-0`)
+- Canonical URL: https://powerrackwiki.com/racks/rep-summit-ares-2-0/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/rep-summit-ares-2-0.md
+- Series: `rep-pr-5000` (75x75 mm, 25.4 mm holes, 50 mm pitch)
+- Structure: six_post | Inside Width: 1041.4 mm (41") | Outside Width: 1193.8 mm (47") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: Yes | Anchor Required: No
+- Variants (1): 93" Summit Ares 2.0 Package (USD 5884.87)
+- Source: https://repfitness.com/products/summit-all-in-one-ares-2-0 (official_spec, verified 2026-12-24)
+
+### Rogue Fitness FM-6 Twin Functional Trainer (`rogue-fm-6-twin`)
+- Canonical URL: https://powerrackwiki.com/racks/rogue-fm-6-twin/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/rogue-fm-6-twin.md
+- Series: `rogue-monster` (76.2x76.2 mm, 25.4 mm holes, 50.8 mm pitch)
+- Structure: six_post | Inside Width: 1092.2 mm (43") | Outside Width: 1244.6 mm (49") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: Yes | Anchor Required: No
+- Variants (1): 91.5" Height × 30" Depth (Twin 300 lb Stacks) (USD 5895.00)
+- Source: https://www.roguefitness.com/rogue-fm-6-functional-trainer (official_spec, verified 2026-12-24)
+
+### Rogue Fitness R-3 Power Rack (`rogue-r-3`)
+- Canonical URL: https://powerrackwiki.com/racks/rogue-r-3/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/rogue-r-3.md
+- Series: `rogue-infinity` (50.8x76.2 mm, 15.875 mm holes, 50.8 mm pitch)
+- Structure: four_post | Inside Width: 1092.2 mm (43") | Outside Width: 1193.8 mm (47") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (2): 84.4" Height × 30" Depth (Short) (USD 745.00); 90.4" Height × 24" Depth (USD 725.00)
+- Source: https://www.roguefitness.com/rogue-r-3-power-rack (official_spec, verified 2026-12-24)
+
+### Rogue Fitness RM-3 Monster Rack 2.0 (`rogue-rm-3`)
+- Canonical URL: https://powerrackwiki.com/racks/rogue-rm-3/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/rogue-rm-3.md
+- Series: `rogue-monster` (76.2x76.2 mm, 25.4 mm holes, 50.8 mm pitch)
+- Structure: four_post | Inside Width: 1092.2 mm (43") | Outside Width: 1244.6 mm (49") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (2): 80" Height × 24" Depth (USD 1445.00); 90" Height × 30" Depth (USD 1520.00)
+- Source: https://www.roguefitness.com/rogue-rm-3-bolt-together-monster-rack-2-0 (official_spec, verified 2026-12-24)
+
+### Rogue Fitness RM-3W Fold Back Wall Mount Rack (`rogue-rm-3w`)
+- Canonical URL: https://powerrackwiki.com/racks/rogue-rm-3w/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/rogue-rm-3w.md
+- Series: `rogue-monster` (76.2x76.2 mm, 25.4 mm holes, 50.8 mm pitch)
+- Structure: folding_wall | Inside Width: 1092.2 mm (43") | Outside Width: 1244.6 mm (49") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (2): 90.4" Height × 21.25" Depth (USD 780.00); 90.4" Height × 41.5" Depth (USD 845.00)
+- Source: https://www.roguefitness.com/rogue-rm-3w-fold-back-wall-mount-rack (official_spec, verified 2026-12-24)
+
+### Rogue Fitness RM-4 Monster Rack 2.0 (`rogue-rm-4`)
+- Canonical URL: https://powerrackwiki.com/racks/rogue-rm-4/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/rogue-rm-4.md
+- Series: `rogue-monster` (76.2x76.2 mm, 25.4 mm holes, 50.8 mm pitch)
+- Structure: four_post | Inside Width: 1092.2 mm (43") | Outside Width: 1244.6 mm (49") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (2): 100" Height × 43" Depth (USD 1910.00); 90" Height × 43" Depth (USD 1830.00)
+- Source: https://www.roguefitness.com/rogue-rm-4-bolt-together-monster-rack-2-0 (official_spec, verified 2026-12-24)
+
+### Rogue Fitness RM-6 Monster Rack 2.0 (`rogue-rm-6`)
+- Canonical URL: https://powerrackwiki.com/racks/rogue-rm-6/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/rogue-rm-6.md
+- Series: `rogue-monster` (76.2x76.2 mm, 25.4 mm holes, 50.8 mm pitch)
+- Structure: six_post | Inside Width: 1092.2 mm (43") | Outside Width: 1244.6 mm (49") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (2): 100" Height × 43" Working Depth (6-Post) (USD 3095.00); 90" Height × 30" Working Depth (6-Post) (USD 2855.00)
+- Source: https://www.roguefitness.com/rogue-rm-6-bolt-together-monster-rack-2-0 (official_spec, verified 2026-12-24)
+
+### Rogue Fitness RML-390F Flat Foot Power Rack (`rogue-rml-390f`)
+- Canonical URL: https://powerrackwiki.com/racks/rogue-rml-390f/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/rogue-rml-390f.md
+- Series: `rogue-monster-lite` (76.2x76.2 mm, 15.875 mm holes, 50.8 mm pitch)
+- Structure: flat_foot | Inside Width: 1092.2 mm (43") | Outside Width: 1244.6 mm (49") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: Yes (3 blocked holes) | Proprietary Frame: No | Anchor Required: No
+- Variants (1): 90" Height × 30" Depth (Flat Foot) (USD 995.00)
+- Source: https://www.roguefitness.com/rml-390f-flat-foot-monster-lite-rack (official_spec, verified 2026-12-24)
+
+### Rogue Fitness RML-3W Fold Back Wall Mount Rack (`rogue-rml-3w`)
+- Canonical URL: https://powerrackwiki.com/racks/rogue-rml-3w/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/rogue-rml-3w.md
+- Series: `rogue-monster-lite` (76.2x76.2 mm, 15.875 mm holes, 50.8 mm pitch)
+- Structure: folding_wall | Inside Width: 1092.2 mm (43") | Outside Width: 1244.6 mm (49") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (2): 90.4" Height × 21.5" Depth (USD 695.00); 90.4" Height × 41.5" Depth (USD 750.00)
+- Source: https://www.roguefitness.com/rogue-rml-3w-fold-back-wall-mount-rack (official_spec, verified 2026-12-24)
+
+### Rogue Fitness RML-490 Power Rack (`rogue-rml-490`)
+- Canonical URL: https://powerrackwiki.com/racks/rogue-rml-490/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/rogue-rml-490.md
+- Series: `rogue-monster-lite` (76.2x76.2 mm, 15.875 mm holes, 50.8 mm pitch)
+- Structure: four_post | Inside Width: 1092.2 mm (43") | Outside Width: 1244.6 mm (49") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (1): 90.4" Height × 43" Depth (USD 1075.00)
+- Source: https://www.roguefitness.com/rogue-rml-490-power-rack (official_spec, verified 2026-12-24)
+
+### Rogue Fitness RML-690 Power Rack (`rogue-rml-690`)
+- Canonical URL: https://powerrackwiki.com/racks/rogue-rml-690/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/rogue-rml-690.md
+- Series: `rogue-monster-lite` (76.2x76.2 mm, 15.875 mm holes, 50.8 mm pitch)
+- Structure: six_post | Inside Width: 1092.2 mm (43") | Outside Width: 1244.6 mm (49") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (1): 90.4" Height × 43" Working Depth (6-Post) (USD 1625.00)
+- Source: https://www.roguefitness.com/rogue-rml-690-power-rack (official_spec, verified 2026-12-24)
+
+### Rogue Fitness SML-2 Monster Lite Squat Stand (`rogue-sml-2`)
+- Canonical URL: https://powerrackwiki.com/racks/rogue-sml-2/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/rogue-sml-2.md
+- Series: `rogue-monster-lite` (76.2x76.2 mm, 15.875 mm holes, 50.8 mm pitch)
+- Structure: half_rack | Inside Width: 1092.2 mm (43") | Outside Width: 1244.6 mm (49") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (1): 92.25" Height × 48" Base Depth (USD 495.00)
+- Source: https://www.roguefitness.com/sml-2-rogue-90-monster-lite-squat-stand (official_spec, verified 2026-12-24)
+
+### Strength Shop Original MRR 60 Compact Power Rack (`strength-shop-original-mrr-60-compact`)
+- Canonical URL: https://powerrackwiki.com/racks/strength-shop-original-mrr-60-compact/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/strength-shop-original-mrr-60-compact.md
+- Series: `strength-shop-original-mrr-60` (60x60 mm, 17 mm holes, 50 mm pitch)
+- Structure: four_post | Inside Width: 1075 mm (42.32") | Outside Width: 1195 mm (47.05") | Capacity: Undisclosed
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (2): Garage 1800mm × 690mm (Undisclosed); Standard 2100mm × 690mm (Undisclosed)
+- Source: https://strengthshop.eu/products/original-mrr-compact-racks (official_spec, verified 2026-12-24)
+
+### Strength Shop Original MRR 60 Standard Power Rack (`strength-shop-original-mrr-60-standard`)
+- Canonical URL: https://powerrackwiki.com/racks/strength-shop-original-mrr-60-standard/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/strength-shop-original-mrr-60-standard.md
+- Series: `strength-shop-original-mrr-60` (60x60 mm, 17 mm holes, 50 mm pitch)
+- Structure: four_post | Inside Width: 1075 mm (42.32") | Outside Width: 1195 mm (47.05") | Capacity: Undisclosed
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (2): Garage 1800mm × 1075mm (Undisclosed); Standard 2100mm × 1075mm (Undisclosed)
+- Source: https://strengthshop.eu/products/original-mrr-60-standard-racks (official_spec, verified 2026-12-24)
+
+### Strength Shop Riot MRR 75 Compact Power Rack (`strength-shop-riot-mrr-75-compact`)
+- Canonical URL: https://powerrackwiki.com/racks/strength-shop-riot-mrr-75-compact/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/strength-shop-riot-mrr-75-compact.md
+- Series: `strength-shop-riot-mrr-75` (75x75 mm, 17 mm holes, 50 mm pitch)
+- Structure: four_post | Inside Width: 1075 mm (42.32") | Outside Width: 1225 mm (48.23") | Capacity: 500 kg (1102 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (3): Garage 1800mm × 725mm (Undisclosed); Standard 2100mm × 725mm (EUR 939.99); Tall 2300mm × 725mm (Undisclosed)
+- Source: https://strengthshop.eu/products/riot-mrr-compact-racks (official_spec, verified 2026-12-24)
+
+### Strength Shop Riot MRR 75 Power Rack with Dual Cable Station (`strength-shop-riot-mrr-75-dual-cable`)
+- Canonical URL: https://powerrackwiki.com/racks/strength-shop-riot-mrr-75-dual-cable/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/strength-shop-riot-mrr-75-dual-cable.md
+- Series: `strength-shop-riot-mrr-75` (75x75 mm, 17 mm holes, 50 mm pitch)
+- Structure: six_post | Inside Width: 1075 mm (42.32") | Outside Width: 1225 mm (48.23") | Capacity: 500 kg (1102 lb)
+- Bottom Gusset: No | Proprietary Frame: Yes | Anchor Required: No
+- Variants (2): Standard 2100mm × 1075mm Dual Stack (Undisclosed); Tall 2300mm × 1075mm Dual Stack (Undisclosed)
+- Source: https://strengthshop.eu/products/riot-mrr-75-power-rack-with-dual-cable-station-and-weight-stacks (official_spec, verified 2026-12-24)
+
+### Strength Shop Riot MRR 75 Wall-Mounted Foldable Rack (`strength-shop-riot-mrr-75-folding-wall`)
+- Canonical URL: https://powerrackwiki.com/racks/strength-shop-riot-mrr-75-folding-wall/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/strength-shop-riot-mrr-75-folding-wall.md
+- Series: `strength-shop-riot-mrr-75` (75x75 mm, 17 mm holes, 50 mm pitch)
+- Structure: folding_wall | Inside Width: 1075 mm (42.32") | Outside Width: 1285 mm (50.59") | Capacity: Undisclosed
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (3): Garage 1800mm × 483.5mm (EUR 417.96); Standard 2100mm × 483.5mm (Undisclosed); Tall 2300mm × 483.5mm (Undisclosed)
+- Source: https://strengthshop.eu/products/riot-mrr-wall-mounted-foldable-rack (official_spec, verified 2026-12-24)
+
+### Strength Shop Riot MRR 75 Half Rack (`strength-shop-riot-mrr-75-half`)
+- Canonical URL: https://powerrackwiki.com/racks/strength-shop-riot-mrr-75-half/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/strength-shop-riot-mrr-75-half.md
+- Series: `strength-shop-riot-mrr-75` (75x75 mm, 17 mm holes, 50 mm pitch)
+- Structure: half_rack | Inside Width: 1075 mm (42.32") | Outside Width: 1225 mm (48.23") | Capacity: 500 kg (1102 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (3): Garage 1800mm × 425mm (Undisclosed); Standard 2100mm × 425mm (EUR 929.99); Tall 2300mm × 425mm (Undisclosed)
+- Source: https://strengthshop.eu/products/riot-mrr-standard-half-racks (official_spec, verified 2026-12-24)
+
+### Strength Shop Riot MRR 75 Open Power Rack (`strength-shop-riot-mrr-75-open`)
+- Canonical URL: https://powerrackwiki.com/racks/strength-shop-riot-mrr-75-open/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/strength-shop-riot-mrr-75-open.md
+- Series: `strength-shop-riot-mrr-75` (75x75 mm, 17 mm holes, 50 mm pitch)
+- Structure: four_post | Inside Width: 1075 mm (42.32") | Outside Width: 1225 mm (48.23") | Capacity: 500 kg (1102 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (2): Standard 2100mm × 1075mm (Undisclosed); Tall 2300mm × 1075mm (Undisclosed)
+- Source: https://strengthshop.eu/products/riot-mrr-open-racks (official_spec, verified 2026-12-24)
+
+### Strength Shop Riot MRR 75 Standard Power Rack (`strength-shop-riot-mrr-75-standard`)
+- Canonical URL: https://powerrackwiki.com/racks/strength-shop-riot-mrr-75-standard/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/strength-shop-riot-mrr-75-standard.md
+- Series: `strength-shop-riot-mrr-75` (75x75 mm, 17 mm holes, 50 mm pitch)
+- Structure: four_post | Inside Width: 1075 mm (42.32") | Outside Width: 1225 mm (48.23") | Capacity: 500 kg (1102 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (3): Garage 1800mm × 1075mm (Undisclosed); Standard 2100mm × 1075mm (EUR 999.99); Tall 2300mm × 1075mm (Undisclosed)
+- Source: https://strengthshop.eu/products/riot-mrr-square-racks (official_spec, verified 2026-12-24)
+
+### Titan Fitness TITAN Series Half Rack (`titan-series-half-rack`)
+- Canonical URL: https://powerrackwiki.com/racks/titan-series-half-rack/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/titan-series-half-rack.md
+- Series: `titan-series` (75x75 mm, 25.4 mm holes, 50.8 mm pitch)
+- Structure: half_rack | Inside Width: 1066.8 mm (42") | Outside Width: 1219.2 mm (48") | Capacity: 907.18 kg (2000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (2): 90" Height × 24" Depth (USD 1149.97); 90" Height × 36" Depth (USD 1199.97)
+- Source: https://titan.fitness/products/titan-series-half-rack (official_spec, verified 2026-12-24)
+
+### Titan Fitness TITAN Series Power Rack (`titan-series-power-rack`)
+- Canonical URL: https://powerrackwiki.com/racks/titan-series-power-rack/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/titan-series-power-rack.md
+- Series: `titan-series` (75x75 mm, 25.4 mm holes, 50.8 mm pitch)
+- Structure: four_post | Inside Width: 1066.8 mm (42") | Outside Width: 1219.2 mm (48") | Capacity: 907.18 kg (2000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (4): 100" Height × 36" Depth (USD 1119.97); 100" Height × 42" Depth (USD 1149.97); 90" Height × 36" Depth (USD 1039.97); 90" Height × 42" Depth (USD 1079.97)
+- Source: https://titan.fitness/products/titan-series-power-rack-90-36 (official_spec, verified 2026-12-24)
+
+### Titan Fitness T-2 Series Power Rack (`titan-t-2-power-rack`)
+- Canonical URL: https://powerrackwiki.com/racks/titan-t-2-power-rack/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/titan-t-2-power-rack.md
+- Series: `titan-t-2` (50.8x50.8 mm, 25.4 mm holes, 50.8 mm pitch)
+- Structure: four_post | Inside Width: 1066.8 mm (42") | Outside Width: 1168.4 mm (46") | Capacity: 385.55 kg (850 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: No
+- Variants (2): 71" Height × 26" Depth (USD 414.97); 83" Height × 26" Depth (USD 439.97)
+- Source: https://titan.fitness/products/t2-series-power-rack (official_spec, verified 2026-12-24)
+
+### Titan Fitness T-3 Series Folding Power Rack (`titan-t-3-folding-rack`)
+- Canonical URL: https://powerrackwiki.com/racks/titan-t-3-folding-rack/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/titan-t-3-folding-rack.md
+- Series: `titan-t-3` (50.8x76.2 mm, 17.4625 mm holes, 50.8 mm pitch)
+- Structure: folding_wall | Inside Width: 1066.8 mm (42") | Outside Width: 1168.4 mm (46") | Capacity: 453.59 kg (1000 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (1): 82" Height × 21.5" Depth (USD 399.97)
+- Source: https://titan.fitness/products/t3-series-folding-power-rack (official_spec, verified 2026-12-24)
+
+### Titan Fitness T-3 Series Power Rack (`titan-t-3-power-rack`)
+- Canonical URL: https://powerrackwiki.com/racks/titan-t-3-power-rack/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/titan-t-3-power-rack.md
+- Series: `titan-t-3` (50.8x76.2 mm, 17.4625 mm holes, 50.8 mm pitch)
+- Structure: four_post | Inside Width: 1066.8 mm (42") | Outside Width: 1168.4 mm (46") | Capacity: 498.95 kg (1100 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (2): 82" Height × 24" Depth (USD 559.97); 91" Height × 36" Depth (USD 679.97)
+- Source: https://titan.fitness/products/t-3-series-power-rack-82-24 (official_spec, verified 2026-12-24)
+
+### Titan Fitness X-3 Series Bolt Down Power Rack (`titan-x-3-bolt-down`)
+- Canonical URL: https://powerrackwiki.com/racks/titan-x-3-bolt-down/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/titan-x-3-bolt-down.md
+- Series: `titan-x-3` (75x75 mm, 17.4625 mm holes, 50.8 mm pitch)
+- Structure: four_post | Inside Width: 1066.8 mm (42") | Outside Width: 1219.2 mm (48") | Capacity: 748.43 kg (1650 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (2): 80" Height × 24" Depth (USD 679.97); 90" Height × 36" Depth (USD 759.97)
+- Source: https://titan.fitness/products/x-3-series-bolt-down-power-rack-80-24 (official_spec, verified 2026-12-24)
+
+### Titan Fitness X-3 Series Flat Foot Power Rack (`titan-x-3-flat-foot`)
+- Canonical URL: https://powerrackwiki.com/racks/titan-x-3-flat-foot/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/titan-x-3-flat-foot.md
+- Series: `titan-x-3` (75x75 mm, 17.4625 mm holes, 50.8 mm pitch)
+- Structure: flat_foot | Inside Width: 1066.8 mm (42") | Outside Width: 1219.2 mm (48") | Capacity: 748.43 kg (1650 lb)
+- Bottom Gusset: Yes (3 blocked holes) | Proprietary Frame: No | Anchor Required: No
+- Variants (2): 82" Height × 30" Depth (USD 759.97); 91" Height × 30" Depth (USD 799.97)
+- Source: https://titan.fitness/products/x3-series-flat-foot-power-rack (official_spec, verified 2026-12-24)
+
+### Titan Fitness X-3 Series Folding Power Rack (`titan-x-3-folding-rack`)
+- Canonical URL: https://powerrackwiki.com/racks/titan-x-3-folding-rack/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/titan-x-3-folding-rack.md
+- Series: `titan-x-3` (75x75 mm, 17.4625 mm holes, 50.8 mm pitch)
+- Structure: folding_wall | Inside Width: 1066.8 mm (42") | Outside Width: 1219.2 mm (48") | Capacity: 498.95 kg (1100 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (2): 82" Height × 21.5" Depth (USD 419.97); 91" Height × 41.5" Depth (USD 519.97)
+- Source: https://titan.fitness/products/x3-series-folding-power-rack (official_spec, verified 2026-12-24)
+
+### Titan Fitness X-3 Series Space Saving Rack (`titan-x-3-space-saving-rack`)
+- Canonical URL: https://powerrackwiki.com/racks/titan-x-3-space-saving-rack/
+- Markdown Spec Card: https://powerrackwiki.com/md/racks/titan-x-3-space-saving-rack.md
+- Series: `titan-x-3` (75x75 mm, 17.4625 mm holes, 50.8 mm pitch)
+- Structure: wall_mount | Inside Width: 1066.8 mm (42") | Outside Width: 1219.2 mm (48") | Capacity: 498.95 kg (1100 lb)
+- Bottom Gusset: No | Proprietary Frame: No | Anchor Required: Yes
+- Variants (1): 91" Height × 18" Depth (USD 300.97)
+- Source: https://titan.fitness/products/x3-series-space-savings-racks (official_spec, verified 2026-12-24)
+
+## Rack Attachments
+
+### AbMat AbMat Barbell Bomb & Landmine Grip (`abmat-barbell-bomb-landmine-grip`)
+- Canonical URL: https://powerrackwiki.com/attachments/abmat-barbell-bomb-landmine-grip/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/abmat-barbell-bomb-landmine-grip.md
+- Category: `landmine` | Mount: `proprietary` | Safety-Critical: No | UHMW Lined: No
+- Pin: None (count=0) | Target Tube: Universal / Undisclosed
+- MSRP: USD 65.00 | Regions: NA | Source: https://abmat.com/products/barbell-bomb-landmine-grip (verified 2026-12-25)
+
+### AbMat AbMat Pivot Pad (`abmat-pivot-pad`)
+- Canonical URL: https://powerrackwiki.com/attachments/abmat-pivot-pad/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/abmat-pivot-pad.md
+- Category: `leg_roller` | Mount: `proprietary` | Safety-Critical: No | UHMW Lined: No
+- Pin: None (count=0) | Target Tube: Universal / Undisclosed
+- MSRP: USD 105.00 | Regions: NA | Source: https://abmat.com/products/pivot-pad (verified 2026-12-25)
+
+### AbMat AbMat Split Squat Pad (`abmat-split-squat-pad`)
+- Canonical URL: https://powerrackwiki.com/attachments/abmat-split-squat-pad/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/abmat-split-squat-pad.md
+- Category: `leg_roller` | Mount: `proprietary` | Safety-Critical: No | UHMW Lined: No
+- Pin: None (count=0) | Target Tube: Universal / Undisclosed
+- MSRP: USD 20.00 | Regions: NA | Source: https://abmat.com/products/split-squat-pad (verified 2026-12-25)
+
+### ATX Fitness ATX 700 Series J-Hooks Pair (`atx-700-j-hooks`)
+- Canonical URL: https://powerrackwiki.com/attachments/atx-700-j-hooks/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/atx-700-j-hooks.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 20 mm (count=1) | Target Tube: 70 x 70 mm
+- MSRP: EUR 64.90 | Regions: EU | Source: https://samsfitness.com.au/equipment/atx-j-cup-700-j-hooks/ (verified 2026-12-25)
+
+### ATX Fitness ATX X1-700 Jammer Arms Pair (`atx-700-jammer-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/atx-700-jammer-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/atx-700-jammer-arms.md
+- Category: `jammer_arms` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 20 mm (count=2, span=100 mm) | Target Tube: 70 x 70 mm
+- MSRP: EUR 359.00 | Regions: EU | Source: https://samsfitness.com.au/equipment/atx-jam-rx-700-jammer-arms/ (verified 2026-12-25)
+
+### ATX Fitness ATX 700 Series Suspension Safety Straps (`atx-700-safety-straps`)
+- Canonical URL: https://powerrackwiki.com/attachments/atx-700-safety-straps/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/atx-700-safety-straps.md
+- Category: `safety_straps` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 20 mm (count=1) | Target Tube: 70 x 70 mm
+- MSRP: EUR 209.00 | Regions: EU | Source: https://samsfitness.com.au/equipment/atx-safety-strap-700-95cm/ (verified 2026-12-25)
+
+### ATX Fitness ATX 700 Series Safety Spotter Arms (`atx-700-spotter-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/atx-700-spotter-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/atx-700-spotter-arms.md
+- Category: `spotter_arms` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 20 mm (count=2, span=100 mm) | Target Tube: 70 x 70 mm
+- MSRP: EUR 119.00 | Regions: EU | Source: https://samsfitness.com.au/equipment/atx-spo-700-safety-spotter-arms/ (verified 2026-12-25)
+
+### ATX Fitness ATX 700/800 Series Dip Bars (`atx-800-dip-bars`)
+- Canonical URL: https://powerrackwiki.com/attachments/atx-800-dip-bars/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/atx-800-dip-bars.md
+- Category: `dip_attachment` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 20 mm (count=1) | Target Tube: 80 x 80 mm
+- MSRP: EUR 119.00 | Regions: EU | Source: https://samsfitness.com.au/equipment/atx-dpx-600-dip-bar/ (verified 2026-12-25)
+
+### ATX Fitness ATX 800 Series J-Hooks Type V Pair (`atx-800-j-hooks`)
+- Canonical URL: https://powerrackwiki.com/attachments/atx-800-j-hooks/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/atx-800-j-hooks.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 20 mm (count=1) | Target Tube: 80 x 80 mm
+- MSRP: EUR 79.00 | Regions: EU | Source: https://www.fitnesspro.gr/proion/atx-roller-j-hooks-series-800/ (verified 2026-12-25)
+
+### ATX Fitness ATX 800 Series Jammer Arms Pair (`atx-800-jammer-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/atx-800-jammer-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/atx-800-jammer-arms.md
+- Category: `jammer_arms` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 20 mm (count=2, span=100 mm) | Target Tube: 80 x 80 mm
+- MSRP: EUR 449.00 | Regions: EU | Source: https://samsfitness.com.au/equipment/atx-jam-rx-700-jammer-arms/ (verified 2026-12-25)
+
+### ATX Fitness ATX Universal Rack Landmine (20mm Pin) (`atx-800-landmine`)
+- Canonical URL: https://powerrackwiki.com/attachments/atx-800-landmine/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/atx-800-landmine.md
+- Category: `landmine` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 20 mm (count=1) | Target Tube: 80 x 80 mm
+- MSRP: EUR 75.00 | Regions: EU | Source: https://samsfitness.com.au/equipment/atx-prx-olympic-landmine/ (verified 2026-12-25)
+
+### ATX Fitness ATX Foam Rack Support Leg Roller (FRR) (`atx-800-leg-roller`)
+- Canonical URL: https://powerrackwiki.com/attachments/atx-800-leg-roller/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/atx-800-leg-roller.md
+- Category: `leg_roller` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 20 mm (count=1) | Target Tube: 80 x 80 mm
+- MSRP: EUR 105.00 | Regions: EU | Source: https://samsfitness.com.au/equipment/atx-rackable-foam-roll/ (verified 2026-12-25)
+
+### ATX Fitness ATX 800 Series Suspension Safety Straps (`atx-800-safety-straps`)
+- Canonical URL: https://powerrackwiki.com/attachments/atx-800-safety-straps/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/atx-800-safety-straps.md
+- Category: `safety_straps` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 20 mm (count=1) | Target Tube: 80 x 80 mm
+- MSRP: EUR 219.00 | Regions: EU | Source: https://samsfitness.com.au/equipment/atx-safety-strap-system/ (verified 2026-12-25)
+
+### ATX Fitness ATX 800 Series Safety Spotter Arms (`atx-800-spotter-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/atx-800-spotter-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/atx-800-spotter-arms.md
+- Category: `spotter_arms` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 20 mm (count=2, span=100 mm) | Target Tube: 80 x 80 mm
+- MSRP: EUR 129.00 | Regions: EU | Source: https://klubfitness.pl/en/safety-supports-atx-sb-65-safety-boom-length-65cm (verified 2026-12-25)
+
+### ATX Fitness ATX 800 Series Weight Plate Pin (`atx-800-weight-horn`)
+- Canonical URL: https://powerrackwiki.com/attachments/atx-800-weight-horn/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/atx-800-weight-horn.md
+- Category: `weight_horn` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 20 mm (count=1) | Target Tube: 80 x 80 mm
+- MSRP: EUR 39.90 | Regions: EU | Source: https://samsfitness.com.au/equipment/atx-weight-plate-pins/ (verified 2026-12-25)
+
+### Bells of Steel Safety Straps for 2.3"×2.3" (60mm) Racks (`bos-60mm-safety-straps`)
+- Canonical URL: https://powerrackwiki.com/attachments/bos-60mm-safety-straps/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/bos-60mm-safety-straps.md
+- Category: `safety_straps` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: No
+- Pin: 15.875 mm (count=1) | Target Tube: 60 x 60 mm
+- MSRP: USD 38.99 | Regions: NA | Source: https://bellsofsteel.us/products/safety-straps-2-3x2-3 (verified 2026-12-24)
+
+### Bells of Steel 60mm Standard J-Cups (`bos-60mm-standard-j-cups`)
+- Canonical URL: https://powerrackwiki.com/attachments/bos-60mm-standard-j-cups/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/bos-60mm-standard-j-cups.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 60 x 60 mm
+- MSRP: USD 69.99 | Regions: NA | Source: https://bellsofsteel.us/products/standard-j-cups (verified 2026-12-24)
+
+### Bells of Steel Hydra / 60mm Landmine Attachment (`bos-hydra-landmine`)
+- Canonical URL: https://powerrackwiki.com/attachments/bos-hydra-landmine/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/bos-hydra-landmine.md
+- Category: `landmine` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 88.99 | Regions: NA | Source: https://bellsofsteel.us/products/landmine-power-rack-attachment (verified 2026-12-24)
+
+### Bells of Steel Hydra Lever Arms + Closed Handles (`bos-hydra-lever-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/bos-hydra-lever-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/bos-hydra-lever-arms.md
+- Category: `jammer_arms` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 15.875 mm (count=2, span=203.2 mm) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 349.99 | Regions: NA | Source: https://bellsofsteel.us/products/lever-arms-handles (verified 2026-12-24)
+
+### Bells of Steel Safety Straps for Hydra & Manticore Racks (`bos-hydra-manticore-safety-straps`)
+- Canonical URL: https://powerrackwiki.com/attachments/bos-hydra-manticore-safety-straps/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/bos-hydra-manticore-safety-straps.md
+- Category: `safety_straps` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 45.99 | Regions: NA | Source: https://bellsofsteel.us/products/safety-straps (verified 2026-12-24)
+
+### Bells of Steel Hydra Pin Plate Pegs (12.5" Pair) (`bos-hydra-pin-plate-pegs`)
+- Canonical URL: https://powerrackwiki.com/attachments/bos-hydra-pin-plate-pegs/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/bos-hydra-pin-plate-pegs.md
+- Category: `weight_horn` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 15.875 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 59.99 | Regions: NA | Source: https://bellsofsteel.us/products/pin-plate-pegs (verified 2026-12-24)
+
+### Bells of Steel Hydra Sandwich J-Cups (`bos-hydra-sandwich-j-cups`)
+- Canonical URL: https://powerrackwiki.com/attachments/bos-hydra-sandwich-j-cups/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/bos-hydra-sandwich-j-cups.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 109.99 | Regions: NA | Source: https://bellsofsteel.us/products/sandwich-j-cups (verified 2026-12-24)
+
+### Bells of Steel Hydra Spotter Arms (`bos-hydra-spotter-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/bos-hydra-spotter-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/bos-hydra-spotter-arms.md
+- Category: `spotter_arms` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 15.875 mm (count=2, span=203.2 mm) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 180.99 | Regions: NA | Source: https://bellsofsteel.us/products/spotter-arms (verified 2026-12-24)
+
+### Bells of Steel Hydra Y Dip Bar Attachment (`bos-hydra-y-dip-bar`)
+- Canonical URL: https://powerrackwiki.com/attachments/bos-hydra-y-dip-bar/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/bos-hydra-y-dip-bar.md
+- Category: `dip_attachment` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 120.99 | Regions: NA | Source: https://bellsofsteel.us/products/y-dip-bar-attachment (verified 2026-12-24)
+
+### Bells of Steel Manticore Bolt-On Plate Pegs (13" Pair) (`bos-manticore-bolt-on-plate-pegs`)
+- Canonical URL: https://powerrackwiki.com/attachments/bos-manticore-bolt-on-plate-pegs/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/bos-manticore-bolt-on-plate-pegs.md
+- Category: `weight_horn` | Mount: `bolt_on` | Safety-Critical: No | UHMW Lined: No
+- Pin: 25.4 mm (count=2, span=101.6 mm) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 64.99 | Regions: NA | Source: https://bellsofsteel.us/products/bolt-on-plate-pegs (verified 2026-12-24)
+
+### Bells of Steel Manticore Landmine 2.0 Attachment (`bos-manticore-landmine-2`)
+- Canonical URL: https://powerrackwiki.com/attachments/bos-manticore-landmine-2/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/bos-manticore-landmine-2.md
+- Category: `landmine` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 103.99 | Regions: NA | Source: https://bellsofsteel.us/products/landmine-power-rack-attachment (verified 2026-12-24)
+
+### Bells of Steel Manticore Sandwich J-Cups (`bos-manticore-sandwich-j-cups`)
+- Canonical URL: https://powerrackwiki.com/attachments/bos-manticore-sandwich-j-cups/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/bos-manticore-sandwich-j-cups.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 141.99 | Regions: NA | Source: https://bellsofsteel.us/products/sandwich-j-cups (verified 2026-12-24)
+
+### Bells of Steel Manticore Split Squat Leg Roller 2.0 (`bos-manticore-split-squat-leg-roller`)
+- Canonical URL: https://powerrackwiki.com/attachments/bos-manticore-split-squat-leg-roller/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/bos-manticore-split-squat-leg-roller.md
+- Category: `leg_roller` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 95.99 | Regions: NA | Source: https://bellsofsteel.us/products/split-squat-leg-roller-attachment (verified 2026-12-24)
+
+### Bells of Steel Manticore Spotter Arms (`bos-manticore-spotter-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/bos-manticore-spotter-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/bos-manticore-spotter-arms.md
+- Category: `spotter_arms` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25.4 mm (count=2, span=203.2 mm) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 254.99 | Regions: NA | Source: https://bellsofsteel.us/products/spotter-arms (verified 2026-12-24)
+
+### Bells of Steel Manticore Y Dip Bar Attachment (`bos-manticore-y-dip-bar`)
+- Canonical URL: https://powerrackwiki.com/attachments/bos-manticore-y-dip-bar/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/bos-manticore-y-dip-bar.md
+- Category: `dip_attachment` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 153.99 | Regions: NA | Source: https://bellsofsteel.us/products/y-dip-bar-attachment (verified 2026-12-24)
+
+### Darko Lifting The Barbell Anchor (Pair) (`darko-barbell-anchor`)
+- Canonical URL: https://powerrackwiki.com/attachments/darko-barbell-anchor/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/darko-barbell-anchor.md
+- Category: `weight_horn` | Mount: `bolt_on` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 99.00 | Regions: NA | Source: https://darkolifting.com/products/the-barbell-anchor (verified 2026-12-25)
+
+### Darko Lifting The Double Decker Barbell Anchor (Pair) (`darko-double-decker-barbell-anchor`)
+- Canonical URL: https://powerrackwiki.com/attachments/darko-double-decker-barbell-anchor/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/darko-double-decker-barbell-anchor.md
+- Category: `weight_horn` | Mount: `bolt_on` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 150.00 | Regions: NA | Source: https://darkolifting.com/products/double-decker-barbell-anchor (verified 2026-12-25)
+
+### Darko Lifting The HornHub Change Plate Organizer (`darko-the-hornhub`)
+- Canonical URL: https://powerrackwiki.com/attachments/darko-the-hornhub/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/darko-the-hornhub.md
+- Category: `weight_horn` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 15.875 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 72.00 | Regions: NA | Source: https://darkolifting.com/products/the-hornhub (verified 2026-12-25)
+
+### Eleiko Prestera Dip Module (`eleiko-prestera-dip-module`)
+- Canonical URL: https://powerrackwiki.com/attachments/eleiko-prestera-dip-module/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/eleiko-prestera-dip-module.md
+- Category: `dip_attachment` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 16 mm (count=1) | Target Tube: 70 x 70 mm
+- MSRP: EUR 310.00 | Regions: EU, NA, UK, JP | Source: https://eleiko.com/en/equipment/racksandrigs/attachments/3085598-03-eleiko-prestera-dip-module-black (verified 2026-12-25)
+
+### Eleiko Prestera J-Cups Pair (`eleiko-prestera-j-cups`)
+- Canonical URL: https://powerrackwiki.com/attachments/eleiko-prestera-j-cups/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/eleiko-prestera-j-cups.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 16 mm (count=1) | Target Tube: 70 x 70 mm
+- MSRP: EUR 145.00 | Regions: EU, NA, UK, JP | Source: https://eleiko.com/en/equipment/racksandrigs/attachments/3085592-03-eleiko-prestera-j-cup-pair-black (verified 2026-12-25)
+
+### Eleiko Prestera Landmine 2.0 (`eleiko-prestera-landmine`)
+- Canonical URL: https://powerrackwiki.com/attachments/eleiko-prestera-landmine/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/eleiko-prestera-landmine.md
+- Category: `landmine` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 16 mm (count=1) | Target Tube: 70 x 70 mm
+- MSRP: EUR 340.00 | Regions: EU, NA, UK, JP | Source: https://eleiko.com/en/equipment/racksandrigs/attachments/3085670-03-eleiko-prestera-landmine-2-0-black (verified 2026-12-25)
+
+### Eleiko Prestera Single Leg Roller (`eleiko-prestera-leg-roller`)
+- Canonical URL: https://powerrackwiki.com/attachments/eleiko-prestera-leg-roller/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/eleiko-prestera-leg-roller.md
+- Category: `leg_roller` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 16 mm (count=1) | Target Tube: 70 x 70 mm
+- MSRP: EUR 165.00 | Regions: EU, NA, UK, JP | Source: https://eleiko.com/en/equipment/racksandrigs/attachments/3085684-03p-eleiko-prestera-adjustable-pad-attachment-black-pur (verified 2026-12-25)
+
+### Eleiko Prestera Lever Arms Pair (Short 90cm) (`eleiko-prestera-lever-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/eleiko-prestera-lever-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/eleiko-prestera-lever-arms.md
+- Category: `jammer_arms` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 16 mm (count=2, span=150 mm) | Target Tube: 70 x 70 mm
+- MSRP: EUR 950.00 | Regions: EU, NA, UK, JP | Source: https://eleiko.com/en/equipment/racksandrigs/attachments/3085743-03-eleiko-prestera-lever-arms-short-pair-black (verified 2026-12-25)
+
+### Eleiko Prestera J-Cups with Rollers (`eleiko-prestera-roller-j-cups`)
+- Canonical URL: https://powerrackwiki.com/attachments/eleiko-prestera-roller-j-cups/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/eleiko-prestera-roller-j-cups.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 16 mm (count=1) | Target Tube: 70 x 70 mm
+- MSRP: EUR 185.00 | Regions: EU, NA, UK, JP | Source: https://eleiko.com/en/equipment/racksandrigs/attachments/3085573-03-eleiko-prestera-j-cup-with-rollers-pair-black (verified 2026-12-25)
+
+### Eleiko Prestera Safety Arms Pair (`eleiko-prestera-safety-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/eleiko-prestera-safety-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/eleiko-prestera-safety-arms.md
+- Category: `spotter_arms` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 16 mm (count=2, span=150 mm) | Target Tube: 70 x 70 mm
+- MSRP: EUR 320.00 | Regions: EU, NA, UK, JP | Source: https://eleiko.com/en/equipment/racksandrigs/attachments/3085641-03-eleiko-prestera-safety-arms-pair-black (verified 2026-12-25)
+
+### Eleiko Prestera Safety Straps Pair (`eleiko-prestera-safety-straps`)
+- Canonical URL: https://powerrackwiki.com/attachments/eleiko-prestera-safety-straps/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/eleiko-prestera-safety-straps.md
+- Category: `safety_straps` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 16 mm (count=1) | Target Tube: 70 x 70 mm
+- MSRP: EUR 350.00 | Regions: EU, NA, UK, JP | Source: https://eleiko.com/en/equipment/racksandrigs/attachments/3085597-03-eleiko-prestera-safety-straps-pair-black (verified 2026-12-25)
+
+### Eleiko Prestera Storage Pin Pair (`eleiko-prestera-storage-pin`)
+- Canonical URL: https://powerrackwiki.com/attachments/eleiko-prestera-storage-pin/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/eleiko-prestera-storage-pin.md
+- Category: `weight_horn` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 16 mm (count=1) | Target Tube: 70 x 70 mm
+- MSRP: EUR 70.00 | Regions: EU, NA, UK, JP | Source: https://eleiko.com/en/equipment/storages/prestera-system/2002176-eleiko-prestera-weight-pins-pair-medium-chrome (verified 2026-12-25)
+
+### Eleiko XF 80 J-Cups Pair (`eleiko-xf-80-j-cups`)
+- Canonical URL: https://powerrackwiki.com/attachments/eleiko-xf-80-j-cups/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/eleiko-xf-80-j-cups.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 16 mm (count=1) | Target Tube: 80 x 80 mm
+- MSRP: EUR 155.00 | Regions: EU, NA, UK, JP | Source: https://media.eleiko.com/admin/download-product-sheet.aspx?language=en-gb&articlecode=3003125-01 (verified 2026-12-25)
+
+### Force USA Force USA Dip Handle Bar Pair (3×3, 1") (`force-usa-dip-handle-bar`)
+- Canonical URL: https://powerrackwiki.com/attachments/force-usa-dip-handle-bar/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/force-usa-dip-handle-bar.md
+- Category: `dip_attachment` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 199.00 | Regions: NA, EU, UK | Source: https://www.forceusa.com/products/dip-bar-handles (verified 2026-12-24)
+
+### Force USA Force USA G9 & G12 Jammer Arms (`force-usa-g9-g12-jammer-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/force-usa-g9-g12-jammer-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/force-usa-g9-g12-jammer-arms.md
+- Category: `jammer_arms` | Mount: `proprietary` | Safety-Critical: No | UHMW Lined: No
+- Pin: 15.875 mm (count=1) | Target Tube: 50.8 x 50.8 mm
+- MSRP: USD 219.00 | Regions: NA, EU, UK | Source: https://www.forceusa.com/products/g9-g12-jammer-arms (verified 2026-12-24)
+
+### Force USA MyRack J-Hooks Pro (`force-usa-myrack-j-hooks-pro`)
+- Canonical URL: https://powerrackwiki.com/attachments/force-usa-myrack-j-hooks-pro/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/force-usa-myrack-j-hooks-pro.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 60 x 60 mm
+- MSRP: USD 70.00 | Regions: NA, EU, UK | Source: https://www.forceusa.com/products/myrack-j-hooks-pro (verified 2026-12-24)
+
+### Force USA MyRack Knee Holder Kit for Lat Attachment (`force-usa-myrack-knee-holder`)
+- Canonical URL: https://powerrackwiki.com/attachments/force-usa-myrack-knee-holder/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/force-usa-myrack-knee-holder.md
+- Category: `leg_roller` | Mount: `proprietary` | Safety-Critical: No | UHMW Lined: No
+- Pin: 15.875 mm (count=1) | Target Tube: 60 x 60 mm
+- MSRP: USD 99.00 | Regions: NA, EU, UK | Source: https://www.forceusa.com/products/myrack-knee-holder-attachment (verified 2026-12-24)
+
+### Force USA MyRack Landmine Attachment (`force-usa-myrack-landmine`)
+- Canonical URL: https://powerrackwiki.com/attachments/force-usa-myrack-landmine/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/force-usa-myrack-landmine.md
+- Category: `landmine` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 15.875 mm (count=1) | Target Tube: 60 x 60 mm
+- MSRP: USD 99.00 | Regions: NA, EU, UK | Source: https://www.forceusa.com/products/myrack-landmine-attachment (verified 2026-12-24)
+
+### Force USA MyRack Weight Plate Holders (`force-usa-myrack-plate-holders`)
+- Canonical URL: https://powerrackwiki.com/attachments/force-usa-myrack-plate-holders/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/force-usa-myrack-plate-holders.md
+- Category: `weight_horn` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: No
+- Pin: 15.875 mm (count=1) | Target Tube: 60 x 60 mm
+- MSRP: USD 49.00 | Regions: NA, EU, UK | Source: https://www.forceusa.com/products/myrack-weight-plate-holders-attachment (verified 2026-12-24)
+
+### Force USA MyRack Safety Slings (`force-usa-myrack-safety-slings`)
+- Canonical URL: https://powerrackwiki.com/attachments/force-usa-myrack-safety-slings/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/force-usa-myrack-safety-slings.md
+- Category: `safety_straps` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: No
+- Pin: 15.875 mm (count=1) | Target Tube: 60 x 60 mm
+- MSRP: USD 91.00 | Regions: NA, EU, UK | Source: https://www.forceusa.com/products/myracks-safety-slings-attachment (verified 2026-12-24)
+
+### Force USA MyRack Safety Spotter Arms (`force-usa-myrack-spotter-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/force-usa-myrack-spotter-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/force-usa-myrack-spotter-arms.md
+- Category: `spotter_arms` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 15.875 mm (count=2, span=203.2 mm) | Target Tube: 60 x 60 mm
+- MSRP: USD 79.00 | Regions: NA, EU, UK | Source: https://www.forceusa.com/products/myrack-safety-spotter-arms-attachment (verified 2026-12-24)
+
+### Force USA Force USA Quick Lock J-Cups (3×3, 1") (`force-usa-quick-lock-j-cups`)
+- Canonical URL: https://powerrackwiki.com/attachments/force-usa-quick-lock-j-cups/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/force-usa-quick-lock-j-cups.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 149.00 | Regions: NA, EU, UK | Source: https://www.forceusa.com/products/quick-lock-j-cups (verified 2026-12-24)
+
+### Force USA Force USA Quick Lock Spotter Arms (3×3, 1") (`force-usa-quick-lock-spotter-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/force-usa-quick-lock-spotter-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/force-usa-quick-lock-spotter-arms.md
+- Category: `spotter_arms` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25.4 mm (count=2, span=203.2 mm) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 249.00 | Regions: NA, EU, UK | Source: https://www.forceusa.com/products/quick-lock-spotter-arms (verified 2026-12-24)
+
+### Giant Lifting J-Cups - 2X Series (`giant-2x-j-cups`)
+- Canonical URL: https://powerrackwiki.com/attachments/giant-2x-j-cups/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/giant-2x-j-cups.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 50.8 x 50.8 mm
+- MSRP: USD 66.49 | Regions: NA | Source: https://giantlifting.com/products/giant-j-cups-2x-series (verified 2026-12-24)
+
+### Giant Lifting 2X Weight Storage Pegs (`giant-2x-weight-storage-pegs`)
+- Canonical URL: https://powerrackwiki.com/attachments/giant-2x-weight-storage-pegs/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/giant-2x-weight-storage-pegs.md
+- Category: `weight_horn` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 25.4 mm (count=1) | Target Tube: 50.8 x 50.8 mm
+- MSRP: USD 41.24 | Regions: NA | Source: https://giantlifting.com/products/giant-2x-weight-storage-pegs-1 (verified 2026-12-24)
+
+### Giant Lifting 3X Competition J-Cups (`giant-3x-competition-j-cups`)
+- Canonical URL: https://powerrackwiki.com/attachments/giant-3x-competition-j-cups/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/giant-3x-competition-j-cups.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 98.99 | Regions: NA | Source: https://giantlifting.com/products/giant-3x-competition-j-cups (verified 2026-12-24)
+
+### Giant Lifting Dip Station - 3X Series (`giant-3x-dip-station`)
+- Canonical URL: https://powerrackwiki.com/attachments/giant-3x-dip-station/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/giant-3x-dip-station.md
+- Category: `dip_attachment` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 25 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 151.99 | Regions: NA | Source: https://giantlifting.com/products/giant-dip-station-3x-series (verified 2026-12-24)
+
+### Giant Lifting Spotter Arms 3.0 - 3X Series (`giant-3x-spotter-arms-3-0`)
+- Canonical URL: https://powerrackwiki.com/attachments/giant-3x-spotter-arms-3-0/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/giant-3x-spotter-arms-3-0.md
+- Category: `spotter_arms` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25 mm (count=2, span=200 mm) | Target Tube: 75 x 75 mm
+- MSRP: USD 208.99 | Regions: NA | Source: https://giantlifting.com/products/giant-spotter-arms-3-0-3x-series (verified 2026-12-24)
+
+### Giant Lifting Weight Plate Storage Peg Pairs - 3X Series (`giant-3x-weight-plate-pegs`)
+- Canonical URL: https://powerrackwiki.com/attachments/giant-3x-weight-plate-pegs/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/giant-3x-weight-plate-pegs.md
+- Category: `weight_horn` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 25 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 67.99 | Regions: NA | Source: https://giantlifting.com/products/giant-weight-plate-storage-peg-pairs-3x-series (verified 2026-12-24)
+
+### Giant Lifting BD3X Axis Safety Straps (41" Pair) (`giant-axis-safety-straps`)
+- Canonical URL: https://powerrackwiki.com/attachments/giant-axis-safety-straps/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/giant-axis-safety-straps.md
+- Category: `safety_straps` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: No
+- Pin: 25 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 161.49 | Regions: NA | Source: https://giantlifting.com/products/giant-new-bd3x-safeties (verified 2026-12-24)
+
+### Giant Lifting Landmine 2.0 Rack Attachment (`giant-landmine-2-0`)
+- Canonical URL: https://powerrackwiki.com/attachments/giant-landmine-2-0/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/giant-landmine-2-0.md
+- Category: `landmine` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 25 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 89.99 | Regions: NA | Source: https://giantlifting.com/products/landmine-2-0-rack-attachment (verified 2026-12-24)
+
+### Giant Lifting GIANT Leg Roller (2X & 3X Series) (`giant-leg-roller-2x-3x`)
+- Canonical URL: https://powerrackwiki.com/attachments/giant-leg-roller-2x-3x/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/giant-leg-roller-2x-3x.md
+- Category: `leg_roller` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 25 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 49.99 | Regions: NA | Source: https://giantlifting.com/products/giant-leg-roller (verified 2026-12-24)
+
+### Griffin Fitness GR3 Dip Attachment (`griffin-gr3-dip-attachment`)
+- Canonical URL: https://powerrackwiki.com/attachments/griffin-gr3-dip-attachment/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/griffin-gr3-dip-attachment.md
+- Category: `dip_attachment` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 106.00 | Regions: NA | Source: https://griffin.fitness/rack-attachments/gr3-dip-attachment/ (verified 2026-12-25)
+
+### Griffin Fitness GR3 Flat Sandwich J-Cups 2.0 (Pair) (`griffin-gr3-flat-sandwich-j-cups`)
+- Canonical URL: https://powerrackwiki.com/attachments/griffin-gr3-flat-sandwich-j-cups/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/griffin-gr3-flat-sandwich-j-cups.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 129.99 | Regions: NA | Source: https://griffin.fitness/rack-attachments/gr3-flat-sandwich-j-cups/ (verified 2026-12-25)
+
+### Griffin Fitness GR3 Spotter Arms (Pair) (`griffin-gr3-spotter-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/griffin-gr3-spotter-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/griffin-gr3-spotter-arms.md
+- Category: `spotter_arms` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 193.00 | Regions: NA | Source: https://griffin.fitness/rack-attachments/griffin-spotter-arms/ (verified 2026-12-25)
+
+### Griffin Fitness GR3 Strap Safeties (Pair) (`griffin-gr3-strap-safeties`)
+- Canonical URL: https://powerrackwiki.com/attachments/griffin-gr3-strap-safeties/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/griffin-gr3-strap-safeties.md
+- Category: `safety_straps` | Mount: `span_crossmember` | Safety-Critical: Yes | UHMW Lined: No
+- Pin: 25.4 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 124.00 | Regions: NA | Source: https://griffin.fitness/rack-attachments/gr3-strap-safeties/ (verified 2026-12-25)
+
+### Griffin Fitness Griffin Landmine 2.0 (`griffin-landmine-2-0`)
+- Canonical URL: https://powerrackwiki.com/attachments/griffin-landmine-2-0/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/griffin-landmine-2-0.md
+- Category: `landmine` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 25.4 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 99.99 | Regions: NA | Source: https://griffin.fitness/rack-attachments/griffin-landmine-2-0/ (verified 2026-12-25)
+
+### Gymreapers Gymreapers Weighted Dip Belt (`gymreapers-dip-belt`)
+- Canonical URL: https://powerrackwiki.com/attachments/gymreapers-dip-belt/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/gymreapers-dip-belt.md
+- Category: `dip_attachment` | Mount: `proprietary` | Safety-Critical: No | UHMW Lined: No
+- Pin: None (count=0) | Target Tube: Universal / Undisclosed
+- MSRP: USD 39.99 | Regions: NA | Source: https://www.gymreapers.com/products/gymreapers-dip-belt (verified 2026-12-25)
+
+### Gymreapers Gymreapers Olympia Lifting Straps (`gymreapers-olympia-lifting-straps`)
+- Canonical URL: https://powerrackwiki.com/attachments/gymreapers-olympia-lifting-straps/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/gymreapers-olympia-lifting-straps.md
+- Category: `safety_straps` | Mount: `proprietary` | Safety-Critical: No | UHMW Lined: No
+- Pin: None (count=0) | Target Tube: Universal / Undisclosed
+- MSRP: USD 20.00 | Regions: NA | Source: https://www.gymreapers.com/products/olympia-lifting-straps (verified 2026-12-25)
+
+### Major Fitness Major Fitness Adjustable Monolift Attachment (`major-fitness-adjustable-monolift`)
+- Canonical URL: https://powerrackwiki.com/attachments/major-fitness-adjustable-monolift/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/major-fitness-adjustable-monolift.md
+- Category: `j_cup` | Mount: `proprietary` | Safety-Critical: Yes | UHMW Lined: No
+- Pin: 25.4 mm (count=1) | Target Tube: 50.8 x 76.2 mm
+- MSRP: USD 149.99 | Regions: NA | Source: https://majorfitness.com/products/adjustable-monolift-attachment (verified 2026-12-24)
+
+### Major Fitness Major Fitness Dip Bars (`major-fitness-dip-bars`)
+- Canonical URL: https://powerrackwiki.com/attachments/major-fitness-dip-bars/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/major-fitness-dip-bars.md
+- Category: `dip_attachment` | Mount: `proprietary` | Safety-Critical: No | UHMW Lined: No
+- Pin: 25.4 mm (count=1) | Target Tube: 50.8 x 76.2 mm
+- MSRP: USD 69.99 | Regions: NA | Source: https://majorfitness.com/products/dip-bars (verified 2026-12-24)
+
+### Major Fitness Major Fitness Flex Arms (Pair) (`major-fitness-flex-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/major-fitness-flex-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/major-fitness-flex-arms.md
+- Category: `jammer_arms` | Mount: `proprietary` | Safety-Critical: No | UHMW Lined: No
+- Pin: None (count=0) | Target Tube: 50.8 x 76.2 mm
+- MSRP: USD 499.99 | Regions: NA | Source: https://majorfitness.com/products/flex-arms (verified 2026-12-24)
+
+### Major Fitness Heritage Series J-Hooks (`major-fitness-heritage-j-hooks`)
+- Canonical URL: https://powerrackwiki.com/attachments/major-fitness-heritage-j-hooks/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/major-fitness-heritage-j-hooks.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 50.8 x 76.2 mm
+- MSRP: USD 79.99 | Regions: NA | Source: https://majorfitness.com/products/major-fitness-heritage-series-j-hooks (verified 2026-12-24)
+
+### Major Fitness Major Fitness Leg Holder Attachment (`major-fitness-leg-holder`)
+- Canonical URL: https://powerrackwiki.com/attachments/major-fitness-leg-holder/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/major-fitness-leg-holder.md
+- Category: `leg_roller` | Mount: `proprietary` | Safety-Critical: No | UHMW Lined: No
+- Pin: 25.4 mm (count=1) | Target Tube: 50.8 x 76.2 mm
+- MSRP: USD 149.99 | Regions: NA | Source: https://majorfitness.com/products/leg-holder-attachment (verified 2026-12-24)
+
+### Major Fitness Major Fitness Lever Arms (`major-fitness-lever-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/major-fitness-lever-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/major-fitness-lever-arms.md
+- Category: `jammer_arms` | Mount: `proprietary` | Safety-Critical: No | UHMW Lined: No
+- Pin: 25.4 mm (count=1) | Target Tube: 50.8 x 76.2 mm
+- MSRP: USD 379.99 | Regions: NA | Source: https://majorfitness.com/products/lever-arm (verified 2026-12-24)
+
+### Major Fitness Major Fitness Rack Mounted Leg Extension (`major-fitness-rack-leg-extension`)
+- Canonical URL: https://powerrackwiki.com/attachments/major-fitness-rack-leg-extension/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/major-fitness-rack-leg-extension.md
+- Category: `leg_roller` | Mount: `proprietary` | Safety-Critical: No | UHMW Lined: No
+- Pin: 25.4 mm (count=1) | Target Tube: 50.8 x 76.2 mm
+- MSRP: USD 389.99 | Regions: NA | Source: https://majorfitness.com/products/rack-mounted-leg-extension (verified 2026-12-24)
+
+### Major Fitness Major Fitness Sandwich J-Hooks (`major-fitness-sandwich-j-hooks`)
+- Canonical URL: https://powerrackwiki.com/attachments/major-fitness-sandwich-j-hooks/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/major-fitness-sandwich-j-hooks.md
+- Category: `j_cup` | Mount: `proprietary` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 50.8 x 76.2 mm
+- MSRP: USD 29.99 | Regions: NA | Source: https://majorfitness.com/products/sandwich-j-hooks (verified 2026-12-24)
+
+### Major Fitness Major Fitness Spotter Arms (`major-fitness-spotter-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/major-fitness-spotter-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/major-fitness-spotter-arms.md
+- Category: `spotter_arms` | Mount: `proprietary` | Safety-Critical: Yes | UHMW Lined: No
+- Pin: 25.4 mm (count=1) | Target Tube: 50.8 x 76.2 mm
+- MSRP: USD 99.99 | Regions: NA | Source: https://majorfitness.com/products/spotter-arms (verified 2026-12-24)
+
+### Mikolo Adjustable Lever Arms (3"×3") (`mikolo-adjustable-lever-arms-3x3`)
+- Canonical URL: https://powerrackwiki.com/attachments/mikolo-adjustable-lever-arms-3x3/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/mikolo-adjustable-lever-arms-3x3.md
+- Category: `jammer_arms` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: No
+- Pin: 25.4 mm (count=2, span=100.08 mm) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 290.99 | Regions: NA | Source: https://gym-mikolo.com/products/lever-arm (verified 2026-12-24)
+
+### Mikolo Flat Sandwich J-Hooks (2"×2") (`mikolo-flat-sandwich-j-hooks-2x2`)
+- Canonical URL: https://powerrackwiki.com/attachments/mikolo-flat-sandwich-j-hooks-2x2/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/mikolo-flat-sandwich-j-hooks-2x2.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 50.8 x 50.8 mm
+- MSRP: USD 69.99 | Regions: NA | Source: https://gym-mikolo.com/products/flat-sandwich-j-hooks-2-x-2 (verified 2026-12-24)
+
+### Mikolo Rack-Mounted Leg Hold-Down Attachment (`mikolo-leg-hold-down-2x2`)
+- Canonical URL: https://powerrackwiki.com/attachments/mikolo-leg-hold-down-2x2/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/mikolo-leg-hold-down-2x2.md
+- Category: `leg_roller` | Mount: `proprietary` | Safety-Critical: No | UHMW Lined: No
+- Pin: None (count=0) | Target Tube: 50.8 x 50.8 mm
+- MSRP: USD 69.99 | Regions: NA | Source: https://gym-mikolo.com/products/leg-hold-down-attachment (verified 2026-12-24)
+
+### Mikolo Leg Roller Attachment (3"×3") (`mikolo-leg-roller-3x3`)
+- Canonical URL: https://powerrackwiki.com/attachments/mikolo-leg-roller-3x3/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/mikolo-leg-roller-3x3.md
+- Category: `leg_roller` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 25.4 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 85.99 | Regions: NA | Source: https://gym-mikolo.com/products/leg-roller-attachment-3x3 (verified 2026-12-24)
+
+### Mikolo Rack-Mounted Leg Extension & Curl (3"×3") (`mikolo-p5-leg-curl-extension-3x3`)
+- Canonical URL: https://powerrackwiki.com/attachments/mikolo-p5-leg-curl-extension-3x3/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/mikolo-p5-leg-curl-extension-3x3.md
+- Category: `leg_roller` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: No
+- Pin: 25.4 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 349.99 | Regions: NA | Source: https://gym-mikolo.com/products/p5-series-rack-mounted-leg-curl-and-extension (verified 2026-12-24)
+
+### Mikolo 3D Pivot Arms PA02 (for M4-2.0) (`mikolo-pivot-arms-pa02-m4`)
+- Canonical URL: https://powerrackwiki.com/attachments/mikolo-pivot-arms-pa02-m4/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/mikolo-pivot-arms-pa02-m4.md
+- Category: `jammer_arms` | Mount: `proprietary` | Safety-Critical: No | UHMW Lined: No
+- Pin: None (count=0) | Target Tube: 50.8 x 50.8 mm
+- MSRP: USD 199.99 | Regions: NA | Source: https://gym-mikolo.com/products/4-way-adjustable-pivot-arms-pa02 (verified 2026-12-24)
+
+### Mikolo 3D Pivot Arms PA03 (for K6-2.0 Ultra) (`mikolo-pivot-arms-pa03-k6`)
+- Canonical URL: https://powerrackwiki.com/attachments/mikolo-pivot-arms-pa03-k6/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/mikolo-pivot-arms-pa03-k6.md
+- Category: `jammer_arms` | Mount: `proprietary` | Safety-Critical: No | UHMW Lined: No
+- Pin: None (count=0) | Target Tube: 50.8 x 50.8 mm
+- MSRP: USD 199.99 | Regions: NA | Source: https://gym-mikolo.com/products/3d-pivot-arms-rack-attachment-for-k6-2-0-ultra (verified 2026-12-24)
+
+### Mikolo Standard J-Hooks (2"×2") (`mikolo-standard-j-hooks-2x2`)
+- Canonical URL: https://powerrackwiki.com/attachments/mikolo-standard-j-hooks-2x2/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/mikolo-standard-j-hooks-2x2.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: No
+- Pin: 25.4 mm (count=1) | Target Tube: 50.8 x 50.8 mm
+- MSRP: USD 59.99 | Regions: NA | Source: https://gym-mikolo.com/products/standard-j-hooks-2-x-2 (verified 2026-12-24)
+
+### Mikolo Weight Plate Holders (3"×3", Pair) (`mikolo-weight-plate-holders-3x3`)
+- Canonical URL: https://powerrackwiki.com/attachments/mikolo-weight-plate-holders-3x3/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/mikolo-weight-plate-holders-3x3.md
+- Category: `weight_horn` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 25.4 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 69.99 | Regions: NA | Source: https://gym-mikolo.com/products/weight-plate-holders (verified 2026-12-24)
+
+### Mikolo Y-Dip Rack Attachment (3"×3") (`mikolo-y-dip-3x3`)
+- Canonical URL: https://powerrackwiki.com/attachments/mikolo-y-dip-3x3/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/mikolo-y-dip-3x3.md
+- Category: `dip_attachment` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: No
+- Pin: 25.4 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 111.99 | Regions: NA | Source: https://gym-mikolo.com/products/dip-bar (verified 2026-12-24)
+
+### PRx Performance 2x3 Sandwich J-Cups (Profile ONE) (`prx-2x3-sandwich-j-cups`)
+- Canonical URL: https://powerrackwiki.com/attachments/prx-2x3-sandwich-j-cups/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/prx-2x3-sandwich-j-cups.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 50.8 x 76.2 mm
+- MSRP: USD 115.99 | Regions: NA | Source: https://prxperformance.com/products/prx-2x3-sandwich-j-cup (verified 2026-12-24)
+
+### PRx Performance PRx 3x3 Dip Station (`prx-3x3-dip-station`)
+- Canonical URL: https://powerrackwiki.com/attachments/prx-3x3-dip-station/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/prx-3x3-dip-station.md
+- Category: `dip_attachment` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 159.99 | Regions: NA | Source: https://prxperformance.com/products/3x3-dip-station-attachment (verified 2026-12-24)
+
+### PRx Performance 3x3 Sandwich J-Cups (5/8" Pin) (`prx-3x3-sandwich-j-cups-5-8`)
+- Canonical URL: https://powerrackwiki.com/attachments/prx-3x3-sandwich-j-cups-5-8/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/prx-3x3-sandwich-j-cups-5-8.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 139.99 | Regions: NA | Source: https://prxperformance.com/products/prx-3x3-sandwich-j-cups (verified 2026-12-24)
+
+### PRx Performance Build Limitless Change Plate Storage Horn (`prx-build-limitless-change-plate-storage`)
+- Canonical URL: https://powerrackwiki.com/attachments/prx-build-limitless-change-plate-storage/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/prx-build-limitless-change-plate-storage.md
+- Category: `weight_horn` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 15.875 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 69.99 | Regions: NA | Source: https://prxperformance.com/products/build-limitless-change-plate-storage (verified 2026-12-24)
+
+### PRx Performance Build Limitless Safety Straps (`prx-build-limitless-safety-straps`)
+- Canonical URL: https://powerrackwiki.com/attachments/prx-build-limitless-safety-straps/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/prx-build-limitless-safety-straps.md
+- Category: `safety_straps` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: No
+- Pin: 15.875 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 239.99 | Regions: NA | Source: https://prxperformance.com/products/build-limitless-safety-strap-system (verified 2026-12-24)
+
+### PRx Performance Profile Halo Arms (1" Pin) (`prx-halo-arms-1`)
+- Canonical URL: https://powerrackwiki.com/attachments/prx-halo-arms-1/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/prx-halo-arms-1.md
+- Category: `jammer_arms` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 25.4 mm (count=2, span=203.2 mm) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 849.99 | Regions: NA | Source: https://prxperformance.com/products/profile-halo-arms (verified 2026-12-24)
+
+### PRx Performance Profile Halo Arms (5/8" Pin) (`prx-halo-arms-5-8`)
+- Canonical URL: https://powerrackwiki.com/attachments/prx-halo-arms-5-8/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/prx-halo-arms-5-8.md
+- Category: `jammer_arms` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 15.875 mm (count=2, span=203.2 mm) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 849.99 | Regions: NA | Source: https://prxperformance.com/products/profile-halo-arms (verified 2026-12-24)
+
+### PRx Performance Profile Landmine Attachment (`prx-landmine-attachment`)
+- Canonical URL: https://powerrackwiki.com/attachments/prx-landmine-attachment/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/prx-landmine-attachment.md
+- Category: `landmine` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 15.875 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 134.99 | Regions: NA | Source: https://prxperformance.com/products/prx-landmine (verified 2026-12-24)
+
+### PRx Performance PRx Leg Roller Attachment (5/8" Pin) (`prx-leg-roller-attachment`)
+- Canonical URL: https://powerrackwiki.com/attachments/prx-leg-roller-attachment/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/prx-leg-roller-attachment.md
+- Category: `leg_roller` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 124.99 | Regions: NA | Source: https://prxperformance.com/products/leg-roller-attachment (verified 2026-12-24)
+
+### PRx Performance 3x3 J-Cups - 1" Pin (V1) (`prx-v1-3x3-j-cups`)
+- Canonical URL: https://powerrackwiki.com/attachments/prx-v1-3x3-j-cups/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/prx-v1-3x3-j-cups.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 83.99 | Regions: NA | Source: https://prxperformance.com/products/pro-j-cups-3x3-pair (verified 2026-12-24)
+
+### PRx Performance 3x3 Spotter Arms - 1" Pin (V1 Pair) (`prx-v1-spotter-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/prx-v1-spotter-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/prx-v1-spotter-arms.md
+- Category: `spotter_arms` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25.4 mm (count=2, span=203.2 mm) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 239.99 | Regions: NA | Source: https://prxperformance.com/products/profile-pro-v1-spotter-arms-pair (verified 2026-12-24)
+
+### PRx Performance 3x3 Spotter Arms - 5/8" Pin (V2 Pair) (`prx-v2-spotter-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/prx-v2-spotter-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/prx-v2-spotter-arms.md
+- Category: `spotter_arms` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 15.875 mm (count=2, span=203.2 mm) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 239.99 | Regions: NA | Source: https://prxperformance.com/products/3x3-spotter-arms-pair (verified 2026-12-24)
+
+### REP Fitness Standard J-Cups (1000 Series) (`rep-1000-standard-j-cups`)
+- Canonical URL: https://powerrackwiki.com/attachments/rep-1000-standard-j-cups/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rep-1000-standard-j-cups.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 50.8 x 50.8 mm
+- MSRP: USD 59.99 | Regions: NA, EU, UK | Source: https://repfitness.com/products/standard-j-cups (verified 2026-12-24)
+
+### REP Fitness Drop-In Dip Attachment (PR-4000) (`rep-pr-4000-drop-in-dip`)
+- Canonical URL: https://powerrackwiki.com/attachments/rep-pr-4000-drop-in-dip/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rep-pr-4000-drop-in-dip.md
+- Category: `dip_attachment` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 159.99 | Regions: NA, EU, UK | Source: https://repfitness.com/products/drop-in-dip-attachment (verified 2026-12-24)
+
+### REP Fitness PR-4000 ISO Arms (Pair) (`rep-pr-4000-iso-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/rep-pr-4000-iso-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rep-pr-4000-iso-arms.md
+- Category: `jammer_arms` | Mount: `wrap_4_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 15.875 mm (count=2, span=200 mm) | Target Tube: 75 x 75 mm
+- MSRP: USD 699.99 | Regions: NA, EU, UK | Source: https://repfitness.com/products/iso-arms (verified 2026-12-25)
+
+### REP Fitness PR-4000 Rack-Mounted Landmine (`rep-pr-4000-landmine`)
+- Canonical URL: https://powerrackwiki.com/attachments/rep-pr-4000-landmine/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rep-pr-4000-landmine.md
+- Category: `landmine` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 15.875 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 99.99 | Regions: NA, EU, UK | Source: https://repfitness.com/products/power-rack-landmine-attachment (verified 2026-12-25)
+
+### REP Fitness Round Sandwich J-Cups 2.0 (PR-4000) (`rep-pr-4000-sandwich-j-cups-2-0`)
+- Canonical URL: https://powerrackwiki.com/attachments/rep-pr-4000-sandwich-j-cups-2-0/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rep-pr-4000-sandwich-j-cups-2-0.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 139.99 | Regions: NA, EU, UK | Source: https://repfitness.com/products/round-sandwich-j-cups-2-0 (verified 2026-12-24)
+
+### REP Fitness PR-4000 Spotter Arms (`rep-pr-4000-spotter-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/rep-pr-4000-spotter-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rep-pr-4000-spotter-arms.md
+- Category: `spotter_arms` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 15.875 mm (count=2, span=200 mm) | Target Tube: 75 x 75 mm
+- MSRP: USD 159.99 | Regions: NA, EU, UK | Source: https://repfitness.com/products/spotter-arms (verified 2026-12-24)
+
+### REP Fitness Strap Safeties (PR-4000) (`rep-pr-4000-strap-safeties`)
+- Canonical URL: https://powerrackwiki.com/attachments/rep-pr-4000-strap-safeties/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rep-pr-4000-strap-safeties.md
+- Category: `safety_straps` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 155.99 | Regions: NA, EU, UK | Source: https://repfitness.com/products/strap-safeties (verified 2026-12-24)
+
+### REP Fitness Dip Attachment 2.0 (PR-5000) (`rep-pr-5000-dip-attachment-2-0`)
+- Canonical URL: https://powerrackwiki.com/attachments/rep-pr-5000-dip-attachment-2-0/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rep-pr-5000-dip-attachment-2-0.md
+- Category: `dip_attachment` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 209.99 | Regions: NA, EU, UK | Source: https://repfitness.com/products/dip-attachment-2-0 (verified 2026-12-24)
+
+### REP Fitness PR-5000 ISO Arms (Pair) (`rep-pr-5000-iso-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/rep-pr-5000-iso-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rep-pr-5000-iso-arms.md
+- Category: `jammer_arms` | Mount: `wrap_4_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 25.4 mm (count=2, span=200 mm) | Target Tube: 75 x 75 mm
+- MSRP: USD 699.99 | Regions: NA, EU, UK | Source: https://repfitness.com/products/iso-arms (verified 2026-12-25)
+
+### REP Fitness PR-5000 / 1000 Rack-Mounted Landmine (`rep-pr-5000-landmine`)
+- Canonical URL: https://powerrackwiki.com/attachments/rep-pr-5000-landmine/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rep-pr-5000-landmine.md
+- Category: `landmine` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 25.4 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 104.99 | Regions: NA, EU, UK | Source: https://repfitness.com/products/power-rack-landmine-attachment (verified 2026-12-25)
+
+### REP Fitness Leg Roller 2.0 (PR-5000) (`rep-pr-5000-leg-roller-2-0`)
+- Canonical URL: https://powerrackwiki.com/attachments/rep-pr-5000-leg-roller-2-0/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rep-pr-5000-leg-roller-2-0.md
+- Category: `leg_roller` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 94.99 | Regions: NA, EU, UK | Source: https://repfitness.com/products/leg-roller-2-0 (verified 2026-12-24)
+
+### REP Fitness Round Sandwich J-Cups 2.0 (PR-5000) (`rep-pr-5000-sandwich-j-cups-2-0`)
+- Canonical URL: https://powerrackwiki.com/attachments/rep-pr-5000-sandwich-j-cups-2-0/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rep-pr-5000-sandwich-j-cups-2-0.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 164.99 | Regions: NA, EU, UK | Source: https://repfitness.com/products/round-sandwich-j-cups-2-0 (verified 2026-12-24)
+
+### REP Fitness PR-5000 Spotter Arms 2.0 (`rep-pr-5000-spotter-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/rep-pr-5000-spotter-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rep-pr-5000-spotter-arms.md
+- Category: `spotter_arms` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25.4 mm (count=2, span=200 mm) | Target Tube: 75 x 75 mm
+- MSRP: USD 244.99 | Regions: NA, EU, UK | Source: https://repfitness.com/products/spotter-arms-2-0 (verified 2026-12-24)
+
+### REP Fitness Strap Safeties 2.0 (PR-5000) (`rep-pr-5000-strap-safeties-2-0`)
+- Canonical URL: https://powerrackwiki.com/attachments/rep-pr-5000-strap-safeties-2-0/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rep-pr-5000-strap-safeties-2-0.md
+- Category: `safety_straps` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 184.99 | Regions: NA, EU, UK | Source: https://repfitness.com/products/strap-safeties-2-0 (verified 2026-12-24)
+
+### REP Fitness PR-5000 Weight Storage Horns (Pair) (`rep-pr-5000-weight-horns`)
+- Canonical URL: https://powerrackwiki.com/attachments/rep-pr-5000-weight-horns/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rep-pr-5000-weight-horns.md
+- Category: `weight_horn` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 25.4 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 59.99 | Regions: NA, EU, UK | Source: https://repfitness.com/products/weight-horns (verified 2026-12-24)
+
+### Rogue Fitness Infinity J-Cup Pair (`rogue-infinity-j-cup`)
+- Canonical URL: https://powerrackwiki.com/attachments/rogue-infinity-j-cup/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rogue-infinity-j-cup.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 50.8 x 76.2 mm
+- MSRP: USD 85.00 | Regions: NA, EU, UK | Source: https://www.roguefitness.com/rogue-infinity-j-cup-set (verified 2026-12-24)
+
+### Rogue Fitness Rogue Landmine (Monster Lite) (`rogue-ml-landmine`)
+- Canonical URL: https://powerrackwiki.com/attachments/rogue-ml-landmine/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rogue-ml-landmine.md
+- Category: `landmine` | Mount: `bolt_on` | Safety-Critical: No | UHMW Lined: No
+- Pin: 15.875 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 75.00 | Regions: NA, EU, UK | Source: https://www.roguefitness.com/rogue-landmines (verified 2026-12-24)
+
+### Rogue Fitness Monster Lite Single Leg Roller (`rogue-ml-leg-roller`)
+- Canonical URL: https://powerrackwiki.com/attachments/rogue-ml-leg-roller/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rogue-ml-leg-roller.md
+- Category: `leg_roller` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 99.00 | Regions: NA, EU, UK | Source: https://www.roguefitness.com/rogue-monster-lite-rack-mount-leg-roller (verified 2026-12-24)
+
+### Rogue Fitness Monster Lite Matador Dip Attachment (`rogue-ml-matador`)
+- Canonical URL: https://powerrackwiki.com/attachments/rogue-ml-matador/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rogue-ml-matador.md
+- Category: `dip_attachment` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 120.00 | Regions: NA, EU, UK | Source: https://www.roguefitness.com/rogue-monster-lite-matador (verified 2026-12-24)
+
+### Rogue Fitness Monster Lite Plate Storage Channel Pair (`rogue-ml-plate-storage-channel`)
+- Canonical URL: https://powerrackwiki.com/attachments/rogue-ml-plate-storage-channel/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rogue-ml-plate-storage-channel.md
+- Category: `weight_horn` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: No
+- Pin: 15.875 mm (count=2, span=203.2 mm) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 85.00 | Regions: NA, EU, UK | Source: https://www.roguefitness.com/monster-lite-plate-storage-channel-pair (verified 2026-12-25)
+
+### Rogue Fitness Monster Lite Safety Strap System 2.0 (`rogue-ml-safety-straps`)
+- Canonical URL: https://powerrackwiki.com/attachments/rogue-ml-safety-straps/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rogue-ml-safety-straps.md
+- Category: `safety_straps` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 325.00 | Regions: NA, EU, UK | Source: https://www.roguefitness.com/monster-lite-strap-safety-system-2-0 (verified 2026-12-24)
+
+### Rogue Fitness Monster Lite Sandwich J-Cup Pair (`rogue-ml-sandwich-j-cup`)
+- Canonical URL: https://powerrackwiki.com/attachments/rogue-ml-sandwich-j-cup/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rogue-ml-sandwich-j-cup.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 120.00 | Regions: NA, EU, UK | Source: https://www.roguefitness.com/rogue-monster-lite-sandwich-j-cup-pair (verified 2026-12-24)
+
+### Rogue Fitness Monster Lite Safety Spotter Arms (SAML-24) (`rogue-ml-spotter-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/rogue-ml-spotter-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rogue-ml-spotter-arms.md
+- Category: `spotter_arms` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 15.875 mm (count=2, span=203.2 mm) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 215.00 | Regions: NA, EU, UK | Source: https://www.roguefitness.com/saml-24-monster-lite-spotter-arms (verified 2026-12-24)
+
+### Rogue Fitness Monster Lite LT-1 Trolley & Lever Arm Kit (`rogue-ml-trolley-lever-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/rogue-ml-trolley-lever-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rogue-ml-trolley-lever-arms.md
+- Category: `jammer_arms` | Mount: `wrap_4_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 15.875 mm (count=2, span=203.2 mm) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 845.00 | Regions: NA, EU, UK | Source: https://www.roguefitness.com/rogue-lt-1-trolley-lever-arm-kit-monster-lite (verified 2026-12-24)
+
+### Rogue Fitness Monster Landmine 2.0 (`rogue-monster-landmine-2`)
+- Canonical URL: https://powerrackwiki.com/attachments/rogue-monster-landmine-2/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rogue-monster-landmine-2.md
+- Category: `landmine` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 190.00 | Regions: NA, EU, UK | Source: https://www.roguefitness.com/rogue-monster-landmine-2-0 (verified 2026-12-24)
+
+### Rogue Fitness Monster Single Leg Roller 2.0 (`rogue-monster-leg-roller`)
+- Canonical URL: https://powerrackwiki.com/attachments/rogue-monster-leg-roller/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rogue-monster-leg-roller.md
+- Category: `leg_roller` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 125.00 | Regions: NA, EU, UK | Source: https://www.roguefitness.com/rogue-monster-single-leg-roller-2-0 (verified 2026-12-24)
+
+### Rogue Fitness Monster Matador Dip Attachment (`rogue-monster-matador`)
+- Canonical URL: https://powerrackwiki.com/attachments/rogue-monster-matador/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rogue-monster-matador.md
+- Category: `dip_attachment` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 175.00 | Regions: NA, EU, UK | Source: https://www.roguefitness.com/rogue-monster-matador (verified 2026-12-24)
+
+### Rogue Fitness Monster Plate Storage Channel Pair (`rogue-monster-plate-storage-channel`)
+- Canonical URL: https://powerrackwiki.com/attachments/rogue-monster-plate-storage-channel/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rogue-monster-plate-storage-channel.md
+- Category: `weight_horn` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: No
+- Pin: 25.4 mm (count=2, span=203.2 mm) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 115.00 | Regions: NA, EU, UK | Source: https://www.roguefitness.com/monster-plate-storage-channel-pair (verified 2026-12-24)
+
+### Rogue Fitness Monster Plate Storage Pin (`rogue-monster-plate-storage-pin`)
+- Canonical URL: https://powerrackwiki.com/attachments/rogue-monster-plate-storage-pin/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rogue-monster-plate-storage-pin.md
+- Category: `weight_horn` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 25.4 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 65.00 | Regions: NA, EU, UK | Source: https://www.roguefitness.com/rogue-monster-keyhole-plate-storage-pin (verified 2026-12-24)
+
+### Rogue Fitness Monster Safety Strap System 2.0 (`rogue-monster-safety-straps`)
+- Canonical URL: https://powerrackwiki.com/attachments/rogue-monster-safety-straps/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rogue-monster-safety-straps.md
+- Category: `safety_straps` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 265.00 | Regions: NA, EU, UK | Source: https://www.roguefitness.com/rogue-monster-safety-strap-2-0-systems (verified 2026-12-24)
+
+### Rogue Fitness Monster Sandwich J-Cup Pair (`rogue-monster-sandwich-j-cup`)
+- Canonical URL: https://powerrackwiki.com/attachments/rogue-monster-sandwich-j-cup/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rogue-monster-sandwich-j-cup.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 220.00 | Regions: NA, EU, UK | Source: https://www.roguefitness.com/rogue-monster-sandwich-j-cup-pair (verified 2026-12-25)
+
+### Rogue Fitness Monster Safety Spotter Arms 2.0 (`rogue-monster-spotter-arms-2`)
+- Canonical URL: https://powerrackwiki.com/attachments/rogue-monster-spotter-arms-2/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rogue-monster-spotter-arms-2.md
+- Category: `spotter_arms` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25.4 mm (count=2, span=203.2 mm) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 310.00 | Regions: NA, EU, UK | Source: https://www.roguefitness.com/rogue-monster-safety-spotter-arms-2-0 (verified 2026-12-24)
+
+### Rogue Fitness Monster LT-1 50 CAL Trolley & Lever Arm Kit (`rogue-monster-trolley-lever-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/rogue-monster-trolley-lever-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/rogue-monster-trolley-lever-arms.md
+- Category: `jammer_arms` | Mount: `wrap_4_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 25.4 mm (count=2, span=203.2 mm) | Target Tube: 76.2 x 76.2 mm
+- MSRP: USD 995.00 | Regions: NA, EU, UK | Source: https://www.roguefitness.com/rogue-lt-1-50-cal-trolley-lever-arm-kit (verified 2026-12-25)
+
+### Strength Shop Legacy 75mm Sandwich J-Hooks (Non-MRR, Pair) (`strength-shop-legacy-75-sandwich-j-hooks`)
+- Canonical URL: https://powerrackwiki.com/attachments/strength-shop-legacy-75-sandwich-j-hooks/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/strength-shop-legacy-75-sandwich-j-hooks.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: Undisclosed | Regions: EU, UK | Source: https://strengthshop.eu/products/sandwich-j-hooks-60mm-or-75mm-replacement-inserts (verified 2026-12-24)
+
+### Strength Shop MRR Dip Horn V3 (`strength-shop-mrr-dip-horn-v3`)
+- Canonical URL: https://powerrackwiki.com/attachments/strength-shop-mrr-dip-horn-v3/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/strength-shop-mrr-dip-horn-v3.md
+- Category: `dip_attachment` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 16 mm (count=2, span=150 mm) | Target Tube: 75 x 75 mm
+- MSRP: Undisclosed | Regions: EU, UK | Source: https://strengthshop.eu/products/riot-mrr-dip-horn-v3-dip-station-for-75-mm-racks (verified 2026-12-24)
+
+### Strength Shop MRR 2-Axis Landmine Attachment (`strength-shop-mrr-landmine`)
+- Canonical URL: https://powerrackwiki.com/attachments/strength-shop-mrr-landmine/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/strength-shop-mrr-landmine.md
+- Category: `landmine` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 16 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: EUR 49.99 | Regions: EU, UK | Source: https://strengthshop.eu/products/landmine-attachment-versatile-2-axis-joint-for-mrr-racks (verified 2026-12-24)
+
+### Strength Shop MRR Long Weight Storage Pins (Pair) (`strength-shop-mrr-weight-storage-pins-long`)
+- Canonical URL: https://powerrackwiki.com/attachments/strength-shop-mrr-weight-storage-pins-long/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/strength-shop-mrr-weight-storage-pins-long.md
+- Category: `weight_horn` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 16 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: Undisclosed | Regions: EU, UK | Source: https://strengthshop.eu/products/weight-storage-pins-mrr-compatible-pair (verified 2026-12-24)
+
+### Strength Shop Original MRR 60 Roller J-Hooks (Pair) (`strength-shop-original-mrr-roller-j-hooks`)
+- Canonical URL: https://powerrackwiki.com/attachments/strength-shop-original-mrr-roller-j-hooks/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/strength-shop-original-mrr-roller-j-hooks.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 16 mm (count=1) | Target Tube: 60 x 60 mm
+- MSRP: EUR 99.99 | Regions: EU, UK | Source: https://strengthshop.eu/products/original-mrr-60-roller-j-hooks-pair (verified 2026-12-24)
+
+### Strength Shop Original MRR 60 Spotter Arms (Pair) (`strength-shop-original-mrr-spotter-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/strength-shop-original-mrr-spotter-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/strength-shop-original-mrr-spotter-arms.md
+- Category: `spotter_arms` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 16 mm (count=1) | Target Tube: 60 x 60 mm
+- MSRP: EUR 169.99 | Regions: EU, UK | Source: https://strengthshop.eu/products/original-mrr-spotter-arm-pair (verified 2026-12-24)
+
+### Strength Shop Original MRR 60 Webbing Safeties – 1075 (Pair) (`strength-shop-original-mrr-webbing-safeties-1075`)
+- Canonical URL: https://powerrackwiki.com/attachments/strength-shop-original-mrr-webbing-safeties-1075/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/strength-shop-original-mrr-webbing-safeties-1075.md
+- Category: `safety_straps` | Mount: `span_crossmember` | Safety-Critical: Yes | UHMW Lined: No
+- Pin: 16 mm (count=1) | Target Tube: 60 x 60 mm
+- MSRP: EUR 179.99 | Regions: EU, UK | Source: https://strengthshop.eu/products/original-mrr-webbing-safeties (verified 2026-12-24)
+
+### Strength Shop Riot MRR 75 Dip Horn V2 (`strength-shop-riot-mrr-dip-horn-v2`)
+- Canonical URL: https://powerrackwiki.com/attachments/strength-shop-riot-mrr-dip-horn-v2/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/strength-shop-riot-mrr-dip-horn-v2.md
+- Category: `dip_attachment` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: No
+- Pin: 16 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: EUR 159.99 | Regions: EU, UK | Source: https://strengthshop.eu/products/riot-mrr-75-i-dip-horn-attachment (verified 2026-12-24)
+
+### Strength Shop Riot MRR 75 Jammer Arms + Multi-Grip Handles (`strength-shop-riot-mrr-jammer-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/strength-shop-riot-mrr-jammer-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/strength-shop-riot-mrr-jammer-arms.md
+- Category: `jammer_arms` | Mount: `wrap_4_side` | Safety-Critical: No | UHMW Lined: No
+- Pin: 16 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: Undisclosed | Regions: EU, UK | Source: https://strengthshop.eu/products/jammer-arms-trolleys-stoppers-pair-bundle (verified 2026-12-24)
+
+### Strength Shop Riot MRR Leg Roller Pad Attachment (`strength-shop-riot-mrr-leg-roller-pad`)
+- Canonical URL: https://powerrackwiki.com/attachments/strength-shop-riot-mrr-leg-roller-pad/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/strength-shop-riot-mrr-leg-roller-pad.md
+- Category: `leg_roller` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 16 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: EUR 199.99 | Regions: EU, UK | Source: https://strengthshop.eu/products/riot-mrr-leg-roller-pad-attachment (verified 2026-12-24)
+
+### Strength Shop Riot MRR 75 Roller J-Hooks (Pair) (`strength-shop-riot-mrr-roller-j-hooks`)
+- Canonical URL: https://powerrackwiki.com/attachments/strength-shop-riot-mrr-roller-j-hooks/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/strength-shop-riot-mrr-roller-j-hooks.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 16 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: EUR 159.99 | Regions: EU, UK | Source: https://strengthshop.eu/products/riot-mrr-roller-j-hooks (verified 2026-12-24)
+
+### Strength Shop Riot MRR 75 Sandwich J-Hooks (Pair) (`strength-shop-riot-mrr-sandwich-j-hooks`)
+- Canonical URL: https://powerrackwiki.com/attachments/strength-shop-riot-mrr-sandwich-j-hooks/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/strength-shop-riot-mrr-sandwich-j-hooks.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 16 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: EUR 129.99 | Regions: EU, UK | Source: https://strengthshop.eu/products/riot-mrr-sandwich-j-hooks (verified 2026-12-24)
+
+### Strength Shop Riot MRR 75 Spotter Arms (Pair) (`strength-shop-riot-mrr-spotter-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/strength-shop-riot-mrr-spotter-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/strength-shop-riot-mrr-spotter-arms.md
+- Category: `spotter_arms` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 16 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: EUR 199.99 | Regions: EU, UK | Source: https://strengthshop.eu/products/riot-mrr-spotter-arm-pair (verified 2026-12-24)
+
+### Strength Shop Riot MRR 75 Webbing Safeties – 1075 (Pair) (`strength-shop-riot-mrr-webbing-safeties-1075`)
+- Canonical URL: https://powerrackwiki.com/attachments/strength-shop-riot-mrr-webbing-safeties-1075/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/strength-shop-riot-mrr-webbing-safeties-1075.md
+- Category: `safety_straps` | Mount: `span_crossmember` | Safety-Critical: Yes | UHMW Lined: No
+- Pin: 16 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: EUR 194.99 | Regions: EU, UK | Source: https://strengthshop.eu/products/riot-mrr-webbing-safeties-1075-pair (verified 2026-12-25)
+
+### Strength Shop Riot MRR 75 Webbing Safeties – 725 (Pair) (`strength-shop-riot-mrr-webbing-safeties-725`)
+- Canonical URL: https://powerrackwiki.com/attachments/strength-shop-riot-mrr-webbing-safeties-725/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/strength-shop-riot-mrr-webbing-safeties-725.md
+- Category: `safety_straps` | Mount: `span_crossmember` | Safety-Critical: Yes | UHMW Lined: No
+- Pin: 16 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: Undisclosed | Regions: EU, UK | Source: https://strengthshop.eu/products/riot-mrr-webbing-safeties-725-pair (verified 2026-12-25)
+
+### Titan Fitness TITAN Series Rack-Mounted Landmine (`titan-series-landmine`)
+- Canonical URL: https://powerrackwiki.com/attachments/titan-series-landmine/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/titan-series-landmine.md
+- Category: `landmine` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: No
+- Pin: 25.4 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 79.97 | Regions: NA | Source: https://titan.fitness/products/titan-series-rack-mounted-landmine (verified 2026-12-24)
+
+### Titan Fitness TITAN Series QuickSlide Sandwich Roller J-Hooks (`titan-series-quickslide-j-hooks`)
+- Canonical URL: https://powerrackwiki.com/attachments/titan-series-quickslide-j-hooks/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/titan-series-quickslide-j-hooks.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 149.97 | Regions: NA | Source: https://titan.fitness/products/titan-series-quickslide-sandwich-roller-j-hooks (verified 2026-12-24)
+
+### Titan Fitness TITAN Series QuickSlide Spotter Arms (`titan-series-quickslide-spotter-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/titan-series-quickslide-spotter-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/titan-series-quickslide-spotter-arms.md
+- Category: `spotter_arms` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25.4 mm (count=2, span=203.2 mm) | Target Tube: 75 x 75 mm
+- MSRP: USD 279.97 | Regions: NA | Source: https://titan.fitness/products/titan-series-quickslide-spotter-arms (verified 2026-12-24)
+
+### Titan Fitness TITAN Series Safety Straps (`titan-series-safety-straps`)
+- Canonical URL: https://powerrackwiki.com/attachments/titan-series-safety-straps/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/titan-series-safety-straps.md
+- Category: `safety_straps` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 25.4 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 114.97 | Regions: NA | Source: https://titan.fitness/products/titan-series-strap-safety-system (verified 2026-12-24)
+
+### Titan Fitness Single Pin Weight Plate Holders (T-3, X-3, TITAN) (`titan-single-pin-weight-horn`)
+- Canonical URL: https://powerrackwiki.com/attachments/titan-single-pin-weight-horn/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/titan-single-pin-weight-horn.md
+- Category: `weight_horn` | Mount: `keyhole` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 99.97 | Regions: NA | Source: https://titan.fitness/products/single-pin-weight-plate-holders-fits-t-3-x-3-titan-series (verified 2026-12-24)
+
+### Titan Fitness T-2 Series Quick Release Roller J-Hooks (`titan-t-2-roller-j-hooks`)
+- Canonical URL: https://powerrackwiki.com/attachments/titan-t-2-roller-j-hooks/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/titan-t-2-roller-j-hooks.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 24 mm (count=1) | Target Tube: 50.8 x 50.8 mm
+- MSRP: USD 99.97 | Regions: NA | Source: https://titan.fitness/products/t-2-series-quick-release-roller-j-hooks (verified 2026-12-24)
+
+### Titan Fitness T-3 Series Quick Release Roller J-Hooks (`titan-t-3-roller-j-hooks`)
+- Canonical URL: https://powerrackwiki.com/attachments/titan-t-3-roller-j-hooks/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/titan-t-3-roller-j-hooks.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 16 mm (count=1) | Target Tube: 50.8 x 76.2 mm
+- MSRP: USD 99.97 | Regions: NA | Source: https://titan.fitness/products/t-3-series-quick-release-roller-j-hooks (verified 2026-12-24)
+
+### Titan Fitness T-3 Series Safety Strap Spotter Arms (`titan-t-3-safety-strap-spotter-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/titan-t-3-safety-strap-spotter-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/titan-t-3-safety-strap-spotter-arms.md
+- Category: `spotter_arms` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 15.875 mm (count=2, span=203.2 mm) | Target Tube: 50.8 x 76.2 mm
+- MSRP: USD 174.97 | Regions: NA | Source: https://titan.fitness/products/t-3-series-safety-strap-spotter-arms (verified 2026-12-24)
+
+### Titan Fitness T-3 Series Safety Straps (`titan-t-3-safety-straps`)
+- Canonical URL: https://powerrackwiki.com/attachments/titan-t-3-safety-straps/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/titan-t-3-safety-straps.md
+- Category: `safety_straps` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 50.8 x 76.2 mm
+- MSRP: USD 129.97 | Regions: NA | Source: https://titan.fitness/products/t3-series-strap-safety-system (verified 2026-12-24)
+
+### Titan Fitness X-3 Series J-Hooks (`titan-x-3-j-hooks`)
+- Canonical URL: https://powerrackwiki.com/attachments/titan-x-3-j-hooks/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/titan-x-3-j-hooks.md
+- Category: `j_cup` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 91.97 | Regions: NA | Source: https://titan.fitness/products/x-3-series-j-hooks-1 (verified 2026-12-24)
+
+### Titan Fitness X-3 Series Adjustable Lever Arms (`titan-x-3-lever-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/titan-x-3-lever-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/titan-x-3-lever-arms.md
+- Category: `jammer_arms` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 15.875 mm (count=2, span=152.4 mm) | Target Tube: 75 x 75 mm
+- MSRP: Undisclosed | Regions: NA | Source: https://titan.fitness/products/x-3-series-adjustable-lever-arms (verified 2026-12-24)
+
+### Titan Fitness X-3 Series QuickSlide Spotter Arms (`titan-x-3-quickslide-spotter-arms`)
+- Canonical URL: https://powerrackwiki.com/attachments/titan-x-3-quickslide-spotter-arms/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/titan-x-3-quickslide-spotter-arms.md
+- Category: `spotter_arms` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 15.875 mm (count=2, span=203.2 mm) | Target Tube: 75 x 75 mm
+- MSRP: USD 314.97 | Regions: NA | Source: https://titan.fitness/products/x-3-series-quickslide-spotter-arms (verified 2026-12-24)
+
+### Titan Fitness X-3 Series Safety Straps (`titan-x-3-safety-straps`)
+- Canonical URL: https://powerrackwiki.com/attachments/titan-x-3-safety-straps/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/titan-x-3-safety-straps.md
+- Category: `safety_straps` | Mount: `wrap_3_side` | Safety-Critical: Yes | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 144.97 | Regions: NA | Source: https://titan.fitness/products/x-3-series-strap-safety-system (verified 2026-12-24)
+
+### Titan Fitness Rack Mounted Leg Roller (T-3 & X-3 Series) (`titan-x-3-t-3-leg-roller`)
+- Canonical URL: https://powerrackwiki.com/attachments/titan-x-3-t-3-leg-roller/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/titan-x-3-t-3-leg-roller.md
+- Category: `leg_roller` | Mount: `pin_only` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: USD 89.99 | Regions: NA | Source: https://titan.fitness/products/rack-mounted-leg-roller-fits-t-3-and-x-3-series (verified 2026-12-24)
+
+### Titan Fitness X-3 Series Y-Dip Bar Attachment (`titan-x-3-y-dip-bar`)
+- Canonical URL: https://powerrackwiki.com/attachments/titan-x-3-y-dip-bar/
+- Markdown Spec Card: https://powerrackwiki.com/md/attachments/titan-x-3-y-dip-bar.md
+- Category: `dip_attachment` | Mount: `wrap_3_side` | Safety-Critical: No | UHMW Lined: Yes
+- Pin: 15.875 mm (count=1) | Target Tube: 75 x 75 mm
+- MSRP: Undisclosed | Regions: NA | Source: https://titan.fitness/products/x-3-series-y-dip-attachment (verified 2026-12-25)
+
+## Caliper & Community Verified Compatibility Overrides
+
+- `major-fitness-flex-arms` on `major-fitness-2x3-std / major-fitness-b52`: **L4_incompatible** (`proprietary_frame`) — Flex Arms require the dual-stack pulley geometry of the B52 Pro or F22 Pro and do not fit standard plate-loaded B52 frames. [Source: https://majorfitness.com/products/flex-arms, verified 2026-12-24]
+- `major-fitness-flex-arms` on `major-fitness-2x3-std / major-fitness-f22`: **L4_incompatible** (`proprietary_frame`) — Flex Arms explicitly fit only B52 Pro and F22 Pro models and cannot be combined with the Lat Pulldown Extender. [Source: https://majorfitness.com/products/flex-arms, verified 2026-12-24]
+- `major-fitness-leg-holder` on `major-fitness-2x3-pro / major-fitness-b17`: **L4_incompatible** (`proprietary_frame`) — Official compatibility list for the standalone Leg Holder Attachment lists PLM03, F22, F35, and B52 only (B17 includes its own integrated leg holder). [Source: https://majorfitness.com/products/leg-holder-attachment, verified 2026-12-24]
+- `mikolo-adjustable-lever-arms-3x3` on `mikolo-p5-3x3 / mikolo-p5`: **L1_exact_fit** (`exact_match`) — Designed for P5 3x3 inch uprights; two 1 inch assembly pins sit 3.94 in (100.08mm) apart — note this 100mm metric dual-pin span can drift on true 2 in (101.6mm) imperial spacing. [Source: https://gym-mikolo.com/products/lever-arm, verified 2026-12-24]
+- `mikolo-pivot-arms-pa02-m4` on `mikolo-k6-2x2-v2 / mikolo-k6-2-0`: **L4_incompatible** (`proprietary_frame`) — PA02 pivot arms are engineered exclusively for M4-2.0 Smith machine trolleys; K6-2.0 requires the PA03 model. [Source: https://gym-mikolo.com/products/4-way-adjustable-pivot-arms-pa02, verified 2026-12-24]
+- `mikolo-pivot-arms-pa03-k6` on `mikolo-k6-2x2-v2 / mikolo-m4-2-0`: **L4_incompatible** (`proprietary_frame`) — PA03 pivot arms are engineered exclusively for K6-2.0 cable trolleys; M4-2.0 requires the PA02 model. [Source: https://gym-mikolo.com/products/3d-pivot-arms-rack-attachment-for-k6-2-0-ultra, verified 2026-12-24]
+- `atx-700-j-hooks` on `eleiko-prestera-powder`: **L4_incompatible** (`pin_larger_than_hole`) — Although both use 70x70mm tubing, ATX 20.0mm pins cannot fit Eleiko Prestera 16.0mm holes (+4.0mm oversized pin interference). [Source: https://eleiko.com/en-us/equipment/racks/power-racks/prestera-power-rack, verified 2026-12-24]
+- `atx-800-j-hooks` on `rogue-monster`: **L4_incompatible** (`community_override`) — ATX 20.0mm pin leaves 5.4mm excessive slop in Rogue Monster 25.4mm holes and 80mm bracket rattles across 76.2mm uprights; unsafe for barbell racking. [Source: https://www.atxfitness.com/atx-j-hooks-800, verified 2026-12-24]
+- `bos-hydra-y-dip-bar` on `bos-manticore`: **L3_adapter_required** (`keyhole_slot_compatible`) — Manticore true 76.2x76.2mm side uprights include laser-cut keyhole slots specifically designed to accept 5/8" Hydra attachments. [Source: https://bellsofsteel.us/products/manticore-four-post-power-rack-prebuilt, verified 2026-12-24]
+- `bos-hydra-landmine` on `bos-manticore`: **L3_adapter_required** (`keyhole_slot_compatible`) — Hydra 5/8" landmine pin mounts directly into Manticore side keyhole slots without requiring a 1" front-hole adapter. [Source: https://bellsofsteel.us/products/manticore-four-post-power-rack-prebuilt, verified 2026-12-24]
+- `eleiko-prestera-j-cups` on `rep-pr-4000`: **L4_incompatible** (`tube_too_tight`) — Eleiko Prestera 70x70mm wraparound bracket is 5.0mm too narrow for metric 75x75mm REP PR-4000 uprights despite similar 16mm vs 15.875mm pin size. [Source: https://eleiko.com/en-us/equipment/racks/prestera-attachments/prestera-j-cups, verified 2026-12-24]
+- `force-usa-myrack-j-hooks-pro` on `force-usa-g-series / force-usa-g6`: **L4_incompatible** (`proprietary_frame`) — Force USA G-Series All-In-One Trainers use proprietary 2"×2" integrated cable/Smith frames and are not compatible with 60×60mm MyRack brackets. [Source: https://www.forceusa.com/products/g6, verified 2026-12-24]
+- `giant-3x-dip-station` on `giant-2x-series`: **L4_incompatible** (`tube_play_uhmw_shim`) — Giant 3X Dip Station wraps 75×75mm tubing and is explicitly labeled compatible only with GIANT AXIS 3X Series, not 2"×2" (50.8mm) 2X uprights. [Source: https://giantlifting.com/products/giant-dip-station-3x-series, verified 2026-12-24]
+- `prx-v1-spotter-arms` on `prx-profile-pro-v2`: **L4_incompatible** (`pin_larger_than_hole`) — PRx Profile PRO V1 spotter arms use 1" (25.4mm) pins and cannot physically fit into V2 (2023+) 5/8" (15.875mm) upright holes. [Source: https://prxperformance.com/products/profile-pro-v1-spotter-arms-pair, verified 2026-12-24]
+- `prx-v2-spotter-arms` on `prx-profile-pro-v1`: **L3_adapter_required** (`adapter_sleeve_needed`) — V2 5/8" (15.875mm) spotter arms leave 9.525mm radial play in legacy V1 1" (25.4mm) holes; unsafe without rated 5/8"-to-1" adapter sleeves. [Source: https://prxperformance.com/products/3x3-spotter-arms-pair, verified 2026-12-24]
+- `rep-pr-4000-landmine` on `rogue-monster`: **L3_adapter_required** (`adapter_sleeve_needed`) — 5/8" (15.875mm) PR-4000 landmine pin is undersized for 1" (25.4mm) Monster holes; fits cleanly via side keyhole slot or reducing sleeve. [Source: https://www.roguefitness.com/rogue-rm-4-bolt-together-monster-rack-2-0, verified 2026-12-24]
+- `rep-pr-4000-landmine` on `rep-pr-5000`: **L3_adapter_required** (`adapter_sleeve_needed`) — PR-4000 landmine uses a 5/8" (15.875mm) pin which is undersized for PR-5000 1" (25.4mm) holes without a sleeve. [Source: https://repfitness.com/products/power-rack-landmine-attachment, verified 2026-12-24]
+- `rep-pr-5000-spotter-arms` on `rep-pr-4000`: **L4_incompatible** (`pin_larger_than_hole`) — PR-5000 Spotter Arms use 1" (25.4mm) pins which physically cannot fit inside PR-4000 5/8" (15.875mm) upright holes. [Source: https://repfitness.com/products/spotter-arms-2-0, verified 2026-12-24]
+- `rep-pr-5000-spotter-arms` on `rogue-monster`: **L4_incompatible** (`tube_too_tight`) — Metric 75.0mm REP PR-5000 spotter arm bracket binds on true 76.2mm Rogue Monster tubing and exhibits 3.2mm pin drift (200mm vs 203.2mm span). [Source: https://www.roguefitness.com/rogue-rm-4-bolt-together-monster-rack-2-0, verified 2026-12-24]
+- `rogue-monster-sandwich-j-cup` on `rep-pr-5000`: **L2_minor_play** (`tube_play_uhmw_shim`, shim=0.45 mm/side) — 76.2mm Rogue Monster Sandwich J-Cup fits 75.0mm REP PR-5000 uprights with +1.20mm lateral play; add 0.45mm UHMW tape per inner side to eliminate wobble. [Source: https://repfitness.com/products/pr-5000-rack-builder, verified 2026-12-24]
+- `rogue-monster-trolley-lever-arms` on `rep-pr-5000`: **L4_incompatible** (`hole_spacing_drift`) — 4-sided Rogue LT-1 trolley uses dual 1" pins at 203.2mm span; cumulative 3.2mm pitch mismatch vs REP PR-5000 50.0mm spacing prevents clean lock-in. [Source: https://www.garage-gyms.com/, verified 2026-12-24]
+- `rogue-monster-matador` on `rep-pr-5000`: **L2_minor_play** (`tube_play_uhmw_shim`, shim=0.45 mm/side) — Single-pin 76.2mm Monster Matador seats securely on 75.0mm PR-5000 with +1.2mm lateral tolerance; 0.45mm UHMW strips per inner side remove rattle. [Source: https://www.roguefitness.com/rogue-monster-matador, verified 2026-12-24]
+- `rogue-ml-sandwich-j-cup` on `bos-manticore`: **L3_adapter_required** (`keyhole_slot_compatible`) — Bells of Steel Manticore uses true 76.2mm tubing with 5/8" side keyhole slots, accepting Rogue Monster Lite single-pin accessories laterally. [Source: https://bellsofsteel.us/, verified 2026-12-24]
+- `rogue-ml-sandwich-j-cup` on `rogue-monster`: **L3_adapter_required** (`keyhole_slot_compatible`) — Rogue Monster 2.0 includes 5/8" (15.875mm) side keyhole slots allowing single-pin Monster Lite attachments on upright sides without sleeves. [Source: https://www.roguefitness.com/rogue-rm-4-bolt-together-monster-rack-2-0, verified 2026-12-24]
+- `rogue-ml-sandwich-j-cup` on `prx-profile-pro-v1`: **L3_adapter_required** (`adapter_sleeve_needed`) — Legacy PRx Profile PRO V1 uprights use 1" (25.4mm) holes unlike V2 (5/8"); 5/8" Monster Lite attachments require an adapter sleeve on V1. [Source: https://gorgias.help/, verified 2026-12-24]
+- `rogue-ml-sandwich-j-cup` on `strength-shop-riot-mrr-75`: **L2_minor_play** (`pin_slop_minor`, shim=0.45 mm/side) — 5/8" (15.875mm) Monster Lite pin in Strength Shop Riot 75 17.0mm hole leaves 1.125mm clearance plus +1.2mm lateral tube play (76.2mm vs 75.0mm). [Source: https://www.strengthshop.eu/, verified 2026-12-24]
+- `rogue-ml-sandwich-j-cup` on `titan-x-3`: **L2_minor_play** (`pin_slop_minor`, shim=0.45 mm/side) — Rogue Monster Lite 5/8" (15.875mm) pin in Titan X-3 11/16" (17.4625mm) hole leaves 1.59mm radial slop; 76.2mm bracket on 75.0mm tube adds +1.2mm lateral play. [Source: https://stronghomegym.com/, verified 2026-12-24]
+- `rogue-ml-matador` on `titan-x-3`: **L2_minor_play** (`pin_slop_minor`, shim=0.45 mm/side) — Monster Lite 5/8" Matador fits Titan X-3 11/16" upright holes with 1.59mm pin clearance and +1.2mm bracket play; UHMW strips stabilize side tilt. [Source: https://stronghomegym.com/, verified 2026-12-24]
+- `rogue-monster-sandwich-j-cup` on `atx-800-series`: **L4_incompatible** (`pin_larger_than_hole`) — Rogue Monster 1" (25.4mm) pin physically cannot pass through ATX closed-ecosystem 21.0mm holes; bracket is also 3.8mm narrower than 80mm ATX 800 uprights. [Source: https://www.atxfitness.com/atx-power-rack-prx-810, verified 2026-12-24]
+- `rogue-monster-sandwich-j-cup` on `bos-hydra`: **L4_incompatible** (`pin_larger_than_hole`) — Bells of Steel Hydra uses true imperial 3"×3" (76.2×76.2mm) tubing with 5/8" (15.875mm) holes; Rogue Monster 1" (25.4mm) pins physically cannot fit. [Source: https://bellsofsteel.us/, verified 2026-12-24]
+- `rogue-monster-sandwich-j-cup` on `prx-profile-pro-v2`: **L4_incompatible** (`pin_larger_than_hole`) — PRx Profile PRO V2 (mid-2023+) switched from 1" to 5/8" (15.875mm) holes; Rogue Monster 1" (25.4mm) attachments no longer fit. [Source: https://gorgias.help/, verified 2026-12-24]
+- `rogue-ml-leg-roller` on `rogue-monster-lite / rogue-rml-390f`: **L2_minor_play** (`gusset_hole_interference`) — RML-390F welded bottom triangular gusset plates block the lowest 3 upright holes; mount leg roller at hole 4 or higher. [Source: https://www.roguefitness.com/rml-390f-flat-foot-monster-lite-rack, verified 2026-12-24]
+- `rogue-ml-spotter-arms` on `rogue-monster-lite / rogue-rml-390f`: **L2_minor_play** (`gusset_hole_interference`) — RML-390F flat-foot triangular gussets block the bottom 3 upright holes; Rogue also advises caution loading front spotter arms on unbolted flat-foot racks. [Source: https://www.roguefitness.com/rml-390f-flat-foot-monster-lite-rack, verified 2026-12-24]
+- `rogue-monster-spotter-arms-2` on `rep-pr-5000`: **L4_incompatible** (`hole_spacing_drift`) — Dual 1" pins on Rogue Monster Safety Spotter Arms 2.0 (203.2mm span, 50.8mm pitch) drift 3.2mm against REP PR-5000 50.0mm hole spacing over 4 holes; secondary locking pin binds. [Source: https://www.garage-gyms.com/, verified 2026-12-24]
+- `titan-series-quickslide-j-hooks` on `titan-x-3`: **L4_incompatible** (`pin_larger_than_hole`) — 1" (25.4mm) TITAN Series QuickSlide J-Hook pin cannot fit inside 11/16" (17.4625mm) X-3 upright holes. [Source: https://titan.fitness/products/titan-series-quickslide-sandwich-roller-j-hooks, verified 2026-12-24]
+- `titan-x-3-safety-straps` on `titan-x-3 / titan-x-3-flat-foot`: **L1_exact_fit** (`gusset_hole_interference`) — X-3 Flat Foot uses a 30" depth instead of standard 24"/36" bolt-down depths and has bottom gusset plates covering the lowest 3 holes. [Source: https://titan.fitness/products/x-3-series-strap-safety-system, verified 2026-12-24]
+- `rogue-ml-leg-roller` on `titan-x-3 / titan-x-3-flat-foot`: **L2_minor_play** (`gusset_hole_interference`, shim=0.45 mm/side) — Titan X-3 Flat Foot bottom corner gussets obstruct the lowest 3 holes; mount roller above the gusset bracket and shim +1.2mm upright clearance. [Source: https://titan.fitness/, verified 2026-12-24]
+- `strength-shop-mrr-dip-horn-v3` on `strength-shop-original-mrr-60`: **L1_exact_fit** (`exact_match`) — Dip Horn V3 uses a pin-only bracket with threaded hand knob and 150mm dual 16mm pin span (exact 3x50mm multiple), fitting both Original MRR 60 and Riot MRR 75. [Source: https://strengthshop.eu/products/riot-mrr-dip-horn-v3-dip-station-for-75-mm-racks, verified 2026-12-24]
+- `strength-shop-mrr-landmine` on `strength-shop-original-mrr-60`: **L1_exact_fit** (`exact_match`) — Official dual-size pin-hole plate mounts cleanly to both 60x60mm Original MRR and 75x75mm Riot MRR uprights using 16mm ring pins. [Source: https://strengthshop.eu/products/landmine-attachment-versatile-2-axis-joint-for-mrr-racks, verified 2026-12-24]
+- `strength-shop-legacy-75-sandwich-j-hooks` on `strength-shop-riot-mrr-75`: **L4_incompatible** (`pin_larger_than_hole`) — Legacy 75mm Sandwich J-Hooks use a 25mm pin for older 26mm-hole Riot Cages and cannot enter the 17mm holes on current Riot MRR 75 uprights. [Source: https://strengthshop.eu/products/sandwich-j-hooks-60mm-or-75mm-replacement-inserts, verified 2026-12-24]
+- `strength-shop-riot-mrr-webbing-safeties-725` on `strength-shop-riot-mrr-75 / strength-shop-riot-mrr-75-standard`: **L4_incompatible** (`span_width_mismatch`) — 725mm webbing safety straps are 350mm too short for the 1075mm internal depth of the Riot MRR 75 Standard Power Rack. [Source: https://strengthshop.eu/products/riot-mrr-webbing-safeties-725-pair, verified 2026-12-24]
