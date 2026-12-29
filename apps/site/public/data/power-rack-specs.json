@@ -2,7 +2,7 @@
   "schema_version": 1,
   "license": "CC-BY-4.0",
   "source_url": "https://powerrackwiki.com",
-  "generated_at": "2026-12-25T17:07:00.535Z",
+  "generated_at": "2026-12-29T02:34:05.524Z",
   "datasets": {
     "racks_csv": "https://powerrackwiki.com/data/racks.csv",
     "attachments_csv": "https://powerrackwiki.com/data/attachments.csv",
