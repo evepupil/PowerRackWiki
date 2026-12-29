@@ -3,6 +3,7 @@ import type { Attachment } from "../schema/attachment";
 import type { Brand } from "../schema/brand";
 import type { RackModel, RackSeries, RackVariant } from "../schema/rack";
 import { formatHoleDiameter, formatLength, formatMmAsFractionInches, formatWeight, roundTo } from "../units/convert";
+import { formatBrandProductName } from "./brand-name";
 
 export interface RackFactSentenceParams {
   readonly brandName: string;
@@ -132,7 +133,8 @@ export function buildRackFactSentence(
   unitSystem: UnitSystem,
 ): string {
   const params = buildRackFactSentenceParams(brand, series, model, variants, unitSystem);
-  return `${params.brandName} ${params.modelName} (${params.seriesName} ${params.generation}) uses ${params.tubeDisplay} uprights with ${params.holeDisplay} holes on ${String(params.holeFaces)} faces spaced ${params.spacingDisplay} on center; heights ${params.heightRangeDisplay}, rated to ${params.weightCapacityDisplay} (verified ${params.verifiedDate}).`;
+  const fullName = formatBrandProductName(params.brandName, params.modelName);
+  return `${fullName} (${params.seriesName} ${params.generation}) uses ${params.tubeDisplay} uprights with ${params.holeDisplay} holes on ${String(params.holeFaces)} faces spaced ${params.spacingDisplay} on center; heights ${params.heightRangeDisplay}, rated to ${params.weightCapacityDisplay} (verified ${params.verifiedDate}).`;
 }
 
 /**
@@ -147,6 +149,7 @@ export function buildLocalizedRackFactSentence(
   unitSystem: UnitSystem,
   structureTypeLabel: string,
 ): string {
+  const fullName = formatBrandProductName(brand.name, model.name);
   const seriesLabel = formatSeriesQualifier(series);
   const tube = formatTubeForSentence(series.tube_front_mm, series.tube_side_mm, unitSystem, series.tube_width_nominal);
   const hole = formatHoleForSentence(series.hole_diameter_mm, unitSystem);
@@ -164,7 +167,7 @@ export function buildLocalizedRackFactSentence(
       if (heightRange !== null) extras.push(`available in ${heightRange} height`);
       if (capacity !== null) extras.push(`rated to ${capacity}`);
       const tail = extras.length > 0 ? `; ${extras.join(", ")}` : "";
-      return `${brand.name} ${model.name} (${seriesLabel}) is a ${structureTypeLabel} built on ${tube} uprights with ${hole} holes on ${faces} faces spaced ${spacing} on center${benchPart}${tail}.`;
+      return `${fullName} (${seriesLabel}) is a ${structureTypeLabel} built on ${tube} uprights with ${hole} holes on ${faces} faces spaced ${spacing} on center${benchPart}${tail}.`;
     }
     case "de": {
       const benchPart = benchSpacing !== null ? ` (${benchSpacing} im Bankdrückbereich)` : "";
@@ -172,7 +175,7 @@ export function buildLocalizedRackFactSentence(
       if (heightRange !== null) extras.push(`Bauhöhe ${heightRange}`);
       if (capacity !== null) extras.push(`Belastbarkeit bis ${capacity}`);
       const tail = extras.length > 0 ? `; ${extras.join(", ")}` : "";
-      return `Das ${brand.name} ${model.name} (${seriesLabel}) ist ein ${structureTypeLabel} mit ${tube}-Pfosten und ${hole}-Bohrungen an ${faces} Seiten im Abstand von ${spacing}${benchPart}${tail}.`;
+      return `Das ${fullName} (${seriesLabel}) ist ein ${structureTypeLabel} mit ${tube}-Pfosten und ${hole}-Bohrungen an ${faces} Seiten im Abstand von ${spacing}${benchPart}${tail}.`;
     }
     case "fr": {
       const benchPart = benchSpacing !== null ? ` (${benchSpacing} en zone développé couché)` : "";
@@ -180,7 +183,7 @@ export function buildLocalizedRackFactSentence(
       if (heightRange !== null) extras.push(`hauteur ${heightRange}`);
       if (capacity !== null) extras.push(`charge maximale ${capacity}`);
       const tail = extras.length > 0 ? ` ; ${extras.join(", ")}` : "";
-      return `Le ${brand.name} ${model.name} (${seriesLabel}) est un ${structureTypeLabel} doté de montants ${tube}, percés sur ${faces} faces avec des trous de ${hole} espacés de ${spacing}${benchPart}${tail}.`;
+      return `Le ${fullName} (${seriesLabel}) est un ${structureTypeLabel} doté de montants ${tube}, percés sur ${faces} faces avec des trous de ${hole} espacés de ${spacing}${benchPart}${tail}.`;
     }
     case "es": {
       const benchPart = benchSpacing !== null ? ` (${benchSpacing} en zona de banca)` : "";
@@ -188,7 +191,7 @@ export function buildLocalizedRackFactSentence(
       if (heightRange !== null) extras.push(`altura de ${heightRange}`);
       if (capacity !== null) extras.push(`capacidad de carga de ${capacity}`);
       const tail = extras.length > 0 ? `; ${extras.join(", ")}` : "";
-      return `El ${brand.name} ${model.name} (${seriesLabel}) es un ${structureTypeLabel} con postes de ${tube} y orificios de ${hole} en ${faces} caras con un paso de ${spacing}${benchPart}${tail}.`;
+      return `El ${fullName} (${seriesLabel}) es un ${structureTypeLabel} con postes de ${tube} y orificios de ${hole} en ${faces} caras con un paso de ${spacing}${benchPart}${tail}.`;
     }
     case "ja": {
       const benchPart = benchSpacing !== null ? `・ベンチ部 ${benchSpacing}` : "";
@@ -196,7 +199,7 @@ export function buildLocalizedRackFactSentence(
       if (heightRange !== null) extras.push(`全高 ${heightRange}`);
       if (capacity !== null) extras.push(`耐荷重 ${capacity}`);
       const tail = extras.length > 0 ? `（${extras.join("、")}）` : "";
-      return `${brand.name} ${model.name}（${seriesLabel}）は、${tube} 支柱に ${faces} 面 ${hole} 穴（穴ピッチ ${spacing}${benchPart}）を採用した ${structureTypeLabel} です${tail}。`;
+      return `${fullName}（${seriesLabel}）は、${tube} 支柱に ${faces} 面 ${hole} 穴（穴ピッチ ${spacing}${benchPart}）を採用した ${structureTypeLabel} です${tail}。`;
     }
     case "zh": {
       const benchPart = benchSpacing !== null ? `（卧推区加密孔距 ${benchSpacing}）` : "";
@@ -204,7 +207,7 @@ export function buildLocalizedRackFactSentence(
       if (heightRange !== null) extras.push(`高度规格 ${heightRange}`);
       if (capacity !== null) extras.push(`标称承重 ${capacity}`);
       const tail = extras.length > 0 ? `，${extras.join("，")}` : "";
-      return `${brand.name} ${model.name}（${seriesLabel}）是一款${structureTypeLabel}，采用 ${tube} 立柱，${faces} 面开孔，孔径 ${hole}、主孔距 ${spacing}${benchPart}${tail}。`;
+      return `${fullName}（${seriesLabel}）是一款${structureTypeLabel}，采用 ${tube} 立柱，${faces} 面开孔，孔径 ${hole}、主孔距 ${spacing}${benchPart}${tail}。`;
     }
   }
 }
@@ -250,6 +253,7 @@ export function buildLocalizedAttachmentFactSentence(
   categoryLabel: string,
   mountTypeLabel: string,
 ): string {
+  const fullName = formatBrandProductName(brand.name, attachment.name);
   const tube =
     attachment.target_tube_front_mm !== null && attachment.target_tube_side_mm !== null
       ? formatTubeForSentence(
@@ -285,7 +289,7 @@ export function buildLocalizedAttachmentFactSentence(
       if (insideWidth !== null) specs.push(`${insideWidth} target inside width`);
       if (capacity !== null) specs.push(`rated to ${capacity}`);
       const detail = specs.length > 0 ? `, ${specs.join(", ")}` : "";
-      return `${brand.name} ${attachment.name} is a ${mountTypeLabel} ${categoryLabel}${detail}.`;
+      return `${fullName} is a ${mountTypeLabel} ${categoryLabel}${detail}.`;
     }
     case "de": {
       const specs: string[] = [];
@@ -300,7 +304,7 @@ export function buildLocalizedAttachmentFactSentence(
       if (insideWidth !== null) specs.push(`Innenbreite ${insideWidth}`);
       if (capacity !== null) specs.push(`Belastbarkeit bis ${capacity}`);
       const detail = specs.length > 0 ? `, ${specs.join(", ")}` : "";
-      return `${brand.name} ${attachment.name} ist ein Zubehörteil der Kategorie ${categoryLabel} (${mountTypeLabel})${detail}.`;
+      return `${fullName} ist ein Zubehörteil der Kategorie ${categoryLabel} (${mountTypeLabel})${detail}.`;
     }
     case "fr": {
       const specs: string[] = [];
@@ -315,7 +319,7 @@ export function buildLocalizedAttachmentFactSentence(
       if (insideWidth !== null) specs.push(`largeur intérieure cible de ${insideWidth}`);
       if (capacity !== null) specs.push(`charge maximale de ${capacity}`);
       const detail = specs.length > 0 ? `, ${specs.join(", ")}` : "";
-      return `${brand.name} ${attachment.name} est un accessoire de type ${categoryLabel} à fixation ${mountTypeLabel}${detail}.`;
+      return `${fullName} est un accessoire de type ${categoryLabel} à fixation ${mountTypeLabel}${detail}.`;
     }
     case "es": {
       const specs: string[] = [];
@@ -330,7 +334,7 @@ export function buildLocalizedAttachmentFactSentence(
       if (insideWidth !== null) specs.push(`ancho interior objetivo de ${insideWidth}`);
       if (capacity !== null) specs.push(`capacidad de ${capacity}`);
       const detail = specs.length > 0 ? `, ${specs.join(", ")}` : "";
-      return `${brand.name} ${attachment.name} es un accesorio de ${categoryLabel} con montaje ${mountTypeLabel}${detail}.`;
+      return `${fullName} es un accesorio de ${categoryLabel} con montaje ${mountTypeLabel}${detail}.`;
     }
     case "ja": {
       const specs: string[] = [];
@@ -345,7 +349,7 @@ export function buildLocalizedAttachmentFactSentence(
       if (insideWidth !== null) specs.push(`対応内幅 ${insideWidth}`);
       if (capacity !== null) specs.push(`耐荷重 ${capacity}`);
       const detail = specs.length > 0 ? `（${specs.join("・")}）` : "";
-      return `${brand.name} ${attachment.name} は、${mountTypeLabel}式の${categoryLabel}です${detail}。`;
+      return `${fullName} は、${mountTypeLabel}式の${categoryLabel}です${detail}。`;
     }
     case "zh": {
       const specs: string[] = [];
@@ -360,7 +364,7 @@ export function buildLocalizedAttachmentFactSentence(
       if (insideWidth !== null) specs.push(`目标内宽 ${insideWidth}`);
       if (capacity !== null) specs.push(`标称承重 ${capacity}`);
       const detail = specs.length > 0 ? `，${specs.join("，")}` : "";
-      return `${brand.name} ${attachment.name} 是一款采用${mountTypeLabel}结构的${categoryLabel}${detail}。`;
+      return `${fullName} 是一款采用${mountTypeLabel}结构的${categoryLabel}${detail}。`;
     }
   }
 }

@@ -100,8 +100,12 @@ export function normalizeRoutePath(routePath: string): string {
   if (trimmed === "" || trimmed === "/") {
     return "/";
   }
-  const withoutEdgeSlashes = trimmed.replace(/^\/+|\/+$/g, "");
-  return `/${withoutEdgeSlashes}/`;
+  const suffixIndex = trimmed.search(/[?#]/);
+  const pathPart = suffixIndex === -1 ? trimmed : trimmed.slice(0, suffixIndex);
+  const suffix = suffixIndex === -1 ? "" : trimmed.slice(suffixIndex);
+  const withoutEdgeSlashes = pathPart.replace(/^\/+|\/+$/g, "");
+  const normalizedPath = withoutEdgeSlashes === "" ? "/" : `/${withoutEdgeSlashes}/`;
+  return `${normalizedPath}${suffix}`;
 }
 
 export function buildLocalizedPath(locale: Locale, routePath: string): string {

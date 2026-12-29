@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
 import { isValidIndexNowKey } from "./export-open-data.js";
 
 export interface SitemapEntry {
@@ -76,19 +79,79 @@ function unescapeXml(value: string): string {
  */
 export function parseSitemapEntries(xml: string): SitemapEntry[] {
   const entries: SitemapEntry[] = [];
-  for (const match of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+  for (const match of xml.matchAll(/<url\b[^>]*>([\s\S]*?)<\/url>/gi)) {
     const block = match[1] ?? "";
-    const loc = /<loc>\s*([^<]+?)\s*<\/loc>/.exec(block)?.[1];
+    const loc = /<loc>\s*([^<]+?)\s*<\/loc>/i.exec(block)?.[1];
     if (loc === undefined) {
       continue;
     }
-    const lastmod = /<lastmod>\s*([^<]+?)\s*<\/lastmod>/.exec(block)?.[1];
+    const lastmod = /<lastmod>\s*([^<]+?)\s*<\/lastmod>/i.exec(block)?.[1];
     entries.push({
-      url: unescapeXml(loc),
-      lastmod: lastmod !== undefined ? unescapeXml(lastmod) : null,
+      url: unescapeXml(loc.trim()),
+      lastmod: lastmod !== undefined ? unescapeXml(lastmod.trim()) : null,
     });
   }
   return entries;
+}
+
+/**
+ * 解析 `<sitemapindex>` 内每个 `<sitemap>` 的子站点地图 `<loc>` 列表。
+ */
+export function parseSitemapIndexLocs(xml: string): string[] {
+  const locs: string[] = [];
+  for (const match of xml.matchAll(/<sitemap\b[^>]*>([\s\S]*?)<\/sitemap>/gi)) {
+    const block = match[1] ?? "";
+    const loc = /<loc>\s*([^<]+?)\s*<\/loc>/i.exec(block)?.[1];
+    if (loc === undefined) {
+      continue;
+    }
+    const decoded = unescapeXml(loc.trim());
+    if (decoded.length > 0) {
+      locs.push(decoded);
+    }
+  }
+  return locs;
+}
+
+/**
+ * 读取本地 `sitemap.xml`（兼容单文件 `<urlset>` 与分片 `<sitemapindex>` 自动展开读取同目录 `sitemap-*.xml`）。
+ */
+export async function readLocalSitemapEntries(sitemapFilePath: string): Promise<SitemapEntry[]> {
+  const resolvedPath = resolve(sitemapFilePath);
+  const xml = await readFile(resolvedPath, "utf8");
+  if (xml.includes("<urlset")) {
+    return parseSitemapEntries(xml);
+  }
+  if (!xml.includes("<sitemapindex")) {
+    return [];
+  }
+
+  const baseDir = dirname(resolvedPath);
+  const childLocs = parseSitemapIndexLocs(xml);
+  const merged: SitemapEntry[] = [];
+
+  for (const loc of childLocs) {
+    let relPath: string;
+    try {
+      const parsed = new URL(loc);
+      relPath = decodeURIComponent(parsed.pathname).replace(/^\/+/, "");
+    } catch {
+      relPath = loc.replace(/^\/+/, "");
+    }
+    if (relPath === "") {
+      continue;
+    }
+    const childPath = resolve(join(baseDir, ...relPath.split("/")));
+    if (!existsSync(childPath)) {
+      continue;
+    }
+    const childXml = await readFile(childPath, "utf8");
+    if (childXml.includes("<urlset")) {
+      merged.push(...parseSitemapEntries(childXml));
+    }
+  }
+
+  return merged;
 }
 
 /**
@@ -185,25 +248,59 @@ export function evaluateIndexNowPlan(
 }
 
 /**
- * 拉取线上旧 sitemap 并解析；网络失败、非 200 或内容不是 `<urlset>` 时返回 null。
+ * 拉取线上旧 sitemap 并解析；若为 `<sitemapindex>` 则自动并发拉取全部子 `sitemap-*.xml` 并合并 `<url>` 条目。
+ * 网络失败、非 200 或内容既不是 `<urlset>` 也不是合法 `<sitemapindex>` 时返回 null。
  */
 export async function fetchSitemapEntries(
   sitemapUrl: string,
   options: FetchSitemapOptions = {},
 ): Promise<SitemapEntry[] | null> {
   const fetchFn = options.fetchImpl ?? fetch;
+  const timeoutMs = options.timeoutMs ?? 15_000;
   try {
     const response = await fetchFn(sitemapUrl, {
-      signal: AbortSignal.timeout(options.timeoutMs ?? 15_000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (!response.ok) {
       return null;
     }
     const xml = await response.text();
-    if (!xml.includes("<urlset")) {
-      return null;
+    if (xml.includes("<urlset")) {
+      return parseSitemapEntries(xml);
     }
-    return parseSitemapEntries(xml);
+    if (xml.includes("<sitemapindex")) {
+      const childLocs = parseSitemapIndexLocs(xml);
+      if (childLocs.length === 0) {
+        return null;
+      }
+      const childResults = await Promise.all(
+        childLocs.map(async (rawChildLoc): Promise<SitemapEntry[] | null> => {
+          const childUrl = new URL(rawChildLoc, sitemapUrl).toString();
+          const childResp = await fetchFn(childUrl, {
+            signal: AbortSignal.timeout(timeoutMs),
+          });
+          if (!childResp.ok) {
+            return null;
+          }
+          const childXml = await childResp.text();
+          if (!childXml.includes("<urlset")) {
+            return null;
+          }
+          return parseSitemapEntries(childXml);
+        }),
+      );
+      if (childResults.some((entries) => entries === null)) {
+        return null;
+      }
+      const merged: SitemapEntry[] = [];
+      for (const entries of childResults) {
+        if (entries !== null) {
+          merged.push(...entries);
+        }
+      }
+      return merged;
+    }
+    return null;
   } catch {
     return null;
   }

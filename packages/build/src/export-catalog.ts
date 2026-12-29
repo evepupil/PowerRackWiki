@@ -14,6 +14,7 @@ import {
   auditAllLocales,
   computeAllGenerationDiffs,
   computeAllModelPercentiles,
+  formatBrandProductName,
   hashSourceMessage,
   type Brand,
   type BrandMarkMeta,
@@ -498,7 +499,7 @@ export async function exportCatalogBundles(options: ExportCatalogOptions = {}): 
       return model;
     }
     const brandName = brandNameBySlug.get(model.brand_slug) ?? model.brand_slug;
-    const alt = model.image_alt ?? `${brandName} ${model.name}`;
+    const alt = model.image_alt ?? formatBrandProductName(brandName, model.name);
     return {
       ...model,
       image_public_path: model.image_public_path ?? exportedMeta.mainPublicPath,
@@ -524,7 +525,7 @@ export async function exportCatalogBundles(options: ExportCatalogOptions = {}): 
       return attachment;
     }
     const brandName = brandNameBySlug.get(attachment.brand_slug) ?? attachment.brand_slug;
-    const alt = attachment.image_alt ?? `${brandName} ${attachment.name}`;
+    const alt = attachment.image_alt ?? formatBrandProductName(brandName, attachment.name);
     return {
       ...attachment,
       image_public_path: attachment.image_public_path ?? exportedMeta.mainPublicPath,

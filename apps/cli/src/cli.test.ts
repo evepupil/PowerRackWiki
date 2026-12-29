@@ -1,10 +1,14 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { LOCALES } from "@powerrack/catalog";
+import { parseSitemapIndexLocs } from "@powerrack/build";
+import { runExportCommand } from "./commands/export.js";
 import { fetchShopifyBrand, foldShopifyVariants } from "./commands/shopify-fetch.js";
 import { validateContentConfigs } from "./commands/check.js";
-import { CONTENT_DIR } from "./paths.js";
+import { CONTENT_DIR, parseCliArgs } from "./paths.js";
 
 const tempDirs: string[] = [];
 
@@ -93,5 +97,32 @@ describe("apps/cli content validation and shopify-fetch utilities", () => {
 
     expect(report.status).toBe("skipped_http");
     expect(report.http_status).toBe(403);
+  });
+
+  it("exports sharded sitemap.xml index and all 6 sitemap-{locale}.xml files via export command", async () => {
+    const dir = createTempDir();
+    const outDataDir = join(dir, "data");
+    const outPublicDir = join(dir, "public");
+    const logSpy = vi.spyOn(console, "log").mockImplementation(() => {
+      // Silence CLI export logs during test
+    });
+
+    try {
+      await runExportCommand(
+        parseCliArgs(["export", "--seed", "--out-data", outDataDir, "--out-public", outPublicDir]),
+      );
+    } finally {
+      logSpy.mockRestore();
+    }
+
+    const sitemapIndexXml = await readFile(join(outPublicDir, "sitemap.xml"), "utf8");
+    expect(sitemapIndexXml).toContain("<sitemapindex");
+    expect(parseSitemapIndexLocs(sitemapIndexXml)).toEqual(
+      LOCALES.map((locale) => `https://powerrackwiki.com/sitemap-${locale}.xml`),
+    );
+
+    for (const locale of LOCALES) {
+      expect(existsSync(join(outPublicDir, `sitemap-${locale}.xml`))).toBe(true);
+    }
   });
 });

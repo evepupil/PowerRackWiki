@@ -28,9 +28,11 @@ import {
 import {
   MAIN_IMAGE_MAX_PX,
   buildCloudflareHeadersContent,
+  buildFiveGramSet,
   buildMultilingualSitemapXml,
   buildRobotsTxt,
   buildWranglerStaticAssetsConfig,
+  computeJaccardSimilarity,
   deriveDefaultIndexNowKey,
   escapeCsvCell,
   evaluateImageCoverageGate,
@@ -39,8 +41,12 @@ import {
   exportBrandMarks,
   exportCatalogBundles,
   exportCatalogImages,
+  fetchSitemapEntries,
+  getLocaleSitemapFilename,
   markTone,
   parseSitemapEntries,
+  parseSitemapIndexLocs,
+  readLocalSitemapEntries,
   resolveIndexNowKey,
   runDeployPipeline,
   selectChangedSitemapUrls,
@@ -74,6 +80,8 @@ function buildHtmlPage(options: {
   readonly routePath: string;
   readonly locale: Locale;
   readonly bodyHtml: string;
+  readonly title?: string;
+  readonly description?: string;
   readonly headExtra?: string;
   readonly overrideHreflangs?: readonly { readonly hreflang: string; readonly href: string }[];
 }): string {
@@ -81,13 +89,17 @@ function buildHtmlPage(options: {
   const linkTags = links
     .map((link) => `    <link rel="alternate" hreflang="${link.hreflang}" href="${link.href}" />`)
     .join("\n");
+  const title = options.title ?? `PowerRackWiki [${options.locale}] ${options.routePath}`;
+  const description =
+    options.description ?? `Verified structural power rack specs for ${options.routePath} (${options.locale} edition).`;
 
   return [
     "<!doctype html>",
     `<html lang="${options.locale}">`,
     "  <head>",
     '    <meta charset="utf-8" />',
-    `    <title>PowerRackWiki ${options.routePath}</title>`,
+    `    <title>${title}</title>`,
+    `    <meta name="description" content="${description}" />`,
     linkTags,
     options.headExtra ?? "",
     "  </head>",
@@ -120,7 +132,7 @@ async function writeSyntheticSixLocaleSite(
     await writeFile(full, content, "utf8");
   };
 
-  const sitemapUrlBlocks: string[] = [];
+  const shardBlocksByLocale = new Map<Locale, string[]>(LOCALES.map((locale) => [locale, []]));
 
   for (const routePath of routes) {
     const hreflangLinks = buildHreflangLinks(siteUrl, routePath);
@@ -128,6 +140,7 @@ async function writeSyntheticSixLocaleSite(
       const canonical = buildCanonicalUrl(siteUrl, locale, routePath);
       const urlPath = new URL(canonical).pathname;
       const htmlRel = urlPath === "/" ? "index.html" : `${urlPath.replace(/^\/|\/$/g, "")}/index.html`;
+      const localePrefix = locale === "en" ? "" : `/${locale}`;
 
       const brokenLink =
         options?.injectBrokenLinkOnHome === true && routePath === "/" && locale === "en"
@@ -144,9 +157,22 @@ async function writeSyntheticSixLocaleSite(
           ? hreflangLinks.filter((entry) => entry.hreflang !== "de" && entry.hreflang !== "x-default")
           : undefined;
 
+      const localeSwitcherLinks = LOCALES.map((targetLocale) => {
+        const targetHref = targetLocale === "en" ? "/" : `/${targetLocale}/`;
+        return `<a href="${targetHref}">${targetLocale}</a>`;
+      }).join(" ");
+
+      const routeNavLinks = routes
+        .map((navRoute) => {
+          const navHref = navRoute === "/" ? `${localePrefix}/` : `${localePrefix}${navRoute}`;
+          return `<a href="${navHref}">${navRoute}</a>`;
+        })
+        .join(" ");
+
       const bodyHtml = [
-        `<main><h1>PowerRackWiki ${routePath}</h1>`,
-        '<nav><a href="/">Home</a> <a href="/compatibility/">Compatibility</a> <a href="/space-simulator/">Space Simulator</a></nav>',
+        `<header><nav>${localeSwitcherLinks}</nav></header>`,
+        `<main><h1>PowerRackWiki ${locale} ${routePath}</h1>`,
+        `<nav>${routeNavLinks}</nav>`,
         brokenLink,
         routePath === "/compatibility/" ? (options?.compatibilityBodyExtra ?? "") : "",
         "</main>",
@@ -163,28 +189,55 @@ async function writeSyntheticSixLocaleSite(
 
       await writeRel(htmlRel, html);
 
-      sitemapUrlBlocks.push(
-        [
-          "  <url>",
-          `    <loc>${canonical}</loc>`,
-          "    <lastmod>2026-12-24</lastmod>",
-          ...hreflangLinks.map((h) => `    <xhtml:link rel="alternate" hreflang="${h.hreflang}" href="${h.href}" />`),
-          "  </url>",
-        ].join("\n"),
-      );
+      shardBlocksByLocale
+        .get(locale)
+        ?.push(
+          [
+            "  <url>",
+            `    <loc>${canonical}</loc>`,
+            "    <lastmod>2026-12-24</lastmod>",
+            ...hreflangLinks.map((h) => `    <xhtml:link rel="alternate" hreflang="${h.hreflang}" href="${h.href}" />`),
+            "  </url>",
+          ].join("\n"),
+        );
     }
   }
 
   await writeRel("llms.txt", "# PowerRackWiki\n");
   await writeRel("robots.txt", buildRobotsTxt(siteUrl));
   await writeRel("_headers", options?.headersContent ?? buildCloudflareHeadersContent());
+
+  const indexBlocks: string[] = [];
+  for (const locale of LOCALES) {
+    const filename = getLocaleSitemapFilename(locale);
+    const blocks = shardBlocksByLocale.get(locale) ?? [];
+    await writeRel(
+      filename,
+      [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+        ...blocks,
+        "</urlset>",
+        "",
+      ].join("\n"),
+    );
+    indexBlocks.push(
+      [
+        "  <sitemap>",
+        `    <loc>${siteUrl}/${filename}</loc>`,
+        "    <lastmod>2026-12-24</lastmod>",
+        "  </sitemap>",
+      ].join("\n"),
+    );
+  }
+
   await writeRel(
     "sitemap.xml",
     [
       '<?xml version="1.0" encoding="UTF-8"?>',
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
-      ...sitemapUrlBlocks,
-      "</urlset>",
+      '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      ...indexBlocks,
+      "</sitemapindex>",
       "",
     ].join("\n"),
   );
@@ -285,12 +338,41 @@ describe("L4 packages/build static export, open data, sitemap, verify-out & inde
     expect(result.openData.indexNowKeyFile).toBe(`${expectedIndexNowKey}.txt`);
     expect(await readFile(join(outPublicDir, `${expectedIndexNowKey}.txt`), "utf8")).toBe(expectedIndexNowKey);
 
-    // 5. 6-language sitemap with xhtml:link and x-default
-    const sitemapXml = await readFile(join(outPublicDir, "sitemap.xml"), "utf8");
-    expect(sitemapXml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
-    expect(sitemapXml).toContain('hreflang="x-default"');
-    expect(sitemapXml).toContain("https://powerrackwiki.com/de/racks/rogue-rm-4/");
-    expect(sitemapXml).toContain("https://powerrackwiki.com/ja/compatibility/");
+    // 5. Sharded 6-language sitemap index + per-locale urlset shards with xhtml:link and x-default
+    const sitemapIndexXml = await readFile(join(outPublicDir, "sitemap.xml"), "utf8");
+    expect(sitemapIndexXml).toContain('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
+    expect(result.sitemap.xml).toBe(result.sitemap.indexXml);
+    expect(result.sitemap.writtenFiles).toEqual([
+      "sitemap.xml",
+      "sitemap-en.xml",
+      "sitemap-de.xml",
+      "sitemap-fr.xml",
+      "sitemap-es.xml",
+      "sitemap-ja.xml",
+      "sitemap-zh.xml",
+    ]);
+
+    const indexLocs = parseSitemapIndexLocs(sitemapIndexXml);
+    expect(indexLocs).toEqual(LOCALES.map((locale) => `https://powerrackwiki.com/sitemap-${locale}.xml`));
+
+    for (const locale of LOCALES) {
+      const shardFilename = getLocaleSitemapFilename(locale);
+      const shardPath = join(outPublicDir, shardFilename);
+      expect(existsSync(shardPath)).toBe(true);
+      const shardXml = await readFile(shardPath, "utf8");
+      expect(shardXml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
+      expect(shardXml).toContain('hreflang="x-default"');
+      const shardEntries = parseSitemapEntries(shardXml);
+      expect(shardEntries).toHaveLength(result.sitemap.routeSpecs.length);
+      expect(result.sitemap.localeSitemaps[locale].filename).toBe(shardFilename);
+      expect(result.sitemap.localeSitemaps[locale].entries).toHaveLength(result.sitemap.routeSpecs.length);
+      expect(result.sitemap.localeSitemaps[locale].lastmod).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+
+    const deShardXml = await readFile(join(outPublicDir, "sitemap-de.xml"), "utf8");
+    const jaShardXml = await readFile(join(outPublicDir, "sitemap-ja.xml"), "utf8");
+    expect(deShardXml).toContain("<loc>https://powerrackwiki.com/de/racks/rogue-rm-4/</loc>");
+    expect(jaShardXml).toContain("<loc>https://powerrackwiki.com/ja/compatibility/</loc>");
     expect(result.sitemap.urls.length).toBe(result.sitemap.routeSpecs.length * LOCALES.length);
   });
 
@@ -854,5 +936,426 @@ describe("L4 packages/build static export, open data, sitemap, verify-out & inde
     });
     expect(okMediaReport.ok).toBe(true);
     expect(okMediaReport.errors).toEqual([]);
+  });
+
+  it("deduplicates brand prefix in exported image_alt via formatBrandProductName (eliminates AbMat AbMat)", async () => {
+    const dir = createTempDir();
+    const dbPath = join(dir, "abmat.sqlite");
+    const outDataDir = join(dir, "data");
+    const outImagesDir = join(dir, "catalog-images");
+
+    const seed = createSampleCatalogSeed();
+    const firstAtt = seed.attachments[0];
+    const firstBrand = seed.brands[0];
+    expect(firstAtt).toBeDefined();
+    expect(firstBrand).toBeDefined();
+    if (firstAtt === undefined || firstBrand === undefined) {
+      return;
+    }
+    const customSeed = {
+      ...seed,
+      brands: [
+        ...seed.brands,
+        {
+          ...firstBrand,
+          slug: "abmat",
+          name: "AbMat",
+          ingest_mode: "manual_verified" as const,
+        },
+      ],
+      attachments: [
+        ...seed.attachments,
+        {
+          ...firstAtt,
+          slug: "abmat-pivot-pad",
+          brand_slug: "abmat",
+          name: "AbMat Pivot Pad",
+          image_alt: null,
+        },
+      ],
+    };
+
+    const pngBuffer = await sharp({
+      create: { width: 320, height: 320, channels: 3, background: { r: 240, g: 240, b: 240 } },
+    })
+      .png()
+      .toBuffer();
+    const inspectedImg = await inspectImageBuffer(pngBuffer);
+
+    const db = openCatalogDatabase(dbPath);
+    try {
+      ingestCatalogSubmission(db, customSeed);
+      upsertImage(db, inspectedImg);
+      updateAttachmentImage(db, {
+        slug: "abmat-pivot-pad",
+        imageSha256: inspectedImg.sha256,
+        imagePublicPath: `/catalog-images/${inspectedImg.sha256}.webp`,
+        imageAlt: null,
+      });
+    } finally {
+      db.close();
+    }
+
+    const images = await exportCatalogImages({ dbPath, outImagesDir });
+    const exported = await exportCatalogBundles({
+      projectRoot: WORKSPACE_ROOT,
+      contentDir: CONTENT_DIR,
+      dbPath,
+      outDataDir,
+      useSeed: false,
+      enforceImageCoverage: false,
+      imageMetaBySha256: images.metaBySha256,
+    });
+
+    const abmatAtt = exported.bundle.attachments.find((a) => a.slug === "abmat-pivot-pad");
+    expect(abmatAtt?.image_alt).toBe("AbMat Pivot Pad");
+    expect(abmatAtt?.image_meta?.alt).toBe("AbMat Pivot Pad");
+  });
+
+  it("expands <sitemapindex> in fetchSitemapEntries, readLocalSitemapEntries, and skipExport deploy pipeline", async () => {
+    const dir = createTempDir();
+    const outSiteDir = join(dir, "out");
+    await writeSyntheticSixLocaleSite(outSiteDir);
+
+    // 1. Local <sitemapindex> expansion reads all 6 shards (3 routes * 6 locales = 18 entries)
+    const localEntries = await readLocalSitemapEntries(join(outSiteDir, "sitemap.xml"));
+    expect(localEntries).toHaveLength(18);
+    expect(localEntries.some((e) => e.url === "https://powerrackwiki.com/de/compatibility/")).toBe(true);
+    expect(localEntries.some((e) => e.url === "https://powerrackwiki.com/zh/space-simulator/")).toBe(true);
+
+    // 2. Remote fetchSitemapEntries expands <sitemapindex> concurrently across child shards
+    const liveShardEn = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      "  <url><loc>https://powerrackwiki.com/</loc><lastmod>2026-12-01</lastmod></url>",
+      "</urlset>",
+    ].join("\n");
+    const liveShardDe = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      "  <url><loc>https://powerrackwiki.com/de/</loc><lastmod>2026-12-24</lastmod></url>",
+      "</urlset>",
+    ].join("\n");
+    const liveIndex = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      "  <sitemap><loc>https://powerrackwiki.com/sitemap-en.xml</loc><lastmod>2026-12-01</lastmod></sitemap>",
+      "  <sitemap><loc>https://powerrackwiki.com/sitemap-de.xml</loc><lastmod>2026-12-24</lastmod></sitemap>",
+      "</sitemapindex>",
+    ].join("\n");
+
+    const mockFetch: typeof fetch = (input) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      if (url === "https://powerrackwiki.com/sitemap.xml") {
+        return Promise.resolve(new Response(liveIndex, { status: 200 }));
+      }
+      if (url === "https://powerrackwiki.com/sitemap-en.xml") {
+        return Promise.resolve(new Response(liveShardEn, { status: 200 }));
+      }
+      if (url === "https://powerrackwiki.com/sitemap-de.xml") {
+        return Promise.resolve(new Response(liveShardDe, { status: 200 }));
+      }
+      return Promise.resolve(new Response("Not Found", { status: 404 }));
+    };
+
+    const remoteEntries = await fetchSitemapEntries("https://powerrackwiki.com/sitemap.xml", {
+      fetchImpl: mockFetch,
+    });
+    expect(remoteEntries).toEqual([
+      { url: "https://powerrackwiki.com/", lastmod: "2026-12-01" },
+      { url: "https://powerrackwiki.com/de/", lastmod: "2026-12-24" },
+    ]);
+
+    // 3. skipExport deploy dry-run expands local <sitemapindex> and diffs against remote <sitemapindex>
+    const deployRes = await runDeployPipeline({
+      projectRoot: WORKSPACE_ROOT,
+      contentDir: CONTENT_DIR,
+      outSiteDir,
+      skipExport: true,
+      skipBuild: true,
+      dryRun: true,
+      indexNowKey: "powerrack-indexnow-test-key",
+      fetchImpl: mockFetch,
+      log: () => {
+        // Silence logs during test
+      },
+    });
+
+    expect(deployRes.ok).toBe(true);
+    expect(deployRes.indexNowPlan?.updated).toEqual(["https://powerrackwiki.com/"]);
+    expect(deployRes.indexNowPlan?.added.length).toBe(16);
+    expect(deployRes.indexNowPlan?.unchangedCount).toBe(1);
+    expect(deployRes.indexNowResult?.dryRun).toBe(true);
+  });
+
+  it("blocks verify-out when sitemap.xml is not a <sitemapindex>, misses a locale shard, or a shard has a broken <loc>", async () => {
+    // Case A: flat <urlset> instead of <sitemapindex>
+    const outDirFlat = createTempDir();
+    await writeSyntheticSixLocaleSite(outDirFlat);
+    await writeFile(
+      join(outDirFlat, "sitemap.xml"),
+      '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://powerrackwiki.com/</loc></url></urlset>',
+      "utf8",
+    );
+    const flatReport = await verifyStaticExportDir(outDirFlat, { siteUrl: "https://powerrackwiki.com" });
+    expect(flatReport.ok).toBe(false);
+    expect(flatReport.errors.some((e) => e.code === "SITEMAP_INVALID_INDEX")).toBe(true);
+
+    // Case B: <sitemapindex> missing sitemap-zh.xml reference & broken loc inside sitemap-de.xml
+    const outDirBrokenShard = createTempDir();
+    await writeSyntheticSixLocaleSite(outDirBrokenShard);
+    const indexXml = await readFile(join(outDirBrokenShard, "sitemap.xml"), "utf8");
+    await writeFile(
+      join(outDirBrokenShard, "sitemap.xml"),
+      indexXml.replace(/<sitemap>(?:(?!<\/sitemap>)[\s\S])*?sitemap-zh\.xml[\s\S]*?<\/sitemap>/, ""),
+      "utf8",
+    );
+    const deXml = await readFile(join(outDirBrokenShard, "sitemap-de.xml"), "utf8");
+    await writeFile(
+      join(outDirBrokenShard, "sitemap-de.xml"),
+      deXml.replace("</urlset>", "  <url><loc>https://powerrackwiki.com/de/racks/missing-rack/</loc></url>\n</urlset>"),
+      "utf8",
+    );
+    const brokenShardReport = await verifyStaticExportDir(outDirBrokenShard, { siteUrl: "https://powerrackwiki.com" });
+    expect(brokenShardReport.ok).toBe(false);
+    expect(brokenShardReport.errors.some((e) => e.code === "SITEMAP_INVALID_INDEX")).toBe(true);
+    expect(
+      brokenShardReport.errors.some((e) => e.code === "SITEMAP_BROKEN_LOC" && e.filePath === "sitemap-de.xml"),
+    ).toBe(true);
+  });
+
+  it("enforces static <a href> BFS crawl graph (0 orphans, depth <= 4) and canonical trailing slash links", async () => {
+    const outDir = createTempDir();
+    await writeSyntheticSixLocaleSite(outDir);
+
+    // Add 404.html & noindex page -> should NOT be flagged as orphans
+    await writeFile(
+      join(outDir, "404.html"),
+      '<!doctype html><html><head><title>404 Not Found</title></head><body><main><h1>404</h1><a href="/">Home</a></main></body></html>',
+      "utf8",
+    );
+    await mkdir(join(outDir, "preview-draft"), { recursive: true });
+    await writeFile(
+      join(outDir, "preview-draft", "index.html"),
+      '<!doctype html><html><head><title>Draft</title><meta name="robots" content="noindex, nofollow" /></head><body><main><h1>Draft</h1></main></body></html>',
+      "utf8",
+    );
+
+    const cleanReport = await verifyStaticExportDir(outDir, { siteUrl: "https://powerrackwiki.com" });
+    expect(cleanReport.ok).toBe(true);
+    expect(cleanReport.orphanPagesCount).toBe(0);
+    expect(cleanReport.maxCrawlDepthObserved).toBeLessThanOrEqual(4);
+    expect(cleanReport.nonCanonicalTrailingSlashCount).toBe(0);
+
+    // 1. Inject an orphan indexable page (unlinked from anywhere)
+    await mkdir(join(outDir, "orphan-page"), { recursive: true });
+    await writeFile(
+      join(outDir, "orphan-page", "index.html"),
+      buildHtmlPage({
+        siteUrl: "https://powerrackwiki.com",
+        routePath: "/orphan-page/",
+        locale: "en",
+        bodyHtml: "<main><h1>Orphan Page</h1></main>",
+      }),
+      "utf8",
+    );
+
+    const orphanReport = await verifyStaticExportDir(outDir, {
+      siteUrl: "https://powerrackwiki.com",
+      checkHreflang: false,
+    });
+    expect(orphanReport.ok).toBe(false);
+    expect(orphanReport.orphanPagesCount).toBe(1);
+    expect(orphanReport.errors.some((e) => e.code === "ORPHAN_PAGE" && e.targetUrl === "/orphan-page/")).toBe(true);
+
+    // 2. Build a 5-hop chain from / -> /d1/ -> /d2/ -> /d3/ -> /d4/ -> /d5/ (depth 5 > maxCrawlDepth 4)
+    const outDirDepth = createTempDir();
+    await writeSyntheticSixLocaleSite(outDirDepth);
+    const homeHtml = await readFile(join(outDirDepth, "index.html"), "utf8");
+    // Also inject static resource link (allowed without slash) + script string containing non-slash href (must be ignored)
+    await writeFile(join(outDirDepth, "data-sample.csv"), "a,b\n1,2\n", "utf8");
+    await writeFile(
+      join(outDirDepth, "index.html"),
+      homeHtml.replace(
+        "</main>",
+        '<a href="/d1/">D1</a> <a href="/data-sample.csv">CSV</a><script>const x = "<a href=\\"/no-slash-in-script\\">x</a>";</script></main>',
+      ),
+      "utf8",
+    );
+
+    const chain = ["d1", "d2", "d3", "d4", "d5"] as const;
+    for (let i = 0; i < chain.length; i += 1) {
+      const slug = chain[i];
+      if (slug === undefined) {
+        continue;
+      }
+      const next = chain[i + 1];
+      await mkdir(join(outDirDepth, slug), { recursive: true });
+      await writeFile(
+        join(outDirDepth, slug, "index.html"),
+        buildHtmlPage({
+          siteUrl: "https://powerrackwiki.com",
+          routePath: `/${slug}/`,
+          locale: "en",
+          bodyHtml: `<main><h1>Depth ${String(i + 1)}</h1>${next !== undefined ? `<a href="/${next}/">Next</a>` : ""}</main>`,
+        }),
+        "utf8",
+      );
+    }
+
+    const depthReport = await verifyStaticExportDir(outDirDepth, {
+      siteUrl: "https://powerrackwiki.com",
+      checkHreflang: false,
+    });
+    expect(depthReport.ok).toBe(false);
+    expect(depthReport.orphanPagesCount).toBe(0);
+    expect(depthReport.maxCrawlDepthObserved).toBe(5);
+    expect(depthReport.nonCanonicalTrailingSlashCount).toBe(0);
+    expect(depthReport.errors.some((e) => e.code === "MAX_CRAWL_DEPTH_EXCEEDED" && e.targetUrl === "/d5/")).toBe(true);
+
+    // 3. Inject non-canonical trailing-slash links (/compatibility and /d1/index.html)
+    const outDirSlash = createTempDir();
+    await writeSyntheticSixLocaleSite(outDirSlash);
+    const homeSlashHtml = await readFile(join(outDirSlash, "index.html"), "utf8");
+    await writeFile(
+      join(outDirSlash, "index.html"),
+      homeSlashHtml.replace(
+        "</main>",
+        '<a href="/compatibility">No Slash</a> <a href="/space-simulator/index.html">Dot Html</a></main>',
+      ),
+      "utf8",
+    );
+    const slashReport = await verifyStaticExportDir(outDirSlash, { siteUrl: "https://powerrackwiki.com" });
+    expect(slashReport.ok).toBe(false);
+    expect(slashReport.nonCanonicalTrailingSlashCount).toBe(2);
+    expect(slashReport.errors.filter((e) => e.code === "NON_CANONICAL_TRAILING_SLASH")).toHaveLength(2);
+  });
+
+  it("enforces global <title> and <meta name='description'> uniqueness and blocks duplicate brand prefixes", async () => {
+    const outDir = createTempDir();
+    await writeSyntheticSixLocaleSite(outDir, {
+      extraRoutes: ["/vs/rep-pr-5000-vs-titan-titan-series/"],
+    });
+
+    // Verify legitimate "Titan TITAN Series" does NOT trigger false positive DUPLICATE_BRAND_PREFIX
+    const vsPath = join(outDir, "vs", "rep-pr-5000-vs-titan-titan-series", "index.html");
+    const vsHtml = await readFile(vsPath, "utf8");
+    await writeFile(
+      vsPath,
+      vsHtml
+        .replace(/<title>[\s\S]*?<\/title>/, "<title>REP PR-5000 vs Titan TITAN Series | PowerRackWiki</title>")
+        .replace(/<h1>[\s\S]*?<\/h1>/, "<h1>REP PR-5000 vs Titan TITAN Series</h1>"),
+      "utf8",
+    );
+
+    const okVsReport = await verifyStaticExportDir(outDir, { siteUrl: "https://powerrackwiki.com" });
+    expect(okVsReport.ok).toBe(true);
+    expect(okVsReport.duplicateBrandPrefixCount).toBe(0);
+
+    // Now inject duplicate <title>, duplicate <meta name="description">, and "AbMat AbMat Pivot Pad"
+    const enCompatPath = join(outDir, "compatibility", "index.html");
+    const enSpacePath = join(outDir, "space-simulator", "index.html");
+    const enCompatHtml = await readFile(enCompatPath, "utf8");
+    const enSpaceHtml = await readFile(enSpacePath, "utf8");
+
+    const sharedTitle = "Shared Duplicate Page Title | PowerRackWiki";
+    const sharedDesc = "Exact same duplicate meta description across two pages.";
+
+    await writeFile(
+      enCompatPath,
+      enCompatHtml
+        .replace(/<title>[\s\S]*?<\/title>/, `<title>${sharedTitle}</title>`)
+        .replace(
+          /<meta name="description" content="[^"]*"\s*\/>/,
+          `<meta name="description" content="${sharedDesc}" />`,
+        ),
+      "utf8",
+    );
+    await writeFile(
+      enSpacePath,
+      enSpaceHtml
+        .replace(/<title>[\s\S]*?<\/title>/, `<title>${sharedTitle}</title>`)
+        .replace(
+          /<meta name="description" content="[^"]*"\s*\/>/,
+          `<meta name="description" content="${sharedDesc}" />`,
+        )
+        .replace(/<h1>[\s\S]*?<\/h1>/, "<h1>AbMat AbMat Pivot Pad Review</h1>"),
+      "utf8",
+    );
+
+    const dupReport = await verifyStaticExportDir(outDir, { siteUrl: "https://powerrackwiki.com" });
+    expect(dupReport.ok).toBe(false);
+    expect(dupReport.duplicateTitlesCount).toBe(1);
+    expect(dupReport.duplicateDescriptionsCount).toBe(1);
+    expect(dupReport.duplicateBrandPrefixCount).toBe(1);
+    expect(dupReport.errors.some((e) => e.code === "DUPLICATE_PAGE_TITLE")).toBe(true);
+    expect(dupReport.errors.some((e) => e.code === "DUPLICATE_META_DESCRIPTION")).toBe(true);
+    expect(dupReport.errors.some((e) => e.code === "DUPLICATE_BRAND_PREFIX")).toBe(true);
+  });
+
+  it("enforces <main> 5-gram Jaccard template similarity gate on rack and attachment detail pages (including CJK)", async () => {
+    // Sanity check CJK 5-gram Jaccard helper directly
+    const zhA = buildFiveGramSet("深蹲架立柱规格七十六毫米孔径二十五毫米十一号钢材高强度商用框架");
+    const zhB = buildFiveGramSet("深蹲架立柱规格七十六毫米孔径二十五毫米十一号钢材高强度商用框架");
+    const zhC = buildFiveGramSet("折叠式靠墙深蹲架节省车库空间适配十六毫米小孔配件与轻量化训练");
+    expect(computeJaccardSimilarity(zhA, zhB)).toBe(1);
+    expect(computeJaccardSimilarity(zhA, zhC)).toBeLessThan(0.1);
+
+    // 1. Distinct rack & attachment detail pages -> PASS
+    const outDirDistinct = createTempDir();
+    await writeSyntheticSixLocaleSite(outDirDistinct, {
+      extraRoutes: ["/racks/alpha-rack/", "/racks/beta-rack/", "/attachments/alpha-jcup/", "/attachments/beta-roller/"],
+    });
+
+    const distinctBodyByRoute: Readonly<Record<string, string>> = {
+      "/racks/alpha-rack/":
+        "Alpha 3x3 heavy commercial power rack fabricated in Columbus Ohio with laser cut Westside hole spacing and 1000 lb verified static capacity.",
+      "/racks/beta-rack/":
+        "Beta compact folding garage squat stand built with 60x60 mm metric steel uprights, quick-release hinge pins, and low 2050 mm basement ceiling clearance.",
+      "/attachments/alpha-jcup/":
+        "Sandwich style UHMW barbell cup engineered for 25.4 mm hardware with protective nylon liner guarding knurling against aggressive chrome sleeve abrasion.",
+      "/attachments/beta-roller/":
+        "Single-leg split squat pad featuring dense high-rebound foam cylinder, quick magnetic hitch pin lock, and horizontal knurled adjustment handle.",
+    };
+
+    for (const [routePath, copy] of Object.entries(distinctBodyByRoute)) {
+      for (const locale of LOCALES) {
+        const canonical = buildCanonicalUrl("https://powerrackwiki.com", locale, routePath);
+        const rel = `${new URL(canonical).pathname.replace(/^\/|\/$/g, "")}/index.html`;
+        const full = join(outDirDistinct, ...rel.split("/"));
+        const existing = await readFile(full, "utf8");
+        await writeFile(
+          full,
+          existing.replace("</main>", `<p>${locale} unique technical profile: ${copy}</p></main>`),
+          "utf8",
+        );
+      }
+    }
+
+    const distinctReport = await verifyStaticExportDir(outDirDistinct, { siteUrl: "https://powerrackwiki.com" });
+    expect(distinctReport.ok).toBe(true);
+    expect(distinctReport.templateSimilaritySummary.racks.samplePairsCount).toBe(6);
+    expect(distinctReport.templateSimilaritySummary.attachments.samplePairsCount).toBe(6);
+    expect(distinctReport.templateSimilaritySummary.racks.averageJaccard).toBeLessThan(0.4);
+    expect(distinctReport.templateSimilaritySummary.attachments.averageJaccard).toBeLessThan(0.4);
+
+    // 2. Near-identical boilerplate across adjacent rack detail pages -> FAIL with HIGH_TEMPLATE_SIMILARITY
+    const outDirClone = createTempDir();
+    await writeSyntheticSixLocaleSite(outDirClone, {
+      extraRoutes: ["/racks/clone-one/", "/racks/clone-two/"],
+    });
+
+    const boilerplate =
+      "This power rack features heavy duty steel uprights with standard hole spacing and durable black powder coat finish designed for home gym strength training sessions including squats bench presses and pull ups every single week.";
+    for (const routePath of ["/racks/clone-one/", "/racks/clone-two/"]) {
+      const full = join(outDirClone, ...routePath.replace(/^\/|\/$/g, "").split("/"), "index.html");
+      const existing = await readFile(full, "utf8");
+      await writeFile(full, existing.replace("</main>", `<p>${boilerplate}</p></main>`), "utf8");
+    }
+
+    const cloneReport = await verifyStaticExportDir(outDirClone, { siteUrl: "https://powerrackwiki.com" });
+    expect(cloneReport.ok).toBe(false);
+    expect(cloneReport.errors.some((e) => e.code === "HIGH_TEMPLATE_SIMILARITY")).toBe(true);
+    expect(cloneReport.templateSimilaritySummary.racks.maxJaccard).toBeGreaterThanOrEqual(0.58);
   });
 });

@@ -13,7 +13,7 @@ import {
 /**
  * `pnpm wiki export [--seed] [--db <path>] [--out-data <dir>] [--out-public <dir>] [--preview]`
  * 导出前端内存主包 `catalog-core.json`、6 份 `i18n-<locale>.json`、`site-content.json`、
- * Sharp 压缩 WebP 图片、GEO/开放数据包与 6 语言 `sitemap.xml`。
+ * Sharp 压缩 WebP 图片、GEO/开放数据包与按 6 语种分片的 `sitemap.xml` + `sitemap-{locale}.xml`。
  */
 export async function runExportCommand(args: ParsedCliArgs): Promise<void> {
   const useSeed = getBooleanFlag(args, "seed");
@@ -47,6 +47,6 @@ export async function runExportCommand(args: ParsedCliArgs): Promise<void> {
     `[export] Brand Marks (${result.brandMarks.outBrandMarksDir}): total=${String(result.brandMarks.totalMarks)}, exported=${String(result.brandMarks.exportedCount)}, brandsCovered=${String(result.brandMarks.marksByBrand.size)}/${String(bundle.brands.length)}`,
   );
   console.log(
-    `[export] Open Data & GEO (${result.openData.outPublicDir}): ${String(result.openData.writtenFiles.length)} file(s), sitemap=${String(result.sitemap.urls.length)} localized URLs across ${String(result.sitemap.routeSpecs.length)} canonical routes`,
+    `[export] Open Data & GEO (${result.openData.outPublicDir}): ${String(result.openData.writtenFiles.length)} file(s), sitemap=${String(result.sitemap.writtenFiles.length)} file(s) (${String(result.sitemap.urls.length)} localized URLs across ${String(result.sitemap.routeSpecs.length)} canonical routes)`,
   );
 }

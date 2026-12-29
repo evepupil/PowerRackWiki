@@ -16,10 +16,12 @@ import {
   computeAllGenerationDiffs,
   computeAllModelPercentiles,
   createMessageFormatter,
+  formatBrandProductName,
   formatHoleDiameter,
   formatLength,
   formatMmAsFractionInches,
   getDefaultUnitSystem,
+  hasDuplicateBrandPrefix,
   hashSourceMessage,
   inchesToMm,
   isMissingField,
@@ -589,6 +591,81 @@ describe("derived facts, percentiles, and generation diffs", () => {
         expect(rackMetric).not.toMatch(/\bis a\b|\bbuilt on\b|\buprights with\b|\bspaced\b/);
         expect(attMetric).not.toMatch(/\bis a\b|\bsized for\b|\busing a\b/);
       }
+    }
+  });
+
+  it("deduplicates exact and generic-qualifier brand prefixes in product names and fact sentences", () => {
+    expect(formatBrandProductName("AbMat", "AbMat Pivot Pad")).toBe("AbMat Pivot Pad");
+    expect(formatBrandProductName("abmat", "AbMat Split Squat Pad")).toBe("AbMat Split Squat Pad");
+    expect(formatBrandProductName("Force USA", "Force USA Quick Lock J-Cups")).toBe("Force USA Quick Lock J-Cups");
+    expect(formatBrandProductName("Gymreapers", "Gymreapers Weighted Dip Belt")).toBe("Gymreapers Weighted Dip Belt");
+    expect(formatBrandProductName("Major Fitness", "Major Fitness Dip Bars")).toBe("Major Fitness Dip Bars");
+    expect(formatBrandProductName("ATX Fitness", "ATX 700 Series J-Hooks Pair")).toBe("ATX 700 Series J-Hooks Pair");
+    expect(formatBrandProductName("PRx Performance", "PRx 3x3 Dip Station")).toBe("PRx 3x3 Dip Station");
+    expect(formatBrandProductName("Rogue Fitness", "Rogue Landmine (Monster Lite)")).toBe(
+      "Rogue Landmine (Monster Lite)",
+    );
+    expect(formatBrandProductName("Titan Fitness", "TITAN Series Power Rack")).toBe("TITAN Series Power Rack");
+    expect(formatBrandProductName("Giant Lifting", "GIANT Leg Roller (2X & 3X Series)")).toBe(
+      "GIANT Leg Roller (2X & 3X Series)",
+    );
+    expect(formatBrandProductName("Griffin Fitness", "Griffin Landmine 2.0")).toBe("Griffin Landmine 2.0");
+
+    // Non-overlapping names preserve brand prefix
+    expect(formatBrandProductName("Rogue Fitness", "RM-4 Monster Rack 2.0")).toBe(
+      "Rogue Fitness RM-4 Monster Rack 2.0",
+    );
+    expect(formatBrandProductName("REP Fitness", "PR-5000 Power Rack")).toBe("REP Fitness PR-5000 Power Rack");
+    expect(formatBrandProductName("Rogue Fitness", "Rogue-Style Bar")).toBe("Rogue Fitness Rogue-Style Bar");
+
+    expect(hasDuplicateBrandPrefix("AbMat AbMat Pivot Pad", "AbMat")).toBe(true);
+    expect(hasDuplicateBrandPrefix("AbMat Pivot Pad", "AbMat")).toBe(false);
+    expect(hasDuplicateBrandPrefix("Major Fitness Major Fitness Dip Bars", "Major Fitness")).toBe(true);
+    expect(hasDuplicateBrandPrefix("Major Fitness Dip Bars", "Major Fitness")).toBe(false);
+
+    const abmat: Brand = {
+      slug: "abmat",
+      name: "AbMat",
+      country_code: "US",
+      regions: ["NA"],
+      default_unit_system: "imperial",
+      ingest_mode: "manual_verified",
+      website_url: "https://abmat.com",
+      has_affiliate: true,
+      last_verified_at: "2026-12-24",
+    };
+    const pivotPad: Attachment = {
+      slug: "abmat-pivot-pad",
+      brand_slug: "abmat",
+      name: "AbMat Pivot Pad",
+      category: "leg_roller",
+      mount_type: "pin_only",
+      pin_diameter_mm: 25.4,
+      pin_count: 1,
+      pin_center_span_mm: null,
+      target_tube_front_mm: 76.2,
+      target_tube_side_mm: 76.2,
+      target_inside_width_mm: null,
+      requires_4_sided_holes: false,
+      uhmw_lined: false,
+      is_safety_critical: false,
+      downgrade_single_pin_ok: true,
+      weight_capacity_kg: null,
+      msrp_cents: 13900,
+      currency: "USD",
+      regions: ["NA"],
+      product_url: "https://abmat.com/pivot-pad",
+      availability: "current",
+      confidence: "official_spec",
+      source_url: "https://abmat.com/pivot-pad",
+      source_kind: "official",
+      last_verified_at: "2026-12-24",
+    };
+
+    for (const locale of LOCALES) {
+      const sentence = buildLocalizedAttachmentFactSentence(locale, abmat, pivotPad, "metric", "Roller", "Pin");
+      expect(sentence.startsWith("AbMat Pivot Pad")).toBe(true);
+      expect(hasDuplicateBrandPrefix(sentence, "AbMat")).toBe(false);
     }
   });
 });

@@ -9,6 +9,7 @@ export * from "./schema/attachment";
 export * from "./schema/compatibility";
 export * from "./schema/site-config";
 export * from "./schema/bundle";
+export * from "./derived/brand-name";
 export * from "./derived/fact-sentence";
 export * from "./derived/percentiles";
 export * from "./derived/generation-diff";

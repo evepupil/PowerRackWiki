@@ -1,5 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import {
   LOCALES,
   buildCanonicalUrl,
@@ -23,8 +23,21 @@ export interface BuildSitemapOptions {
   readonly locales?: readonly Locale[];
 }
 
-export interface BuildSitemapResult {
+export interface LocaleSitemapShard {
+  readonly locale: Locale;
+  readonly filename: string;
+  readonly loc: string;
   readonly xml: string;
+  readonly entries: readonly SitemapEntry[];
+  readonly urls: readonly string[];
+  readonly lastmod: string;
+}
+
+export interface BuildSitemapResult {
+  /** 根 `sitemap.xml`（`<sitemapindex>`），保持与 `indexXml` 等价以兼容旧调用方 */
+  readonly xml: string;
+  readonly indexXml: string;
+  readonly localeSitemaps: Readonly<Record<Locale, LocaleSitemapShard>>;
   readonly routeSpecs: readonly SiteRouteSpec[];
   readonly entries: readonly SitemapEntry[];
   readonly urls: readonly string[];
@@ -36,7 +49,15 @@ export interface WriteSitemapOptions extends BuildSitemapOptions {
 
 export interface WriteSitemapResult extends BuildSitemapResult {
   readonly outFilePath: string;
+  readonly outDir: string;
+  readonly writtenFiles: readonly string[];
 }
+
+export function getLocaleSitemapFilename(locale: Locale): string {
+  return `sitemap-${locale}.xml`;
+}
+
+export const LOCALE_SITEMAP_FILENAMES: readonly string[] = LOCALES.map((locale) => getLocaleSitemapFilename(locale));
 
 const STATIC_CORE_ROUTES = [
   "/",
@@ -223,26 +244,44 @@ export function collectSiteRouteSpecs(bundle: CatalogCoreBundle, siteContent: Si
 }
 
 /**
- * 生成带完整 6 语言 `xhtml:link`（`en/de/fr/es/ja/zh` + `x-default`）与真实 `lastmod` 的 `sitemap.xml`。
+ * 生成按 6 语种分片的站点地图架构：
+ * - 根 `sitemap.xml` 为标准 `<sitemapindex>`，按 `LOCALES` 顺序引用 `sitemap-{locale}.xml` 与各语种最大 `lastmod`。
+ * - 每个 `sitemap-{locale}.xml` 为标准 `<urlset>`，仅包含该语种的规范 URL，并保留完整 6 语 + `x-default` 的 `xhtml:link` 与真实 `lastmod`。
  */
 export function buildMultilingualSitemapXml(options: BuildSitemapOptions): BuildSitemapResult {
   const origin = (options.siteUrl ?? options.siteContent.site.siteUrl).trim().replace(/\/+$/, "");
   const locales = options.locales ?? LOCALES;
   const routeSpecs = collectSiteRouteSpecs(options.bundle, options.siteContent);
+  const generatedFallback = normalizeIsoDate(options.bundle.generated_at, "2026-12-24");
 
-  const entries: SitemapEntry[] = [];
-  const urlBlocks: string[] = [];
-
+  const alternateLinesByRoute = new Map<string, readonly string[]>();
   for (const spec of routeSpecs) {
     const hreflangLinks = buildHreflangLinks(origin, spec.routePath);
-    const alternateXmlLines = hreflangLinks.map(
-      (link) =>
-        `    <xhtml:link rel="alternate" hreflang="${escapeXml(link.hreflang)}" href="${escapeXml(link.href)}" />`,
+    alternateLinesByRoute.set(
+      spec.routePath,
+      hreflangLinks.map(
+        (link) =>
+          `    <xhtml:link rel="alternate" hreflang="${escapeXml(link.hreflang)}" href="${escapeXml(link.href)}" />`,
+      ),
     );
+  }
 
-    for (const locale of locales) {
+  const allEntries: SitemapEntry[] = [];
+  const localeSitemaps = {} as Record<Locale, LocaleSitemapShard>;
+  const sitemapIndexBlocks: string[] = [];
+
+  for (const locale of locales) {
+    const filename = getLocaleSitemapFilename(locale);
+    const shardLoc = `${origin}/${filename}`;
+    const shardEntries: SitemapEntry[] = [];
+    const urlBlocks: string[] = [];
+
+    for (const spec of routeSpecs) {
       const locUrl = buildCanonicalUrl(origin, locale, spec.routePath);
-      entries.push({ url: locUrl, lastmod: spec.lastmod });
+      const alternateXmlLines = alternateLinesByRoute.get(spec.routePath) ?? [];
+      const entry: SitemapEntry = { url: locUrl, lastmod: spec.lastmod };
+      shardEntries.push(entry);
+      allEntries.push(entry);
       urlBlocks.push(
         [
           "  <url>",
@@ -253,32 +292,80 @@ export function buildMultilingualSitemapXml(options: BuildSitemapOptions): Build
         ].join("\n"),
       );
     }
+
+    const shardLastmod = maxDate(
+      shardEntries.map((entry) => entry.lastmod ?? undefined),
+      generatedFallback,
+    );
+
+    const shardXml = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+      ...urlBlocks,
+      "</urlset>",
+      "",
+    ].join("\n");
+
+    localeSitemaps[locale] = {
+      locale,
+      filename,
+      loc: shardLoc,
+      xml: shardXml,
+      entries: shardEntries,
+      urls: shardEntries.map((e) => e.url),
+      lastmod: shardLastmod,
+    };
+
+    sitemapIndexBlocks.push(
+      [
+        "  <sitemap>",
+        `    <loc>${escapeXml(shardLoc)}</loc>`,
+        `    <lastmod>${escapeXml(shardLastmod)}</lastmod>`,
+        "  </sitemap>",
+      ].join("\n"),
+    );
   }
 
-  const xml = [
+  const indexXml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
-    ...urlBlocks,
-    "</urlset>",
+    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...sitemapIndexBlocks,
+    "</sitemapindex>",
     "",
   ].join("\n");
 
   return {
-    xml,
+    xml: indexXml,
+    indexXml,
+    localeSitemaps,
     routeSpecs,
-    entries,
-    urls: entries.map((e) => e.url),
+    entries: allEntries,
+    urls: allEntries.map((e) => e.url),
   };
 }
 
 export async function writeSitemapXml(options: WriteSitemapOptions): Promise<WriteSitemapResult> {
   const result = buildMultilingualSitemapXml(options);
   const outFilePath = resolve(options.outFilePath);
-  await mkdir(dirname(outFilePath), { recursive: true });
-  await writeFile(outFilePath, result.xml, "utf8");
+  const outDir = dirname(outFilePath);
+  await mkdir(outDir, { recursive: true });
+
+  const writtenFiles: string[] = [];
+  await writeFile(outFilePath, result.indexXml, "utf8");
+  writtenFiles.push(basename(outFilePath));
+
+  const locales = options.locales ?? LOCALES;
+  for (const locale of locales) {
+    const shard = result.localeSitemaps[locale];
+    await writeFile(join(outDir, shard.filename), shard.xml, "utf8");
+    writtenFiles.push(shard.filename);
+  }
+
   return {
     ...result,
     outFilePath,
+    outDir,
+    writtenFiles,
   };
 }
 

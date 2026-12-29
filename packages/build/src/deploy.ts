@@ -19,7 +19,7 @@ import {
 import {
   evaluateIndexNowPlan,
   fetchSitemapEntries,
-  parseSitemapEntries,
+  readLocalSitemapEntries,
   submitIndexNowUrls,
   type IndexNowDiffPlan,
   type SitemapEntry,
@@ -143,7 +143,7 @@ export function buildWranglerStaticAssetsConfig(options: {
  * 1. Sharp 按 SHA-256 压缩 WebP 产品主图/缩略图（`apps/site/public/catalog-images/`）与品牌标志（`apps/site/public/brand-marks/`）
  * 2. `catalog-core.json`（含 `image_meta`、`logo_mark`、`icon_mark` 与覆盖率门禁）+ 6 份 `i18n-<locale>.json` + `site-content.json`（`apps/site/src/data/`）
  * 3. GEO 与开放数据资产（`llms.txt`, `llms-full.txt`, `md/**`, `data/**`, `robots.txt`, `_headers`）
- * 4. 6 语言 `sitemap.xml`（含 `xhtml:link` 与 `x-default`）
+ * 4. 按 6 语种分片的 `sitemap.xml`（`<sitemapindex>`）与 `sitemap-{locale}.xml`（含 `xhtml:link` 与 `x-default`）
  */
 export async function exportAllStaticAssets(
   options: ExportAllStaticAssetsOptions = {},
@@ -277,7 +277,7 @@ export async function runDeployPipeline(options: DeployPipelineOptions = {}): Pr
     });
     siteUrl = siteUrl ?? exportResult.catalog.siteContent.site.siteUrl;
     log(
-      `      Exported ${String(exportResult.catalog.bundle.rack_models.length)} models, ${String(exportResult.catalog.bundle.attachments.length)} attachments, ${String(exportResult.images.exportedCount)} new WebP images, ${String(exportResult.brandMarks.exportedCount)} brand marks, ${String(exportResult.sitemap.urls.length)} sitemap URLs.`,
+      `      Exported ${String(exportResult.catalog.bundle.rack_models.length)} models, ${String(exportResult.catalog.bundle.attachments.length)} attachments, ${String(exportResult.images.exportedCount)} new WebP images, ${String(exportResult.brandMarks.exportedCount)} brand marks, ${String(exportResult.sitemap.urls.length)} sitemap URLs across ${String(exportResult.sitemap.writtenFiles.length)} sitemap files.`,
     );
   } else {
     log("[1/4] Skipping export step (--skip-export).");
@@ -316,7 +316,7 @@ export async function runDeployPipeline(options: DeployPipelineOptions = {}): Pr
 
   const maxMib = (verifyReport.maxFileBytesObserved / (1024 * 1024)).toFixed(2);
   log(
-    `      Verify: ok=${String(verifyReport.ok)}, files=${String(verifyReport.totalFiles)}, html=${String(verifyReport.htmlFilesCount)}, hreflangPages=${String(verifyReport.checkedHreflangPages)}, toolPages=${String(verifyReport.checkedToolPages)}, links=${String(verifyReport.checkedInternalLinks)}, broken=${String(verifyReport.brokenLinks.length)}, maxFile=${maxMib} MiB`,
+    `      Verify: ok=${String(verifyReport.ok)}, files=${String(verifyReport.totalFiles)}, html=${String(verifyReport.htmlFilesCount)}, hreflangPages=${String(verifyReport.checkedHreflangPages)}, toolPages=${String(verifyReport.checkedToolPages)}, links=${String(verifyReport.checkedInternalLinks)}, broken=${String(verifyReport.brokenLinks.length)}, orphans=${String(verifyReport.orphanPagesCount)}, maxDepth=${String(verifyReport.maxCrawlDepthObserved)}, nonCanonicalSlash=${String(verifyReport.nonCanonicalTrailingSlashCount)}, dupTitles=${String(verifyReport.duplicateTitlesCount)}, dupDescs=${String(verifyReport.duplicateDescriptionsCount)}, rackSimAvg=${verifyReport.templateSimilaritySummary.racks.averageJaccard.toFixed(3)}, attSimAvg=${verifyReport.templateSimilaritySummary.attachments.averageJaccard.toFixed(3)}, maxFile=${maxMib} MiB`,
   );
 
   for (const warning of verifyReport.warnings) {
@@ -348,7 +348,7 @@ export async function runDeployPipeline(options: DeployPipelineOptions = {}): Pr
   if (currentSitemapEntries === undefined) {
     const outSitemapPath = join(outSiteDir, "sitemap.xml");
     if (existsSync(outSitemapPath)) {
-      currentSitemapEntries = parseSitemapEntries(await readFile(outSitemapPath, "utf8"));
+      currentSitemapEntries = await readLocalSitemapEntries(outSitemapPath);
     }
   }
 
