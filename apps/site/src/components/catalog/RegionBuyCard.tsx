@@ -2,12 +2,12 @@
 
 import { AlertTriangleIcon, ExternalLinkIcon, ShieldCheckIcon } from "lucide-react";
 import { useMemo } from "react";
-import type { Brand, Locale, Region } from "@powerrack/catalog";
+import { formatBrandProductName, type Brand, type Locale, type Region } from "@powerrack/catalog";
 import { REGIONS } from "@powerrack/catalog/locales";
 import { buildAffiliateLink, getRegionalRetailers, ORGANIC_LINK_REL } from "@powerrack/rack-core/affiliate";
 
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, SegmentedControl } from "@/components/ui";
-import { formatMsrp, formatRegionalPriceRange } from "@/lib/format";
+import { formatRegionalPriceRange } from "@/lib/format";
 import { useTranslator } from "@/lib/i18n-context";
 import { getAllRetailers } from "@/lib/retailers-data";
 import { useSitePreferences } from "@/lib/unit-context";
@@ -37,50 +37,58 @@ interface RegionBuyUiCopy {
   readonly crossBorderTag: string;
   readonly crossBorderNotice: (region: Region) => string;
   readonly approxCurrencyNote: (fromCurrency: string) => string;
+  readonly shortDisclosure: string;
+  readonly shortNoAffiliate: string;
 }
 
 const REGION_BUY_UI: Record<Locale, RegionBuyUiCopy> = {
   en: {
     shortCta: "Check price",
     crossBorderTag: "Import / duties",
-    crossBorderNotice: (r) =>
-      `Not stocked locally in ${r}. Ordering from the origin store may incur international freight & import duties — check regional alternatives below.`,
-    approxCurrencyNote: (c) => `Est. reference from ${c}`,
+    crossBorderNotice: (r) => `Not stocked in ${r}; import freight & duties may apply.`,
+    approxCurrencyNote: (c) => `Est. from ${c}`,
+    shortDisclosure: "Affiliate link · neutral specs",
+    shortNoAffiliate: "Direct official link (non-affiliate)",
   },
   de: {
     shortCta: "Preis prüfen",
     crossBorderTag: "Import / Zoll",
-    crossBorderNotice: (r) =>
-      `Kein lokaler Direktvertrieb in ${r}. Bei Bestellung aus dem Ursprungsland können Zoll & Fracht anfallen — siehe lokale Alternativen unten.`,
-    approxCurrencyNote: (c) => `Richtwert umgerechnet aus ${c}`,
+    crossBorderNotice: (r) => `Kein Direktvertrieb in ${r}; Zoll/Fracht möglich.`,
+    approxCurrencyNote: (c) => `Richtwert aus ${c}`,
+    shortDisclosure: "Partnerlink · neutral",
+    shortNoAffiliate: "Direkter Herstellerlink (kein Affiliate)",
   },
   fr: {
     shortCta: "Voir le prix",
     crossBorderTag: "Import / douane",
-    crossBorderNotice: (r) =>
-      `Non distribué localement en ${r}. Commander à l'étranger peut entraîner frais de port et droits de douane — voir les alternatives locales ci-dessous.`,
-    approxCurrencyNote: (c) => `Estimation indicative depuis ${c}`,
+    crossBorderNotice: (r) => `Non stocké en ${r} ; port et douane possibles.`,
+    approxCurrencyNote: (c) => `Est. depuis ${c}`,
+    shortDisclosure: "Lien affilié · neutre",
+    shortNoAffiliate: "Lien officiel direct (non affilié)",
   },
   es: {
     shortCta: "Ver precio",
     crossBorderTag: "Importación",
-    crossBorderNotice: (r) =>
-      `Sin distribución local directa en ${r}. Pedir desde origen puede implicar envío internacional y aranceles — consulta alternativas locales abajo.`,
-    approxCurrencyNote: (c) => `Referencia estimada desde ${c}`,
+    crossBorderNotice: (r) => `Sin stock en ${r}; posibles gastos de importación.`,
+    approxCurrencyNote: (c) => `Est. desde ${c}`,
+    shortDisclosure: "Enlace afiliado · neutral",
+    shortNoAffiliate: "Enlace oficial directo (no afiliado)",
   },
   ja: {
     shortCta: "価格を確認",
     crossBorderTag: "海外発送・関税注意",
-    crossBorderNotice: (r) =>
-      `${r} での正規国内在庫は未確認です。海外直送時は国際送料・関税がかかる場合があります。下部の地域別代替モデルもご参照ください。`,
-    approxCurrencyNote: (c) => `${c} 基準の参考換算`,
+    crossBorderNotice: (r) => `${r} 在庫未確認。送料・関税に注意。`,
+    approxCurrencyNote: (c) => `${c} 換算参考`,
+    shortDisclosure: "紹介リンク・中立表記",
+    shortNoAffiliate: "公式直リンク（非アフィリエイト）",
   },
   zh: {
     shortCta: "查价",
     crossBorderTag: "跨境含税运风险",
-    crossBorderNotice: (r) =>
-      `该品牌在 ${r} 暂无本地直售渠道，从原产国直邮可能产生高额运费与关税，建议优先参考下方同规格本地平替。`,
-    approxCurrencyNote: (c) => `按 ${c} 折算参考价`,
+    crossBorderNotice: (r) => `${r} 暂无本地直售，直邮可能含关税运费。`,
+    approxCurrencyNote: (c) => `按 ${c} 折算`,
+    shortDisclosure: "联盟外链 · 参数中立",
+    shortNoAffiliate: "官网直链（非联盟）",
   },
 };
 
@@ -109,7 +117,7 @@ export function RegionBuyCard({
       retailers: allRetailers,
       brandSlug: brand.slug,
       productUrl,
-      searchQuery: `${brand.name} ${productName}`,
+      searchQuery: formatBrandProductName(brand.name, productName),
       ...(availableRegions !== undefined ? { availableRegions } : {}),
       isCommercialAffiliate: brand.has_affiliate,
     });
@@ -168,8 +176,6 @@ export function RegionBuyCard({
     label: code,
   }));
 
-  void formatMsrp;
-
   return (
     <Card
       className={compact ? "rounded-2xl border-border py-4 shadow-none" : "rounded-2xl border-border py-5 shadow-none"}
@@ -216,7 +222,7 @@ export function RegionBuyCard({
         {!brand.has_affiliate ? (
           <>
             <p className="rounded-xl border border-border bg-secondary/45 px-3 py-2 text-xs leading-4 text-muted-foreground">
-              {copy.commerce.noAffiliateNotice}
+              {ui.shortNoAffiliate}
             </p>
             <Button asChild variant="default" className="h-10 w-full justify-between gap-2 rounded-xl">
               <a href={directOfficialLink.originalUrl} target="_blank" rel={ORGANIC_LINK_REL}>
@@ -271,7 +277,7 @@ export function RegionBuyCard({
 
         <p className="flex items-start gap-1.5 pt-1 text-[11px] leading-4 text-muted-foreground">
           <ShieldCheckIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-          <span>{copy.commerce.disclosureNote}</span>
+          <span>{ui.shortDisclosure}</span>
         </p>
       </CardContent>
     </Card>

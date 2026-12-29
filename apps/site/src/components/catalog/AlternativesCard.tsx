@@ -3,20 +3,21 @@
 import Link from "next/link";
 import { AlertTriangleIcon, ArrowRightIcon, CheckCircle2Icon, ExternalLinkIcon, WrenchIcon } from "lucide-react";
 import { useMemo } from "react";
-import type {
-  Attachment,
-  Brand,
-  CompatibilityLevel,
-  Locale,
-  RackModel,
-  RackSeries,
-  Region,
-  RetailerEntry,
+import {
+  formatBrandProductName,
+  type Attachment,
+  type Brand,
+  type CompatibilityLevel,
+  type Locale,
+  type RackModel,
+  type RackSeries,
+  type Region,
+  type RetailerEntry,
 } from "@powerrack/catalog";
 import { buildAffiliateLink, getRegionalRetailers } from "@powerrack/rack-core/affiliate";
 import { recommendAlternatives, recommendAttachmentAlternatives } from "@powerrack/rack-core/alternatives";
 
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui";
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 import {
   getAllAttachments,
   getAllBrands,
@@ -70,6 +71,25 @@ function CompatLevelIcon({ level }: { readonly level: CompatibilityLevel }) {
   }
 }
 
+function stableSlugHash(input: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function rotateSlice<T>(items: readonly T[], seed: string, count: number, getKey: (item: T) => string): T[] {
+  if (items.length <= count) return [...items];
+  const ordered = [...items].sort((a, b) => {
+    const ka = `${seed}:${getKey(a)}`;
+    const kb = `${seed}:${getKey(b)}`;
+    return (stableSlugHash(ka) % 997) - (stableSlugHash(kb) % 997);
+  });
+  return ordered.slice(0, count);
+}
+
 /**
  * 统一通过分区域零售商路由获取该品牌在当前大区的直购链接（杜绝欧区平替错导美站）。
  */
@@ -88,7 +108,7 @@ function resolveRegionalBuyLink(input: {
     retailers: input.retailers,
     brandSlug: input.brand.slug,
     productUrl: input.productUrl,
-    searchQuery: `${input.brand.name} ${input.productName}`,
+    searchQuery: formatBrandProductName(input.brand.name, input.productName),
     availableRegions: input.availableRegions ?? input.brand.regions,
     isCommercialAffiliate: input.brand.has_affiliate,
   });
@@ -149,22 +169,41 @@ export function AlternativesCard({
       },
       options: {
         region,
-        maxRacks: 3,
-        maxAttachments: 4,
+        maxRacks: 6,
+        maxAttachments: 8,
         ...(forcePromote !== undefined ? { forcePromote } : {}),
       },
     });
   }, [forcePromote, region, resolvedSeries, targetBrand, targetModel]);
 
+  const rotationSeed = targetModel?.slug ?? resolvedSeries?.id ?? targetBrand.slug;
+  const shownRacks = useMemo(
+    () =>
+      recommendation
+        ? rotateSlice(recommendation.alternativeRacks, `${rotationSeed}:racks`, 3, (i) => i.model.slug)
+        : [],
+    [recommendation, rotationSeed],
+  );
+  const shownAttachments = useMemo(
+    () =>
+      recommendation
+        ? rotateSlice(recommendation.compatibleAttachments, `${rotationSeed}:att`, 3, (i) => i.attachment.slug)
+        : [],
+    [recommendation, rotationSeed],
+  );
+  const shownUniversal = useMemo(
+    () =>
+      recommendation
+        ? rotateSlice(recommendation.universalAccessories, `${rotationSeed}:uni`, 2, (i) => i.attachment.slug)
+        : [],
+    [recommendation, rotationSeed],
+  );
+
   if (recommendation === null || !recommendation.shouldPromoteAlternatives) {
     return null;
   }
 
-  if (
-    recommendation.alternativeRacks.length === 0 &&
-    recommendation.compatibleAttachments.length === 0 &&
-    recommendation.universalAccessories.length === 0
-  ) {
+  if (shownRacks.length === 0 && shownAttachments.length === 0 && shownUniversal.length === 0) {
     return null;
   }
 
@@ -174,13 +213,12 @@ export function AlternativesCard({
         <CardTitle className="font-heading text-base leading-6 font-semibold">
           {copy.commerce.alternativesHeading}
         </CardTitle>
-        <CardDescription className="text-xs">{copy.commerce.alternativesSub}</CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-4 px-5 pt-3">
-        {recommendation.alternativeRacks.length > 0 ? (
+        {shownRacks.length > 0 ? (
           <div className="space-y-2.5">
-            {recommendation.alternativeRacks.map((item) => {
+            {shownRacks.map((item) => {
               const priceText =
                 item.lowestPriceVariant !== null && item.lowestPriceVariant.msrp_cents !== null
                   ? (formatRegionalPriceRange(
@@ -270,14 +308,13 @@ export function AlternativesCard({
           </div>
         ) : null}
 
-        {recommendation.compatibleAttachments.length > 0 || recommendation.universalAccessories.length > 0 ? (
+        {shownAttachments.length > 0 || shownUniversal.length > 0 ? (
           <div className="border-t border-border pt-3.5">
             <h4 className="text-sm leading-5 font-semibold text-foreground">
               {copy.commerce.universalAttachmentsHeading}
             </h4>
-            <p className="mt-0.5 text-xs text-muted-foreground">{copy.commerce.universalAttachmentsSub}</p>
             <div className="mt-2.5 space-y-2">
-              {recommendation.compatibleAttachments.map((item) => {
+              {shownAttachments.map((item) => {
                 const buyLink = resolveRegionalBuyLink({
                   region,
                   locale,
@@ -349,7 +386,7 @@ export function AlternativesCard({
                 );
               })}
 
-              {recommendation.universalAccessories.map((item) => {
+              {shownUniversal.map((item) => {
                 const buyLink = resolveRegionalBuyLink({
                   region,
                   locale,
@@ -449,8 +486,8 @@ export function AttachmentAlternativesCard({
         },
         options: {
           region,
-          maxAlternatives: 3,
-          maxUniversal: 3,
+          maxAlternatives: 6,
+          maxUniversal: 6,
           ...(forcePromote !== undefined ? { forcePromote } : {}),
         },
       }),
@@ -461,7 +498,8 @@ export function AttachmentAlternativesCard({
     return null;
   }
 
-  const combined = [...recommendation.sameCategoryAlternatives, ...recommendation.universalAccessories];
+  const combinedPool = [...recommendation.sameCategoryAlternatives, ...recommendation.universalAccessories];
+  const combined = rotateSlice(combinedPool, `${targetAttachment.slug}:att-alt`, 4, (i) => i.attachment.slug);
   if (combined.length === 0) {
     return null;
   }
@@ -472,11 +510,10 @@ export function AttachmentAlternativesCard({
         <CardTitle className="font-heading text-base leading-6 font-semibold">
           {copy.commerce.alternativesHeading}
         </CardTitle>
-        <CardDescription className="text-xs">{copy.commerce.universalAttachmentsSub}</CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-2.5 px-5 pt-3">
-        {combined.slice(0, 5).map((item) => {
+        {combined.map((item) => {
           const buyLink = resolveRegionalBuyLink({
             region,
             locale,

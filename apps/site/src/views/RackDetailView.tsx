@@ -10,9 +10,12 @@ import {
 } from "lucide-react";
 import {
   buildLocalizedRackFactSentence,
+  formatBrandProductName,
   getDefaultUnitSystem,
   type Brand,
   type CompatibilityLevel,
+  type CuratedVsEntry,
+  type GuideEntry,
   type Locale,
   type RackModel,
   type RackSeries,
@@ -51,13 +54,18 @@ import {
 import {
   getAllAttachments,
   getAllBrands,
+  getCuratedVsEntries,
   getGenerationDiffsByBrand,
+  getGuides,
+  getModelBySlug,
   getModelPercentiles,
   getModelsByBrand,
   getOverridesForSeries,
+  getSeriesById,
   getSourcesForEntity,
   getVariantsByModel,
 } from "@/lib/data";
+import { buildRackEngineeringInsights, selectDiverseCompatibleAttachmentItems } from "@/lib/detail-insights";
 import { extractMsrpRangeData, formatHoleSize, formatHoleSpacing, formatMsrpRange } from "@/lib/format";
 import { getTranslator } from "@/lib/i18n";
 import { buildBreadcrumbJsonLd, buildRackProductJsonLd } from "@/lib/seo";
@@ -81,6 +89,10 @@ const DETAIL_UI_COPY: Record<
     readonly uprightsWord: string;
     readonly holesWord: string;
     readonly spacingWord: string;
+    readonly vsSectionTitle: (name: string) => string;
+    readonly guideSectionTitle: string;
+    readonly viewComparison: string;
+    readonly readGuide: string;
   }
 > = {
   en: {
@@ -91,6 +103,10 @@ const DETAIL_UI_COPY: Record<
     uprightsWord: "uprights",
     holesWord: "holes",
     spacingWord: "spacing",
+    vsSectionTitle: (name) => `Head-to-Head Comparisons with ${name}`,
+    guideSectionTitle: "Related Engineering Guides",
+    viewComparison: "View matchup",
+    readGuide: "Read guide",
   },
   de: {
     viewPhoto: "Foto ansehen",
@@ -100,6 +116,10 @@ const DETAIL_UI_COPY: Record<
     uprightsWord: "Pfosten",
     holesWord: "Löcher",
     spacingWord: "Abstand",
+    vsSectionTitle: (name) => `Direktvergleiche zu ${name}`,
+    guideSectionTitle: "Passende Technik-Ratgeber",
+    viewComparison: "Vergleich öffnen",
+    readGuide: "Ratgeber lesen",
   },
   fr: {
     viewPhoto: "Voir la photo",
@@ -109,6 +129,10 @@ const DETAIL_UI_COPY: Record<
     uprightsWord: "montants",
     holesWord: "trous",
     spacingWord: "entraxe",
+    vsSectionTitle: (name) => `Comparatifs face à ${name}`,
+    guideSectionTitle: "Guides techniques associés",
+    viewComparison: "Voir le duel",
+    readGuide: "Lire le guide",
   },
   es: {
     viewPhoto: "Ver foto",
@@ -118,6 +142,10 @@ const DETAIL_UI_COPY: Record<
     uprightsWord: "postes",
     holesWord: "orificios",
     spacingWord: "paso",
+    vsSectionTitle: (name) => `Comparativas directas con ${name}`,
+    guideSectionTitle: "Guías técnicas relacionadas",
+    viewComparison: "Ver duelo",
+    readGuide: "Leer guía",
   },
   ja: {
     viewPhoto: "写真を見る",
@@ -127,6 +155,10 @@ const DETAIL_UI_COPY: Record<
     uprightsWord: "支柱",
     holesWord: "穴径",
     spacingWord: "ピッチ",
+    vsSectionTitle: (name) => `${name} の人気比較`,
+    guideSectionTitle: "関連エンジニアリングガイド",
+    viewComparison: "比較を見る",
+    readGuide: "ガイドを読む",
   },
   zh: {
     viewPhoto: "查看大图",
@@ -136,8 +168,77 @@ const DETAIL_UI_COPY: Record<
     uprightsWord: "立柱",
     holesWord: "孔径",
     spacingWord: "孔距",
+    vsSectionTitle: (name) => `${name} 热门对比`,
+    guideSectionTitle: "相关工程选型指南",
+    viewComparison: "查看对比",
+    readGuide: "阅读指南",
   },
 };
+
+function hashPairSeed(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function selectRelatedRackVs(model: RackModel, series: RackSeries): readonly CuratedVsEntry[] {
+  const all = getCuratedVsEntries().filter((e) => e.entity_type === "rack_model");
+  const exact = all.filter((e) => e.left_slug === model.slug || e.right_slug === model.slug);
+  if (exact.length >= 2) {
+    return exact.slice(0, 4);
+  }
+  const seen = new Set(exact.map((e) => e.pair_slug));
+  const candidates = all.filter((entry) => {
+    if (seen.has(entry.pair_slug)) return false;
+    const left = getModelBySlug(entry.left_slug);
+    const right = getModelBySlug(entry.right_slug);
+    const sameBrand = left?.brand_slug === model.brand_slug || right?.brand_slug === model.brand_slug;
+    const leftSeries = left ? getSeriesById(left.series_id) : undefined;
+    const rightSeries = right ? getSeriesById(right.series_id) : undefined;
+    const sameTube =
+      (leftSeries !== undefined && Math.abs(leftSeries.tube_front_mm - series.tube_front_mm) <= 0.5) ||
+      (rightSeries !== undefined && Math.abs(rightSeries.tube_front_mm - series.tube_front_mm) <= 0.5);
+    return sameBrand || sameTube;
+  });
+  const ordered = [...candidates].sort(
+    (a, b) =>
+      (hashPairSeed(`${model.slug}:${a.pair_slug}`) % 997) - (hashPairSeed(`${model.slug}:${b.pair_slug}`) % 997),
+  );
+  return [...exact, ...ordered].slice(0, exact.length > 0 ? 3 : 2);
+}
+
+function selectRelatedRackGuides(
+  locale: Locale,
+  model: RackModel,
+  series: RackSeries,
+  brand: Brand,
+): readonly GuideEntry[] {
+  const guides = getGuides(locale);
+  const exact = guides.filter((g) => g.related_rack_slugs.includes(model.slug));
+  if (exact.length >= 1) {
+    return exact.slice(0, 3);
+  }
+  const wantsMetric75 = Math.abs(series.tube_front_mm - 75) <= 0.5 || Math.abs(series.tube_front_mm - 76.2) <= 0.5;
+  const wantsEu = brand.regions.includes("EU") && !brand.regions.includes("NA");
+  const wantsWallOrFlat =
+    model.structure_type === "flat_foot" ||
+    model.structure_type === "wall_mount" ||
+    model.structure_type === "folding_wall";
+
+  const matches = guides.filter(
+    (guide) =>
+      (wantsMetric75 && guide.slug.includes("75mm-metric")) ||
+      (wantsEu && guide.slug.includes("european-metric")) ||
+      (wantsWallOrFlat && guide.slug.includes("flat-foot-gusset")),
+  );
+  const ordered = [...matches].sort(
+    (a, b) => (hashPairSeed(`${model.slug}:${a.slug}`) % 997) - (hashPairSeed(`${model.slug}:${b.slug}`) % 997),
+  );
+  return ordered.slice(0, 1);
+}
 
 function extractDomain(url: string): string {
   try {
@@ -174,8 +275,15 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
   );
   const priceRange = formatMsrpRange(variants, locale);
   const primaryProductUrl = variants[0]?.product_url ?? model.source_url;
-  const brandRackCount = getModelsByBrand(brand.slug).length;
+  const peerBrandModels = getModelsByBrand(brand.slug);
+  const brandRackCount = peerBrandModels.length;
 
+  const discoveredAll = discoverCompatibleAttachments({
+    rackSeries: series,
+    rackModel: model,
+    attachments: getAllAttachments(),
+    overrides: getOverridesForSeries(series.id),
+  });
   const discovered = discoverCompatibleAttachments({
     rackSeries: series,
     rackModel: model,
@@ -184,7 +292,42 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
     filter: { compatibleOnly: true },
   });
   const brandBySlug = new Map(getAllBrands().map((b) => [b.slug, b]));
-  const previewAttachments = discovered.items.slice(0, 6);
+  const previewAttachments = selectDiverseCompatibleAttachmentItems(
+    discovered.items,
+    model.structure_type,
+    model.slug,
+    6,
+  );
+  const peerModelMetrics = peerBrandModels.map((p) => {
+    const pVariants = getVariantsByModel(p.slug);
+    const priced = pVariants.filter((v): v is typeof v & { readonly msrp_cents: number } => v.msrp_cents !== null);
+    return {
+      slug: p.slug,
+      name: p.name,
+      structure_type: p.structure_type,
+      maxDepthMm: pVariants.length > 0 ? Math.max(...pVariants.map((v) => v.depth_mm)) : null,
+      maxHeightMm: pVariants.length > 0 ? Math.max(...pVariants.map((v) => v.height_mm)) : null,
+      minPriceCents: priced.length > 0 ? Math.min(...priced.map((v) => v.msrp_cents)) : null,
+      currency: priced[0]?.currency ?? null,
+    };
+  });
+  const fullDisplayName = formatBrandProductName(brand.name, model.name);
+  const relatedVs = selectRelatedRackVs(model, series);
+  const relatedGuides = selectRelatedRackGuides(locale, model, series, brand);
+  const insights = buildRackEngineeringInsights({
+    locale,
+    brand,
+    series,
+    model,
+    variants,
+    percentiles,
+    discoveredAttachments: discoveredAll.items,
+    brandMap: brandBySlug,
+    peerBrandModels,
+    peerModelMetrics,
+    generationDiffs,
+    unitSystem,
+  });
 
   const productImage = resolveProductImage(model);
   const { iconMark } = resolveBrandMarks(brand);
@@ -267,7 +410,7 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
           image={productImage}
           fit="contain"
           priority
-          alt={model.image_alt ?? `${brand.name} ${model.name}`}
+          alt={model.image_alt ?? fullDisplayName}
           fallbackKind="rack"
           fallbackStructureType={model.structure_type}
           className="size-full"
@@ -276,8 +419,8 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
         {productImage !== null ? (
           <PhotoLightbox
             image={productImage}
-            alt={model.image_alt ?? `${brand.name} ${model.name}`}
-            title={`${brand.name} ${model.name}`}
+            alt={model.image_alt ?? fullDisplayName}
+            title={fullDisplayName}
             caption={keySpecLine}
             triggerLabel={ui.viewPhoto}
             closeLabel={ui.closePhoto}
@@ -356,6 +499,21 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
               ) : null}
             </div>
           </div>
+
+          {/* Differentiated Engineering Notes */}
+          <section className="space-y-4 rounded-2xl border border-border bg-secondary/20 p-5 sm:p-6">
+            <h2 className="font-heading text-base leading-6 font-semibold text-foreground sm:text-lg">
+              {insights.sectionTitle}
+            </h2>
+            <div className="space-y-3.5">
+              {insights.blocks.map((block) => (
+                <div key={block.id} className="space-y-1">
+                  <h3 className="text-sm font-semibold text-foreground">{block.heading}</h3>
+                  <p className="text-sm leading-6 text-foreground/85">{block.body}</p>
+                </div>
+              ))}
+            </div>
+          </section>
 
           {/* 4-Layer Variant Matrix */}
           <VariantMatrix locale={locale} modelSlug={model.slug} variants={variants} />
@@ -522,7 +680,7 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
                           {copy.attachmentCategories[entry.attachment.category]}
                         </p>
                         <p className="mt-0.5 line-clamp-1 text-sm leading-5 font-semibold text-foreground group-hover:underline">
-                          {entry.attachment.name}
+                          {formatBrandProductName(attBrand?.name ?? entry.attachment.brand_slug, entry.attachment.name)}
                         </p>
                         {entry.evaluation.recommendedShimMm !== null ? (
                           <p className="mt-0.5 font-mono text-[11px] text-status-warn-fg tabular-nums">
@@ -553,6 +711,80 @@ export function RackDetailView({ locale, model, brand, series }: RackDetailViewP
               </Button>
             </CardContent>
           </Card>
+
+          {/* Static Internal Links: Popular VS Comparisons */}
+          {relatedVs.length > 0 ? (
+            <Card className="rounded-2xl border-border py-5 shadow-none">
+              <CardHeader className="px-4 pb-0 sm:px-6">
+                <CardTitle className="font-heading text-base leading-6 font-semibold sm:text-lg">
+                  {ui.vsSectionTitle(model.name)}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="mt-3.5 grid grid-cols-1 gap-2.5 px-4 sm:grid-cols-2 sm:px-6">
+                {relatedVs.map((pair) => {
+                  const leftModel = getModelBySlug(pair.left_slug);
+                  const rightModel = getModelBySlug(pair.right_slug);
+                  const leftBrand = leftModel ? brandBySlug.get(leftModel.brand_slug) : undefined;
+                  const rightBrand = rightModel ? brandBySlug.get(rightModel.brand_slug) : undefined;
+                  const pairTitle =
+                    locale === "en"
+                      ? pair.title
+                      : `${leftModel ? formatBrandProductName(leftBrand?.name ?? leftModel.brand_slug, leftModel.name) : pair.left_slug} vs ${rightModel ? formatBrandProductName(rightBrand?.name ?? rightModel.brand_slug, rightModel.name) : pair.right_slug}`;
+                  return (
+                    <Link
+                      key={pair.pair_slug}
+                      href={translator.path(`/vs/${pair.pair_slug}/`)}
+                      className="group flex flex-col justify-between gap-1.5 rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-foreground/60"
+                    >
+                      <span className="text-sm leading-5 font-semibold text-foreground group-hover:underline">
+                        {pairTitle}
+                      </span>
+                      {locale === "en" ? (
+                        <span className="line-clamp-2 text-xs leading-4 text-muted-foreground">
+                          {pair.highlight_reason}
+                        </span>
+                      ) : null}
+                      <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-foreground">
+                        <span>{ui.viewComparison}</span>
+                        <ArrowRightIcon className="size-3.5" aria-hidden="true" />
+                      </span>
+                    </Link>
+                  );
+                })}
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {/* Static Internal Links: Related Engineering Guides */}
+          {relatedGuides.length > 0 ? (
+            <Card className="rounded-2xl border-border py-5 shadow-none">
+              <CardHeader className="px-4 pb-0 sm:px-6">
+                <CardTitle className="font-heading text-base leading-6 font-semibold sm:text-lg">
+                  {ui.guideSectionTitle}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="mt-3.5 space-y-2.5 px-4 sm:px-6">
+                {relatedGuides.map((guide) => (
+                  <Link
+                    key={guide.slug}
+                    href={translator.path(`/guides/${guide.slug}/`)}
+                    className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-foreground/60"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm leading-5 font-semibold text-foreground group-hover:underline">
+                        {guide.title}
+                      </p>
+                      <p className="mt-0.5 line-clamp-2 text-xs leading-4 text-muted-foreground">{guide.summary}</p>
+                    </div>
+                    <ArrowRightIcon
+                      className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                ))}
+              </CardContent>
+            </Card>
+          ) : null}
         </div>
 
         {/* Right Sticky 360px Column (grinderwiki product-desktop.png summary card) */}

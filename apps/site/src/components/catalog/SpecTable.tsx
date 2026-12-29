@@ -366,7 +366,7 @@ export function RackSpecTable({ locale, model, series, sources }: RackSpecTableP
           value: renderMissingOrValue(
             locale,
             series.steel_gauge !== undefined
-              ? `${series.steel_gauge}${series.wall_thickness_mm !== undefined ? ` (${String(series.wall_thickness_mm)} mm)` : ""}`
+              ? `${series.steel_gauge}${series.wall_thickness_mm !== undefined && !series.steel_gauge.toLowerCase().includes(`${String(series.wall_thickness_mm)}mm`) && !series.steel_gauge.toLowerCase().includes(`${series.wall_thickness_mm.toFixed(1)}mm`) ? ` (${String(series.wall_thickness_mm)} mm)` : ""}`
               : series.wall_thickness_mm !== undefined
                 ? `${String(series.wall_thickness_mm)} mm`
                 : null,
