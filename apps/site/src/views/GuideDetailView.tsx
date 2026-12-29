@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRightIcon, CompassIcon, LayersIcon } from "lucide-react";
-import type { GuideEntry, Locale } from "@powerrack/catalog";
+import { formatBrandProductName, type GuideEntry, type Locale } from "@powerrack/catalog";
 
 import { getCatalogCopy, RackVisualPlaceholder } from "@/components/catalog";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
@@ -142,7 +142,7 @@ export function GuideDetailView({ locale, guide }: GuideDetailViewProps) {
                         kind="rack"
                         structureType={model.structure_type}
                         imagePublicPath={model.image_public_path}
-                        imageAlt={`${brand.name} ${model.name}`}
+                        imageAlt={formatBrandProductName(brand.name, model.name)}
                         dimensionTag={`${String(series.tube_front_mm)}×${String(series.tube_side_mm)} mm`}
                       />
                       <p className="mt-3 text-xs text-muted-foreground">{brand.name}</p>

@@ -8,8 +8,10 @@ import { getTranslator } from "@/lib/i18n";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
 import { JsonLd, WikiBreadcrumbs } from "./JsonLd";
+import { getTrustPageDescription, getTrustPageTitle, type TrustPageSlug } from "./wiki-metadata";
 
-export type TrustPageSlug = "about" | "contact" | "disclosure" | "disclaimer" | "privacy";
+export type { TrustPageSlug };
+export { getTrustPageDescription, getTrustPageTitle };
 
 export interface TrustPagesViewProps {
   readonly locale: Locale;
@@ -470,13 +472,15 @@ export function TrustPagesView({ locale, page }: TrustPagesViewProps) {
   const translator = getTranslator(locale);
   const catalogCopy = getCatalogCopy(locale);
   const doc = TRUST_CONTENT[locale][page];
+  const pageTitle = getTrustPageTitle(locale, page);
+  const pageLead = getTrustPageDescription(locale, page);
   const siteConfig = getSiteConfig();
   const catalog = getCatalogCore();
 
   const routePath = `/${page}/`;
   const breadcrumbs = [
     { name: catalogCopy.common.home, routePath: "/" },
-    { name: doc.title, routePath },
+    { name: pageTitle, routePath },
   ];
 
   return (
@@ -486,8 +490,8 @@ export function TrustPagesView({ locale, page }: TrustPagesViewProps) {
       <div>
         <WikiBreadcrumbs locale={locale} items={breadcrumbs} />
         <header className="space-y-2">
-          <h1 className="text-[28px] leading-[34px] font-bold tracking-tight text-foreground">{doc.title}</h1>
-          <p className="text-base leading-[26px] text-muted-foreground">{doc.lead}</p>
+          <h1 className="text-[28px] leading-[34px] font-bold tracking-tight text-foreground">{pageTitle}</h1>
+          <p className="text-base leading-[26px] text-muted-foreground">{pageLead}</p>
         </header>
       </div>
 
@@ -525,12 +529,4 @@ export function TrustPagesView({ locale, page }: TrustPagesViewProps) {
       </Card>
     </div>
   );
-}
-
-export function getTrustPageTitle(locale: Locale, page: TrustPageSlug): string {
-  return TRUST_CONTENT[locale][page].title;
-}
-
-export function getTrustPageDescription(locale: Locale, page: TrustPageSlug): string {
-  return TRUST_CONTENT[locale][page].lead;
 }

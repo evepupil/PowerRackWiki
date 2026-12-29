@@ -23,6 +23,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import {
   ATTACHMENT_CATEGORIES,
+  formatBrandProductName,
   MOUNT_TYPES,
   REGIONS,
   type Attachment,
@@ -1088,7 +1089,7 @@ export function AttachmentCatalogFilter({ locale, initialBrandSlug }: Attachment
                 key={att.slug}
                 href={translator.path(`/attachments/${att.slug}/`)}
                 title={att.name}
-                ariaLabel={`${brand?.name ?? att.brand_slug} ${att.name}`}
+                ariaLabel={formatBrandProductName(brand?.name ?? att.brand_slug, att.name)}
                 headlineSpec={pinSpec}
                 subtitle={`${brand?.name ?? att.brand_slug} · ${copy.attachmentCategories[att.category]}`}
                 emphasis={priceText ?? tubeFallback}

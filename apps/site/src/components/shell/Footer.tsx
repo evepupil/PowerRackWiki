@@ -3,10 +3,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CheckIcon, GlobeIcon } from "lucide-react";
+import { GlobeIcon } from "lucide-react";
 
 import { cn } from "@/components/ui/cn";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useTranslator } from "@/lib/i18n-context";
 import { getShellCopy, LOCALE_REGISTRY, LOCALES, switchLocalePath, type Locale } from "@/lib/i18n-shared";
 
@@ -18,26 +17,25 @@ export function Footer({ locale }: FooterProps) {
   const pathname = usePathname() ?? "/";
   const translator = useTranslator();
   const copy = getShellCopy(locale);
-  const [langOpen, setLangOpen] = React.useState(false);
 
   const footerLinks = [
-    { href: translator.path("/about/"), label: copy.footerAbout },
-    { href: translator.path("/data/"), label: copy.footerOpenData },
+    { href: translator.path("/guides/"), label: copy.footerGuides },
+    { href: translator.path("/compare/"), label: copy.footerCompare },
     { href: translator.path("/brands/"), label: copy.searchGroupBrands },
     { href: translator.path("/countries/"), label: copy.footerCountries },
     { href: translator.path("/glossary/"), label: copy.footerGlossary },
+    { href: translator.path("/data/"), label: copy.footerOpenData },
+    { href: translator.path("/about/"), label: copy.footerAbout },
     { href: translator.path("/contact/"), label: copy.footerContact },
     { href: translator.path("/disclosure/"), label: copy.footerDisclosure },
     { href: translator.path("/disclaimer/"), label: copy.footerDisclaimer },
     { href: translator.path("/privacy/"), label: copy.footerPrivacy },
   ] as const;
 
-  const currentConfig = LOCALE_REGISTRY[locale];
-
   return (
     <footer className="mt-12 border-t border-border bg-background text-sm leading-5 text-muted-foreground">
       <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-4 px-5 py-6 sm:px-6">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+        <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm">
             {footerLinks.map((item, idx) => (
               <React.Fragment key={item.href}>
@@ -53,47 +51,31 @@ export function Footer({ locale }: FooterProps) {
             </span>
           </div>
 
-          <Popover open={langOpen} onOpenChange={setLangOpen}>
-            <PopoverTrigger asChild>
-              <button
-                type="button"
-                aria-label={copy.languageAria}
-                className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full px-2.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted md:self-auto"
-              >
-                <GlobeIcon className="size-4" aria-hidden="true" />
-                <span>{currentConfig.nativeLabel}</span>
-              </button>
-            </PopoverTrigger>
-            <PopoverContent
-              align="end"
-              side="top"
-              sideOffset={10}
-              className="w-52 gap-0.5 rounded-2xl p-1.5 shadow-float"
-            >
-              {LOCALES.map((code) => {
-                const config = LOCALE_REGISTRY[code];
-                const isCurrent = code === locale;
-                return (
+          <nav aria-label={copy.languageAria} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+            <GlobeIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            {LOCALES.map((code, idx) => {
+              const config = LOCALE_REGISTRY[code];
+              const isCurrent = code === locale;
+              return (
+                <React.Fragment key={code}>
+                  {idx > 0 ? <span aria-hidden="true">·</span> : null}
                   <Link
-                    key={code}
                     href={switchLocalePath(pathname, code)}
                     hrefLang={config.hreflang}
-                    onClick={() => setLangOpen(false)}
+                    aria-current={isCurrent ? "page" : undefined}
                     className={cn(
-                      "flex items-center justify-between rounded-xl px-3 py-2 text-sm transition-colors",
-                      isCurrent ? "bg-secondary font-semibold text-foreground" : "text-foreground hover:bg-muted",
+                      "whitespace-nowrap transition-colors",
+                      isCurrent
+                        ? "font-semibold text-foreground"
+                        : "text-muted-foreground underline-offset-2 hover:text-foreground hover:underline",
                     )}
                   >
-                    <span>{config.nativeLabel}</span>
-                    <span className="flex items-center gap-1.5 text-xs text-muted-foreground uppercase">
-                      {code}
-                      {isCurrent ? <CheckIcon className="size-3.5 text-brand" aria-hidden="true" /> : null}
-                    </span>
+                    {config.nativeLabel}
                   </Link>
-                );
-              })}
-            </PopoverContent>
-          </Popover>
+                </React.Fragment>
+              );
+            })}
+          </nav>
         </div>
 
         <p className="border-t border-border/70 pt-3.5 text-xs leading-5 text-muted-foreground">

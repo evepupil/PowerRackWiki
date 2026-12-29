@@ -1,5 +1,11 @@
 import Link from "next/link";
-import { getDefaultUnitSystem, type Locale, type RackVariant, type UnitSystem } from "@powerrack/catalog";
+import {
+  formatBrandProductName,
+  getDefaultUnitSystem,
+  type Locale,
+  type RackVariant,
+  type UnitSystem,
+} from "@powerrack/catalog";
 
 import {
   BrandAvatar,
@@ -139,7 +145,7 @@ export function CountryDetailView({ locale, summary }: CountryDetailViewProps) {
                 key={model.slug}
                 href={translator.path(`/racks/${model.slug}/`)}
                 title={model.name}
-                ariaLabel={`${brand.name} ${model.name}`}
+                ariaLabel={formatBrandProductName(brand.name, model.name)}
                 headlineSpec={tubeSpec}
                 subtitle={`${brand.name} · ${copy.structureTypes[model.structure_type]}`}
                 emphasis={price ?? heightFallback}

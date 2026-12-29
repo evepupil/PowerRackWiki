@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import {
   buildCanonicalUrl,
   buildHreflangLinks,
+  formatBrandProductName,
   LOCALE_REGISTRY,
   LOCALES,
   type Attachment,
@@ -194,7 +195,7 @@ export function buildRackProductJsonLd(
   return {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: `${input.brand.name} ${input.model.name}`,
+    name: formatBrandProductName(input.brand.name, input.model.name),
     brand: {
       "@type": "Brand",
       name: input.brand.name,
@@ -274,7 +275,7 @@ export function buildAttachmentProductJsonLd(
   return {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: `${input.brand.name} ${input.attachment.name}`,
+    name: formatBrandProductName(input.brand.name, input.attachment.name),
     brand: {
       "@type": "Brand",
       name: input.brand.name,

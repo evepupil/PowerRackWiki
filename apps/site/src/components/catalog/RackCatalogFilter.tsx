@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import {
+  formatBrandProductName,
   REGIONS,
   STRUCTURE_TYPES,
   type Brand,
@@ -1356,7 +1357,7 @@ export function RackCatalogFilter({ locale, initialBrandSlug }: RackCatalogFilte
                 key={item.model.slug}
                 href={translator.path(`/racks/${item.model.slug}/`)}
                 title={item.model.name}
-                ariaLabel={`${item.brand.name} ${item.model.name}`}
+                ariaLabel={formatBrandProductName(item.brand.name, item.model.name)}
                 headlineSpec={tubeSpec}
                 subtitle={`${item.brand.name} · ${copy.structureTypes[item.model.structure_type]}`}
                 emphasis={item.priceRange ?? heightFallback}

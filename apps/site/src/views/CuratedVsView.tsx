@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AlertTriangleIcon, ArrowRightIcon, CheckCircle2Icon, WrenchIcon, XCircleIcon } from "lucide-react";
-import type { CompatibilityLevel, CuratedVsEntry, Locale } from "@powerrack/catalog";
+import { formatBrandProductName, type CompatibilityLevel, type CuratedVsEntry, type Locale } from "@powerrack/catalog";
 import { compareRacks } from "@powerrack/rack-core";
 
 import {
@@ -76,6 +76,64 @@ export function CuratedVsView({ locale, entry }: CuratedVsViewProps) {
     .slice(0, 6);
   const modelMap = new Map(getAllModels().map((m) => [m.slug, m]));
   const attachmentMap = new Map(getAllAttachments().map((a) => [a.slug, a]));
+
+  const otherMatchupsSection =
+    otherMatchups.length > 0 ? (
+      <section className="space-y-4 pt-2">
+        <h2 className="font-heading text-xl font-semibold text-foreground">{copy.compare.curatedMatchups}</h2>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {otherMatchups.map((item) => {
+            const isRack = item.entity_type === "rack_model";
+            const leftEnt = isRack ? modelMap.get(item.left_slug) : attachmentMap.get(item.left_slug);
+            const rightEnt = isRack ? modelMap.get(item.right_slug) : attachmentMap.get(item.right_slug);
+            const lm = isRack ? modelMap.get(item.left_slug) : undefined;
+            const rm = isRack ? modelMap.get(item.right_slug) : undefined;
+            const la = !isRack ? attachmentMap.get(item.left_slug) : undefined;
+            const ra = !isRack ? attachmentMap.get(item.right_slug) : undefined;
+
+            return (
+              <Link
+                key={item.pair_slug}
+                href={translator.path(`/vs/${item.pair_slug}/`)}
+                className="group flex items-center gap-3.5 rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-foreground/60"
+              >
+                <div className="relative flex shrink-0 items-center gap-1">
+                  <ProductTile
+                    image={resolveProductImage(leftEnt)}
+                    useThumb
+                    fit="contain"
+                    alt=""
+                    fallbackKind={isRack ? "rack" : "attachment"}
+                    fallbackStructureType={lm?.structure_type}
+                    fallbackAttachmentCategory={la?.category}
+                    className="size-12 rounded-lg ring-1 ring-border/70"
+                  />
+                  <span className="z-10 -mx-2 grid size-5 place-items-center rounded-full border border-border bg-card text-[9px] font-bold text-muted-foreground uppercase shadow-xs">
+                    vs
+                  </span>
+                  <ProductTile
+                    image={resolveProductImage(rightEnt)}
+                    useThumb
+                    fit="contain"
+                    alt=""
+                    fallbackKind={isRack ? "rack" : "attachment"}
+                    fallbackStructureType={rm?.structure_type}
+                    fallbackAttachmentCategory={ra?.category}
+                    className="size-12 rounded-lg ring-1 ring-border/70"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-1 text-sm font-semibold text-foreground group-hover:underline">
+                    {item.title}
+                  </p>
+                  <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{item.highlight_reason}</p>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+    ) : null;
 
   if (entry.entity_type === "attachment") {
     const leftAtt = getAttachmentBySlug(entry.left_slug);
@@ -168,7 +226,7 @@ export function CuratedVsView({ locale, entry }: CuratedVsViewProps) {
                             image={resolveProductImage(att)}
                             useThumb
                             fit="contain"
-                            alt={`${brand.name} ${att.name}`}
+                            alt={formatBrandProductName(brand.name, att.name)}
                             fallbackKind="attachment"
                             fallbackAttachmentCategory={att.category}
                             className="h-28 w-full rounded-xl ring-1 ring-border/70"
@@ -235,6 +293,8 @@ export function CuratedVsView({ locale, entry }: CuratedVsViewProps) {
             compact
           />
         </div>
+
+        {otherMatchupsSection}
       </div>
     );
   }
@@ -261,8 +321,8 @@ export function CuratedVsView({ locale, entry }: CuratedVsViewProps) {
   const rightVariants = getVariantsByModel(rightModel.slug);
 
   const diff = compareRacks(
-    { label: `${leftBrand.name} ${leftModel.name}`, series: leftSeries, model: leftModel },
-    { label: `${rightBrand.name} ${rightModel.name}`, series: rightSeries, model: rightModel },
+    { label: formatBrandProductName(leftBrand.name, leftModel.name), series: leftSeries, model: leftModel },
+    { label: formatBrandProductName(rightBrand.name, rightModel.name), series: rightSeries, model: rightModel },
     { attachments: getAllAttachments(), overrides: getAllCompatibilityOverrides() },
   );
 
@@ -309,7 +369,7 @@ export function CuratedVsView({ locale, entry }: CuratedVsViewProps) {
                   useThumb
                   fit="contain"
                   priority
-                  alt={`${side.brand.name} ${side.model.name}`}
+                  alt={formatBrandProductName(side.brand.name, side.model.name)}
                   fallbackKind="rack"
                   fallbackStructureType={side.model.structure_type}
                   className="aspect-square w-full rounded-xl ring-1 ring-border/70"
@@ -499,62 +559,7 @@ export function CuratedVsView({ locale, entry }: CuratedVsViewProps) {
       </div>
 
       {/* More curated comparisons with side-by-side mini ProductTile thumbnails */}
-      {otherMatchups.length > 0 ? (
-        <section className="space-y-4 pt-2">
-          <h2 className="font-heading text-xl font-semibold text-foreground">{copy.compare.curatedMatchups}</h2>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {otherMatchups.map((item) => {
-              const isRack = item.entity_type === "rack_model";
-              const leftEnt = isRack ? modelMap.get(item.left_slug) : attachmentMap.get(item.left_slug);
-              const rightEnt = isRack ? modelMap.get(item.right_slug) : attachmentMap.get(item.right_slug);
-              const lm = isRack ? modelMap.get(item.left_slug) : undefined;
-              const rm = isRack ? modelMap.get(item.right_slug) : undefined;
-              const la = !isRack ? attachmentMap.get(item.left_slug) : undefined;
-              const ra = !isRack ? attachmentMap.get(item.right_slug) : undefined;
-
-              return (
-                <Link
-                  key={item.pair_slug}
-                  href={translator.path(`/vs/${item.pair_slug}/`)}
-                  className="group flex items-center gap-3.5 rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-foreground/60"
-                >
-                  <div className="relative flex shrink-0 items-center gap-1">
-                    <ProductTile
-                      image={resolveProductImage(leftEnt)}
-                      useThumb
-                      fit="contain"
-                      alt=""
-                      fallbackKind={isRack ? "rack" : "attachment"}
-                      fallbackStructureType={lm?.structure_type}
-                      fallbackAttachmentCategory={la?.category}
-                      className="size-12 rounded-lg ring-1 ring-border/70"
-                    />
-                    <span className="z-10 -mx-2 grid size-5 place-items-center rounded-full border border-border bg-card text-[9px] font-bold text-muted-foreground uppercase shadow-xs">
-                      vs
-                    </span>
-                    <ProductTile
-                      image={resolveProductImage(rightEnt)}
-                      useThumb
-                      fit="contain"
-                      alt=""
-                      fallbackKind={isRack ? "rack" : "attachment"}
-                      fallbackStructureType={rm?.structure_type}
-                      fallbackAttachmentCategory={ra?.category}
-                      className="size-12 rounded-lg ring-1 ring-border/70"
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="line-clamp-1 text-sm font-semibold text-foreground group-hover:underline">
-                      {item.title}
-                    </p>
-                    <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{item.highlight_reason}</p>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      ) : null}
+      {otherMatchupsSection}
     </div>
   );
 }

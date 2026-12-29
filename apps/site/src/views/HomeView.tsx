@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRightIcon } from "lucide-react";
 import {
+  formatBrandProductName,
   getDefaultUnitSystem,
   type Attachment,
   type Brand,
@@ -78,7 +79,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   en: {
     seoTitle: "Power Rack Compatibility & 2D Garage Space Reference",
     seoDescription:
-      'Compare true millimeter upright tolerances (76.2 mm vs 75 mm, 1" vs 5/8"), simulate 2D garage clearance, and browse 90 power racks & 150 attachments.',
+      'Compare true millimeter upright tolerances (76.2 mm vs 75 mm, 1" vs 5/8"), simulate 2D garage clearance, and browse 90 power racks & 163 attachments.',
     carouselTrue3x3: 'True 3×3" Imperial Racks',
     carouselMetric75: "Metric 75×75mm Racks",
     carouselAttachments: "Popular Cross-Brand Attachments",
@@ -117,7 +118,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   de: {
     seoTitle: "Power-Rack Kompatibilität & 2D-Raumplaner",
     seoDescription:
-      'Echte Millimeter-Pfostenmaße (76,2 mm vs 75 mm, 1" vs 5/8"), 2D-Garagenplaner und 90 Power Racks mit 150 Zubehörteilen.',
+      'Echte Millimeter-Pfostenmaße (76,2 mm vs 75 mm, 1" vs 5/8"), 2D-Garagenplaner und 90 Power Racks mit 163 Zubehörteilen.',
     carouselTrue3x3: 'Echte 3×3" Zoll-Racks',
     carouselMetric75: "Metrische 75×75mm Racks",
     carouselAttachments: "Beliebtes Zubehör",
@@ -156,7 +157,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   fr: {
     seoTitle: "Compatibilité Power Rack & Simulateur 2D Garage",
     seoDescription:
-      'Tolérances réelles en millimètres (76,2 mm vs 75 mm, 1" vs 5/8"), simulateur 2D garage, 90 racks et 150 accessoires.',
+      'Tolérances réelles en millimètres (76,2 mm vs 75 mm, 1" vs 5/8"), simulateur 2D garage, 90 racks et 163 accessoires.',
     carouselTrue3x3: 'Racks 3×3" Impériaux',
     carouselMetric75: "Racks Métriques 75×75mm",
     carouselAttachments: "Accessoires populaires",
@@ -195,7 +196,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   es: {
     seoTitle: "Compatibilidad de Power Racks y Simulador 2D",
     seoDescription:
-      'Tolerancias exactas en milímetros (76,2 mm vs 75 mm, 1" vs 5/8"), simulador 2D de garaje, 90 racks y 150 accesorios.',
+      'Tolerancias exactas en milímetros (76,2 mm vs 75 mm, 1" vs 5/8"), simulador 2D de garaje, 90 racks y 163 accesorios.',
     carouselTrue3x3: 'Racks 3×3" Imperiales',
     carouselMetric75: "Racks Métricos 75×75mm",
     carouselAttachments: "Accesorios populares",
@@ -234,7 +235,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   ja: {
     seoTitle: "パワーラック互換性 & 2D ガレージ空間診断",
     seoDescription:
-      "76.2mm インチ規格と 75mm メトリック規格の実測公差比較、2D ガレージ空間シミュレーション、全 90 ラック・150 アタッチメント。",
+      "76.2mm インチ規格と 75mm メトリック規格の実測公差比較、2D ガレージ空間シミュレーション、全 90 ラック・163 アタッチメント。",
     carouselTrue3x3: '真 3×3" インチ規格ラック',
     carouselMetric75: "メトリック 75×75mm ラック",
     carouselAttachments: "人気のアタッチメント",
@@ -273,7 +274,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   zh: {
     seoTitle: "深蹲架跨品牌兼容与 2D 车库空间参考",
     seoDescription:
-      "对比真美制 76.2mm 与公制 75mm 立柱公差、实时 2D 车库装片与净高模拟，浏览 90 款深蹲架与 150 款配件。",
+      "对比真美制 76.2mm 与公制 75mm 立柱公差、实时 2D 车库装片与净高模拟，浏览 90 款深蹲架与 163 款配件。",
     carouselTrue3x3: '真美制 3×3" 深蹲架',
     carouselMetric75: "公制 75×75mm 深蹲架",
     carouselAttachments: "热门跨品牌配件",
@@ -482,7 +483,7 @@ export function HomeView({ locale }: HomeViewProps) {
       <ProductCard
         href={translator.path(`/racks/${model.slug}/`)}
         title={model.name}
-        ariaLabel={`${brand?.name ?? model.brand_slug} ${model.name}`}
+        ariaLabel={formatBrandProductName(brand?.name ?? model.brand_slug, model.name)}
         headlineSpec={tubeSpec}
         subtitle={`${brand?.name ?? model.brand_slug} · ${catalogCopy.structureTypes[model.structure_type]}`}
         emphasis={price ?? heightFallback}
@@ -490,7 +491,7 @@ export function HomeView({ locale }: HomeViewProps) {
         fallbackKind="rack"
         fallbackStructureType={model.structure_type}
         badge={badge}
-        compareHref={translator.path(`/compare/?items=${encodeURIComponent(model.slug)}`)}
+        compareHref={`${translator.path("/compare/")}?items=${encodeURIComponent(model.slug)}`}
         compareLabel={`${copy.compareLabel} ${model.name}`}
         priority={priority}
       />
@@ -511,7 +512,7 @@ export function HomeView({ locale }: HomeViewProps) {
       <ProductCard
         href={translator.path(`/attachments/${att.slug}/`)}
         title={att.name}
-        ariaLabel={`${brand?.name ?? att.brand_slug} ${att.name}`}
+        ariaLabel={formatBrandProductName(brand?.name ?? att.brand_slug, att.name)}
         headlineSpec={pinSpec}
         subtitle={`${brand?.name ?? att.brand_slug} · ${catalogCopy.attachmentCategories[att.category]}`}
         emphasis={price ?? tubeFallback}
@@ -533,7 +534,7 @@ export function HomeView({ locale }: HomeViewProps) {
     return {
       key: `rack:${model.slug}`,
       href: translator.path(`/racks/${model.slug}/`),
-      name: `${brand?.name ?? model.brand_slug} ${model.name}`,
+      name: formatBrandProductName(brand?.name ?? model.brand_slug, model.name),
       spec,
     };
   };
@@ -547,7 +548,7 @@ export function HomeView({ locale }: HomeViewProps) {
     return {
       key: `att:${att.slug}`,
       href: translator.path(`/attachments/${att.slug}/`),
-      name: `${brand?.name ?? att.brand_slug} ${att.name}`,
+      name: formatBrandProductName(brand?.name ?? att.brand_slug, att.name),
       spec: `${pinText} · ${catalogCopy.attachmentCategories[att.category]}`,
     };
   };

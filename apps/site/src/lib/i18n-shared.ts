@@ -59,13 +59,18 @@ export function createSiteTranslator(
  */
 export function stripLocalePrefix(pathname: string): string {
   const normalized = normalizeRoutePath(pathname);
-  const segments = normalized.split("/").filter((seg) => seg.length > 0);
+  const suffixIndex = normalized.search(/[?#]/);
+  const pathPart = suffixIndex === -1 ? normalized : normalized.slice(0, suffixIndex);
+  const suffix = suffixIndex === -1 ? "" : normalized.slice(suffixIndex);
+  const segments = pathPart.split("/").filter((seg) => seg.length > 0);
   const firstSegment = segments[0];
   if (firstSegment !== undefined && firstSegment !== DEFAULT_LOCALE && isSupportedLocale(firstSegment)) {
     const rest = segments.slice(1).join("/");
-    return rest.length === 0 ? "/" : `/${rest}/`;
+    const basePath = rest.length === 0 ? "/" : `/${rest}/`;
+    return `${basePath}${suffix}`;
   }
-  return normalized;
+  const cleanBase = segments.length === 0 ? "/" : `/${segments.join("/")}/`;
+  return `${cleanBase}${suffix}`;
 }
 
 /**
@@ -81,10 +86,14 @@ export function detectLocaleFromPathname(pathname: string): Locale {
 }
 
 /**
- * 保持当前子路径不变，切换至目标语种 URL。
+ * 保持当前子路径不变，切换至目标语种 URL；若位于 404 / _not-found 系统页则回退到目标语种首页，杜绝死链。
  */
 export function switchLocalePath(pathname: string, targetLocale: Locale): string {
   const routePath = stripLocalePrefix(pathname);
+  const pathOnly = routePath.replace(/[?#].*$/, "");
+  if (pathOnly === "/_not-found/" || pathOnly === "/404/" || pathOnly === "/404.html/") {
+    return buildLocalizedPath(targetLocale, "/");
+  }
   return buildLocalizedPath(targetLocale, routePath);
 }
 
@@ -114,6 +123,8 @@ export interface ShellCopy {
   readonly drawerToolsHeading: string;
   readonly drawerReferenceHeading: string;
   readonly drawerPreferencesHeading: string;
+  readonly footerGuides: string;
+  readonly footerCompare: string;
   readonly footerAbout: string;
   readonly footerOpenData: string;
   readonly footerCountries: string;
@@ -150,6 +161,8 @@ const SHELL_COPY_BY_LOCALE: Record<Locale, ShellCopy> = {
     drawerToolsHeading: "Navigation",
     drawerReferenceHeading: "Reference",
     drawerPreferencesHeading: "Units & Language",
+    footerGuides: "Guides",
+    footerCompare: "Compare",
     footerAbout: "About",
     footerOpenData: "Open Data",
     footerCountries: "Countries",
@@ -184,6 +197,8 @@ const SHELL_COPY_BY_LOCALE: Record<Locale, ShellCopy> = {
     drawerToolsHeading: "Navigation",
     drawerReferenceHeading: "Referenz",
     drawerPreferencesHeading: "Einheiten & Sprache",
+    footerGuides: "Ratgeber",
+    footerCompare: "Vergleich",
     footerAbout: "Über uns",
     footerOpenData: "Offene Daten",
     footerCountries: "Länder",
@@ -218,6 +233,8 @@ const SHELL_COPY_BY_LOCALE: Record<Locale, ShellCopy> = {
     drawerToolsHeading: "Navigation",
     drawerReferenceHeading: "Référence",
     drawerPreferencesHeading: "Unités et langue",
+    footerGuides: "Guides",
+    footerCompare: "Comparer",
     footerAbout: "À propos",
     footerOpenData: "Données ouvertes",
     footerCountries: "Pays",
@@ -253,6 +270,8 @@ const SHELL_COPY_BY_LOCALE: Record<Locale, ShellCopy> = {
     drawerToolsHeading: "Navegación",
     drawerReferenceHeading: "Referencia",
     drawerPreferencesHeading: "Unidades e idioma",
+    footerGuides: "Guías",
+    footerCompare: "Comparar",
     footerAbout: "Acerca de",
     footerOpenData: "Datos abiertos",
     footerCountries: "Países",
@@ -288,6 +307,8 @@ const SHELL_COPY_BY_LOCALE: Record<Locale, ShellCopy> = {
     drawerToolsHeading: "ナビゲーション",
     drawerReferenceHeading: "リファレンス",
     drawerPreferencesHeading: "単位・言語設定",
+    footerGuides: "ガイド",
+    footerCompare: "比較",
     footerAbout: "サイトについて",
     footerOpenData: "オープンデータ",
     footerCountries: "生産国別",
@@ -322,6 +343,8 @@ const SHELL_COPY_BY_LOCALE: Record<Locale, ShellCopy> = {
     drawerToolsHeading: "主导航",
     drawerReferenceHeading: "百科与数据",
     drawerPreferencesHeading: "单位与语言",
+    footerGuides: "选购指南",
+    footerCompare: "对比",
     footerAbout: "关于本站",
     footerOpenData: "开放数据",
     footerCountries: "品牌产地",

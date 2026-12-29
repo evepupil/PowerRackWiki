@@ -1,6 +1,13 @@
 import Link from "next/link";
 import { ExternalLinkIcon } from "lucide-react";
-import { getDefaultUnitSystem, type Brand, type Locale, type RackVariant, type UnitSystem } from "@powerrack/catalog";
+import {
+  formatBrandProductName,
+  getDefaultUnitSystem,
+  type Brand,
+  type Locale,
+  type RackVariant,
+  type UnitSystem,
+} from "@powerrack/catalog";
 
 import {
   BrandLogoTile,
@@ -169,7 +176,7 @@ export function BrandDetailView({ locale, brand }: BrandDetailViewProps) {
                   key={model.slug}
                   href={translator.path(`/racks/${model.slug}/`)}
                   title={model.name}
-                  ariaLabel={`${brand.name} ${model.name}`}
+                  ariaLabel={formatBrandProductName(brand.name, model.name)}
                   headlineSpec={tubeSpec}
                   subtitle={`${brand.name} · ${copy.structureTypes[model.structure_type]}`}
                   emphasis={price ?? heightFallback}
@@ -210,7 +217,7 @@ export function BrandDetailView({ locale, brand }: BrandDetailViewProps) {
                   key={att.slug}
                   href={translator.path(`/attachments/${att.slug}/`)}
                   title={att.name}
-                  ariaLabel={`${brand.name} ${att.name}`}
+                  ariaLabel={formatBrandProductName(brand.name, att.name)}
                   headlineSpec={pinSpec}
                   subtitle={`${brand.name} · ${copy.attachmentCategories[att.category]}`}
                   emphasis={price ?? tubeFallback}
